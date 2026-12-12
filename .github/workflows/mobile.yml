@@ -1,0 +1,110 @@
+name: mobile
+
+on:
+  pull_request:
+    paths: ['apps/mobile/**', '.github/workflows/mobile.yml']
+  push:
+    branches: [main]
+    paths: ['apps/mobile/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: apps/mobile
+
+env:
+  # Pinned so every build of a given commit uses the same toolchain (F-Droid builds
+  # from source with a pinned Flutter too). Bump deliberately with the local SDK.
+  FLUTTER_VERSION: 3.50.3
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze
+      - run: flutter test
+
+  apk:
+    # Only merged code on main (or a manual run) produces a release APK.
+    if: github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create tags and GitHub Releases
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Read version from pubspec.yaml
+        id: version
+        run: |
+          full=$(sed -n 's/^version: *//p' pubspec.yaml)
+          echo "name=${full%%+*}" >> "$GITHUB_OUTPUT"
+          echo "code=${full##*+}" >> "$GITHUB_OUTPUT"
+
+      - name: Write release signing config
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          # Refuse to fall back to the debug key: a debug-signed APK can't be updated later.
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Android signing secrets are missing; see apps/mobile/CLAUDE.md"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/release.jks
+          {
+            echo "storeFile=release.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+
+      - run: flutter build apk --release
+
+      - name: Name and checksum the APK
+        id: apk
+        run: |
+          apk="football-time-guessr-${{ steps.version.outputs.name }}.apk"
+          mv build/app/outputs/flutter-apk/app-release.apk "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+          echo "file=$apk" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: football-time-guessr-${{ steps.version.outputs.name }}-${{ github.sha }}
+          path: |
+            apps/mobile/${{ steps.apk.outputs.file }}
+            apps/mobile/${{ steps.apk.outputs.file }}.sha256
+
+      - name: Publish GitHub Release for a new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.version.outputs.name }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists; bump the version in pubspec.yaml to publish a new one."
+            exit 0
+          fi
+          gh release create "$TAG" "${{ steps.apk.outputs.file }}" "${{ steps.apk.outputs.file }}.sha256" \
+            --target "$GITHUB_SHA" \
+            --title "Football Time Guessr $TAG" \
+            --notes "Android APK for version ${{ steps.version.outputs.name }} (versionCode ${{ steps.version.outputs.code }}). Verify with the .sha256 file."

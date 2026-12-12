@@ -16,6 +16,22 @@ This file adds Flutter rules on top of the repo-root `CLAUDE.md`. Run every comm
 - No state-management package is chosen yet (Riverpod, Bloc, or plain `ChangeNotifier`/`ValueNotifier` view models). Picking one adds a dependency, so ask first.
 - Localization isn't set up (no `flutter_localizations` or `l10n.yaml`). Set it up before the first user-facing string lands, so strings never get hardcoded.
 
+## Versioning & Releases
+
+- The version lives only in `pubspec.yaml` as `version: <name>+<code>`, for example `0.0.1+1`. The name becomes Android `versionName` and the number after `+` becomes `versionCode`.
+- The current line is `0.0.x`. Bump minor or major only when the user says so.
+- For any release, also raise `versionCode` by one; Android and F-Droid refuse updates whose code doesn't increase. Add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` (500 characters max) in the same change.
+- `.github/workflows/mobile.yml` behaves as follows:
+  - **Pull requests:** runs format, analyze and tests.
+  - **Merges to `main` that touch `apps/mobile`:** also builds a release APK signed with the release key from the repo secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`). It uploads the APK as a workflow artifact.
+  - **New version:** when no `v<name>` release exists yet, it publishes a GitHub Release with the APK and its `.sha256`. Merges that don't change the version only produce the artifact.
+- Release signing reads `android/key.properties` (gitignored, written by CI). Without it, local release builds fall back to the debug key; never ship those. The original key lives outside the repo in `~/.android-release-keys/football-time-guessr/`.
+- F-Droid compatibility:
+  - Keep every dependency FOSS: no Firebase, Google Play Services, or other proprietary SDKs.
+  - Keep `dependenciesInfo` disabled in `android/app/build.gradle.kts`.
+  - Keep the store listing in `fastlane/metadata/android/en-US/`.
+  - CI pins Flutter (`FLUTTER_VERSION`). Bump it together with the local SDK.
+
 ## Architecture & Directory Structure
 
 Follow a strict **Feature-First** clean architecture. Keep features isolated; shared logic belongs in `core/`.
