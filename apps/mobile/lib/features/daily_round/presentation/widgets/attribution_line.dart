@@ -39,18 +39,8 @@ class _AttributionLineState extends State<AttributionLine> {
     super.dispose();
   }
 
-  /// The source page, or null when the server sent something that is not a
-  /// web page. The URL comes from the server, so no other scheme may open.
-  Uri? get _sourceUrl {
-    final url = Uri.tryParse(widget.attribution.sourceUrl);
-    if (url == null || !(url.isScheme('http') || url.isScheme('https'))) {
-      return null;
-    }
-    return url;
-  }
-
   Future<void> _openSource() async {
-    final url = _sourceUrl;
+    final url = widget.attribution.sourceUrl;
     if (url == null) return;
     final opened = await widget.openUrl(url);
     if (opened || !mounted) return;
@@ -63,30 +53,24 @@ class _AttributionLineState extends State<AttributionLine> {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final license = widget.attribution.license;
-    final credit = l10n.photoAttribution(widget.attribution.artist, license);
-    // Split the translated sentence around the licence so only it links,
-    // wherever a language puts it.
-    final at = credit.lastIndexOf(license);
-    final linked = widget.settled && _sourceUrl != null && at >= 0;
+    final linked = widget.settled && widget.attribution.sourceUrl != null;
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.space2),
       child: Text.rich(
-        linked
-            ? TextSpan(
-                children: [
-                  TextSpan(text: credit.substring(0, at)),
-                  TextSpan(
-                    text: license,
-                    semanticsLabel: l10n.licenceLinkLabel(license),
-                    recognizer: _licenceTap,
-                    style: const TextStyle(
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
-                  TextSpan(text: credit.substring(at + license.length)),
-                ],
+        TextSpan(
+          children: [
+            TextSpan(text: l10n.photoCredit(widget.attribution.artist)),
+            if (linked)
+              TextSpan(
+                text: license,
+                semanticsLabel: l10n.licenceLinkLabel(license),
+                recognizer: _licenceTap,
+                style: const TextStyle(decoration: TextDecoration.underline),
               )
-            : TextSpan(text: credit),
+            else
+              TextSpan(text: license),
+          ],
+        ),
         style: theme.textTheme.bodySmall?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
         ),

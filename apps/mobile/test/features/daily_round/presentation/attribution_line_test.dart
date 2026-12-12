@@ -4,6 +4,7 @@ import 'package:football_time_guessr/features/daily_round/presentation/widgets/a
 import 'package:football_time_guessr/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
+final _source = Uri.parse('https://example.test/file/1');
 const _credit = 'Photo by Artist 1 · ';
 const _linkLabel = "Licence CC BY-SA 4.0. Opens the photo's source page.";
 
@@ -11,7 +12,7 @@ const _linkLabel = "Licence CC BY-SA 4.0. Opens the photo's source page.";
 /// the URLs the line asked to open, each answered with [opens].
 Future<List<Uri>> _pumpCredit(
   WidgetTester tester, {
-  String sourceUrl = 'https://example.test/file/1',
+  bool hasSource = true,
   bool opens = true,
   bool settled = true,
 }) async {
@@ -25,7 +26,7 @@ Future<List<Uri>> _pumpCredit(
           attribution: Attribution(
             artist: 'Artist 1',
             license: 'CC BY-SA 4.0',
-            sourceUrl: sourceUrl,
+            sourceUrl: hasSource ? _source : null,
           ),
           settled: settled,
           openUrl: (url) async {
@@ -46,7 +47,7 @@ void main() {
     expect(find.textContaining(_credit), findsOneWidget);
     await tester.tapOnText(find.textRange.ofSubstring('BY-SA'));
 
-    expect(opened, [Uri.parse('https://example.test/file/1')]);
+    expect(opened, [_source]);
   });
 
   testWidgets('tapping the artist opens nothing', (tester) async {
@@ -69,7 +70,7 @@ void main() {
     );
     tester.semantics.tap(find.semantics.byLabel(_linkLabel));
 
-    expect(opened, [Uri.parse('https://example.test/file/1')]);
+    expect(opened, [_source]);
     semantics.dispose();
   });
 
@@ -96,9 +97,9 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('a source that is not a web page is plain text', (tester) async {
+  testWidgets('a credit without a source page is plain text', (tester) async {
     final semantics = tester.ensureSemantics();
-    final opened = await _pumpCredit(tester, sourceUrl: 'intent://evil');
+    final opened = await _pumpCredit(tester, hasSource: false);
 
     expect(find.textContaining(_credit), findsOneWidget);
     expect(find.semantics.byLabel(_linkLabel), findsNothing);

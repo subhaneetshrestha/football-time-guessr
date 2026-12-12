@@ -34,8 +34,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoLoadError => 'This photo could not be loaded.';
 
   @override
-  String photoAttribution(String artist, String license) {
-    return 'Photo by $artist · $license';
+  String photoCredit(String artist) {
+    return 'Photo by $artist · ';
   }
 
   @override

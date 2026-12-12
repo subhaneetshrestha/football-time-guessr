@@ -25,6 +25,16 @@ DailyRound parseDailyRound(Object? json) {
   );
 }
 
+/// [value] as a URL, or null unless it is a web page. It comes from the
+/// server and is opened on tap, so no other scheme may get through.
+Uri? _webUrl(String value) {
+  final url = Uri.tryParse(value);
+  if (url == null || !(url.isScheme('http') || url.isScheme('https'))) {
+    return null;
+  }
+  return url;
+}
+
 /// One entry of `photos`.
 RoundPhoto _parseRoundPhoto(Map<String, Object?> json) {
   final location = json.object('location');
@@ -43,7 +53,7 @@ RoundPhoto _parseRoundPhoto(Map<String, Object?> json) {
     attribution: Attribution(
       artist: attribution.string('artist'),
       license: attribution.string('license'),
-      sourceUrl: attribution.string('sourceUrl'),
+      sourceUrl: _webUrl(attribution.string('sourceUrl')),
     ),
   );
 }

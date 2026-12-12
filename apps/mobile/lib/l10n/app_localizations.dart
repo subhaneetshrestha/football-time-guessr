@@ -127,11 +127,11 @@ abstract class AppLocalizations {
   /// **'This photo could not be loaded.'**
   String get photoLoadError;
 
-  /// No description provided for @photoAttribution.
+  /// Start of the photo credit, ending where the licence name follows
   ///
   /// In en, this message translates to:
-  /// **'Photo by {artist} · {license}'**
-  String photoAttribution(String artist, String license);
+  /// **'Photo by {artist} · '**
+  String photoCredit(String artist);
 
   /// Screen reader label of the licence link in the photo credit
   ///

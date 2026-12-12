@@ -8,5 +8,8 @@ class Attribution {
 
   final String artist;
   final String license;
-  final String sourceUrl;
+
+  /// The photo's source page, or null when the server sent anything but an
+  /// http(s) URL.
+  final Uri? sourceUrl;
 }

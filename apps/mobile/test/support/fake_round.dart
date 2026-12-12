@@ -32,7 +32,7 @@ RoundPhoto fakePhoto(int n) => RoundPhoto(
   attribution: Attribution(
     artist: 'Artist $n',
     license: 'CC BY-SA 4.0',
-    sourceUrl: 'https://example.test/file/$n',
+    sourceUrl: Uri.parse('https://example.test/file/$n'),
   ),
 );
 

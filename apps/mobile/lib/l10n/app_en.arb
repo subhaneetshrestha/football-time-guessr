@@ -36,13 +36,11 @@
     }
   },
   "photoLoadError": "This photo could not be loaded.",
-  "photoAttribution": "Photo by {artist} · {license}",
-  "@photoAttribution": {
+  "photoCredit": "Photo by {artist} · ",
+  "@photoCredit": {
+    "description": "Start of the photo credit, ending where the licence name follows",
     "placeholders": {
       "artist": {
-        "type": "String"
-      },
-      "license": {
         "type": "String"
       }
     }

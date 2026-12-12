@@ -29,6 +29,27 @@ void main() {
     expect(() => parseDailyRound(json), returnsNormally);
   });
 
+  test('keeps http and https source pages and drops other schemes', () {
+    Uri? sourceUrl(String value) {
+      final json = contractExample();
+      final photo = (json['photos']! as List).single as Map<String, Object?>;
+      (photo['attribution']! as Map<String, Object?>)['sourceUrl'] = value;
+      return parseDailyRound(json).photos.single.attribution.sourceUrl;
+    }
+
+    expect(
+      sourceUrl('https://example.test/a'),
+      Uri.parse('https://example.test/a'),
+    );
+    expect(
+      sourceUrl('http://example.test/a'),
+      Uri.parse('http://example.test/a'),
+    );
+    expect(sourceUrl('intent://evil'), isNull);
+    expect(sourceUrl('javascript:alert(1)'), isNull);
+    expect(sourceUrl('not a url'), isNull);
+  });
+
   test('accepts whole-number coordinates', () {
     final json = contractExample();
     final photo = (json['photos']! as List).single as Map<String, Object?>;
