@@ -1,0 +1,26 @@
+<!-- @dsCard group="Media" height=420 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>PhotoFrame — preview</title><style>body{margin:0;padding:16px;background:var(--surface);color:var(--ink);font-family:var(--font-sans)} .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center} .col{display:grid;gap:16px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.FootyTimeGuessr, h = React.createElement;
+  var S = React.useState;
+  function Demo() {
+    return h('div', { style: { maxWidth: 400, padding: '16px 12px' } },
+      h(P.PhotoFrame, { tilt: -1.5, tag: h(P.Badge, { tone: 'info' }, 'Round 1'), caption: 'A record crowd falls silent as the visitors win the deciding match.' },
+        h('svg', { viewBox: '0 0 400 300', preserveAspectRatio: 'xMidYMid slice' },
+          h('rect', { width: 400, height: 300, fill: 'var(--scoreboard)' }),
+          h('rect', { y: 170, width: 400, height: 130, fill: 'var(--pitch-stripe-a)' }),
+          h('rect', { x: 0, y: 170, width: 80, height: 130, fill: 'var(--pitch-stripe-b)' }),
+          h('rect', { x: 160, y: 170, width: 80, height: 130, fill: 'var(--pitch-stripe-b)' }),
+          h('rect', { x: 320, y: 170, width: 80, height: 130, fill: 'var(--pitch-stripe-b)' }),
+          h('rect', { y: 90, width: 400, height: 80, fill: 'var(--pitch-deep)' }),
+          h('circle', { cx: 60, cy: 40, r: 14, fill: 'var(--floodlight)' }),
+          h('circle', { cx: 340, cy: 40, r: 14, fill: 'var(--floodlight)' }))));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

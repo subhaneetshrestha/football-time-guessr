@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Footy Time Guessr prototype</title>
+<meta name="claude:search" content="A playable prototype of Footy Time Guessr, a cheerful football history guessing game in the style of TimeGuessr. Each of five rounds shows a taped-on stadium snapshot; the player drops a pin on a striped pitch-green world map and picks a year on a football slider, then gets a goal, off the post, saved or wide sticker and a full-time score out of 50,000. Rounded fonts, bright sticker cards and a light nav bar, built from the Footy Time Guessr design system.">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components/bundle.css">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--surface);color:var(--ink);font:500 16px/1.55 var(--font-sans);overflow-x:clip}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding:0 var(--space-4)}
+@media(min-width:760px){.wrap{padding:0 var(--space-6)}}
+.disp{font-family:var(--font-display);font-weight:400;line-height:1}
+.muted{color:var(--ink-muted)}
+.lbl{font:600 14px/18px var(--font-rounded);color:var(--ink-muted)}
+.stripes{background:repeating-linear-gradient(90deg,var(--pitch-stripe-a) 0 72px,var(--pitch-stripe-b) 72px 144px)}
+.stick{display:inline-block;padding:0 .3em .06em;background:var(--yellow-card);color:var(--on-yellow);border-radius:var(--radius-md);box-shadow:0 5px 0 var(--yellow-card-edge);transform:rotate(-3deg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><p class="wrap" style="padding-block:48px">Rolling the ball out…</p></div>
+
+<style>
+/* nav */
+.bar{background:var(--nav);border-bottom:3px solid var(--line);position:relative;z-index:2}
+.bar .wrap{display:flex;align-items:center;gap:var(--space-4);min-height:72px;flex-wrap:wrap;padding-block:var(--space-2)}
+.brand{display:inline-flex;align-items:center;gap:var(--space-2);font:400 26px/1 var(--font-display);color:var(--ink-pitch);background:none;border:0;padding:var(--space-1) 0;cursor:pointer}
+.brand:focus-visible{outline:3px solid var(--focus);outline-offset:4px;border-radius:var(--radius-sm)}
+.brand svg{width:34px;height:34px;flex:none;transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.brand:hover svg{transform:rotate(200deg)}
+.brand .stick{font-size:22px;margin-left:2px}
+.bar .ps-sb{margin-left:auto}
+.bar .ps-sb-cell{padding:2px var(--space-3)}
+.bar .ps-sb-value{font-size:20px;line-height:24px}
+@media(max-width:640px){.bar .ps-sb{margin-left:0;width:100%;flex-wrap:nowrap}.bar .ps-sb-cell{flex:1 1 0}.bar .ps-sb-cell:last-child:not(:first-child){display:none}}
+
+/* shared pitch hero */
+.hero{position:relative;color:var(--on-pitch);overflow:hidden;padding-bottom:56px}
+.hero-lines{position:absolute;inset:0;pointer-events:none}
+.hero-lines svg{width:100%;height:100%}
+.wave{position:absolute;left:0;right:0;bottom:-1px;height:56px;pointer-events:none}
+.wave svg{width:100%;height:100%;display:block}
+.wave path{fill:var(--surface)}
+.float{position:absolute;pointer-events:none;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-10px) rotate(var(--r,0deg))}}
+
+/* home */
+.home .wrap{position:relative;display:grid;gap:var(--space-7);padding-block:var(--space-7) var(--space-6);grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.home .wrap{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center}}
+.home h1{font-size:clamp(54px,8vw,96px);line-height:.98;color:var(--on-pitch);text-shadow:0 5px 0 var(--pitch-deep)}
+.home h1 .stick{text-shadow:none;margin-top:10px}
+.home .lede{font:600 clamp(17px,2vw,20px)/1.5 var(--font-sans);max-width:32ch;margin-top:var(--space-5)}
+.home .cta{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-6)}
+.home .ghosty{--b-ink:var(--on-pitch)}
+.snap{position:relative;max-width:460px;justify-self:center;width:100%;padding-top:var(--space-3)}
+.snap .tagline{position:absolute;right:-6px;bottom:-22px;z-index:2;transform:rotate(4deg)}
+.f-ball{--r:-10deg;width:64px;left:46%;top:28px}
+.f-flag{--r:8deg;width:48px;right:4%;top:22px;animation-delay:-1.2s}
+.row .pts{display:grid;justify-items:end}
+@media(max-width:899px){.hero-lines{opacity:.5}.f-ball{left:auto;right:6%;top:auto;bottom:70px}.f-flag{display:none}}
+
+.sec{padding-block:var(--space-6) var(--space-4)}
+.sec h2{font-size:clamp(30px,4vw,40px);color:var(--ink-pitch);margin-bottom:var(--space-5)}
+.steps{display:grid;gap:var(--space-5);grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.step{position:relative;transition:transform .2s ease}
+.step:nth-child(1){transform:rotate(-1deg)}.step:nth-child(2){transform:rotate(.8deg)}.step:nth-child(3){transform:rotate(-.6deg)}
+.step:hover{transform:rotate(0) translateY(-4px)}
+.num{display:grid;place-items:center;width:48px;height:48px;border-radius:var(--radius-pill);font:400 26px/1 var(--font-display);margin-bottom:var(--space-3)}
+.n1{background:var(--yellow-card);color:var(--on-yellow);box-shadow:0 4px 0 var(--yellow-card-edge)}
+.n2{background:var(--kit-sky);color:var(--on-sky);box-shadow:0 4px 0 var(--kit-sky-edge)}
+.n3{background:var(--floodlight);color:var(--on-floodlight);box-shadow:0 4px 0 var(--floodlight-edge)}
+.step p{margin-top:var(--space-2)}
+.grade{display:grid;gap:var(--space-5) var(--space-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.grade div{display:grid;gap:var(--space-3);justify-items:start}
+.grade div:nth-child(even) .ps-badge-lg{transform:rotate(2.5deg)}
+.note{font-size:13px;color:var(--ink-muted);padding-block:var(--space-6)}
+
+/* round */
+.game{display:grid;gap:var(--space-6) var(--space-6);padding-block:var(--space-5) var(--space-7);grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.game{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}}
+.side{display:grid;gap:var(--space-5)}
+.prompt{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.prompt h2{font-size:40px;color:var(--ink-pitch)}
+.prompt .ps-badge{transform:rotate(-4deg)}
+.prompt .lbl{margin-left:auto}
+.side .ps-photo{margin:var(--space-2) var(--space-2) 0}
+.play{display:grid;gap:var(--space-5)}
+.reveal{display:grid;gap:var(--space-4)}
+.reveal-head{display:flex;gap:var(--space-4);align-items:center;flex-wrap:wrap}
+.reveal-place{font:800 22px/28px var(--font-sans)}
+.stats{display:grid;gap:var(--space-3);grid-template-columns:repeat(3,minmax(0,1fr))}
+.stats > div{border-radius:var(--radius-md);padding:var(--space-3)}
+.stats > div:nth-child(1){background:var(--tint-lime)}
+.stats > div:nth-child(2){background:var(--tint-sky)}
+.stats > div:nth-child(3){background:var(--tint-yellow)}
+.stats .ps-stat-value{font-size:30px;line-height:34px;white-space:nowrap}
+@media(max-width:480px){.stats .ps-stat-value{font-size:22px;line-height:28px}.stats > div{padding:var(--space-2)}}
+.bars{display:grid;gap:var(--space-3)}
+.pop{animation:pop .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.3) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+
+/* full time */
+.ft .wrap{position:relative;padding-block:var(--space-7) var(--space-5);display:grid;gap:var(--space-5);justify-items:center;text-align:center}
+.ft h1{font-size:clamp(56px,9vw,96px);text-shadow:0 5px 0 var(--pitch-deep)}
+.total{font:700 clamp(52px,8vw,84px)/1 var(--font-rounded);font-variant-numeric:tabular-nums;background:var(--yellow-card);color:var(--on-yellow);padding:var(--space-3) var(--space-6);border-radius:var(--radius-lg);box-shadow:0 8px 0 var(--yellow-card-edge);transform:rotate(-2deg)}
+.total small{font-size:.36em;opacity:.7}
+.ft .ps-rt-dot{width:34px;height:34px}
+.ft .ps-rt-dot svg{width:17px;height:17px}
+.ft .msg{font:700 20px/1.45 var(--font-sans);max-width:36ch}
+.confetti{position:absolute;inset:0;pointer-events:none}
+.rows{display:grid;gap:var(--space-4);padding-block:var(--space-5)}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-4);align-items:center}
+.row .n{display:grid;place-items:center;width:52px;height:52px;border-radius:var(--radius-pill);font:400 26px/1 var(--font-display)}
+.row .n.goal{background:var(--floodlight);color:var(--on-floodlight);box-shadow:0 4px 0 var(--floodlight-edge)}
+.row .n.post{background:var(--yellow-card);color:var(--on-yellow);box-shadow:0 4px 0 var(--yellow-card-edge)}
+.row .n.saved{background:var(--corner-flag);color:var(--on-flag);box-shadow:0 4px 0 var(--corner-flag-edge)}
+.row .n.wide{background:var(--red-card);color:var(--on-red);box-shadow:0 4px 0 var(--red-card-edge)}
+.row .pl{font:800 17px/24px var(--font-sans)}
+.row .meta{font-size:14px;color:var(--ink-muted)}
+.row .pts{font:700 26px/1 var(--font-rounded);font-variant-numeric:tabular-nums;text-align:right}
+.row .pts .ps-badge{margin-top:var(--space-2)}
+.end{display:flex;flex-wrap:wrap;gap:var(--space-3);justify-content:center;padding-bottom:var(--space-7)}
+.copied{font-size:14px;color:var(--ink-muted);text-align:center;width:100%}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="../components/bundle.js"></script>
+<script>
+{
+const P = window.FootyTimeGuessr, h = React.createElement;
+const { useState, useEffect, useRef } = React;
+
+/* Sample rounds — real venues and years; the pictures are drawn placeholders. */
+const ROUNDS = [
+  { place: 'Wembley Stadium, London', note: 'World Cup final', year: 1966, lat: 51.556, lng: -0.2796,
+    clue: 'Twin white towers look down as the hosts lift the trophy after extra time.', scene: 'towers' },
+  { place: 'Maracanã, Rio de Janeiro', note: 'World Cup deciding match', year: 1950, lat: -22.9122, lng: -43.2302,
+    clue: 'A record crowd in a brand-new bowl falls silent as the visitors win the decider.', scene: 'bowl' },
+  { place: 'Estadio Azteca, Mexico City', note: 'World Cup quarter-final', year: 1986, lat: 19.3029, lng: -99.1505,
+    clue: 'Midday sun at altitude: one goal by hand, another after a run past half a team.', scene: 'sun' },
+  { place: 'Olympiastadion, Berlin', note: 'World Cup final', year: 2006, lat: 52.5147, lng: 13.2395,
+    clue: 'A blue running track rings the pitch as the final goes all the way to penalties.', scene: 'track' },
+  { place: 'Soccer City, Johannesburg', note: 'World Cup final', year: 2010, lat: -26.2347, lng: 27.9826,
+    clue: 'Horns drone from a calabash-shaped stadium as the first final on the continent kicks off.', scene: 'calabash' }
+];
+const YEAR_MIN = 1930, YEAR_MAX = 2026, YEAR_START = 1978;
+
+/* ---------- placeholder scene illustrations ---------- */
+function rng(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+const SCENES = {
+  towers:   { sky: '#c9d6d2', night: false, stand: '#5b6b66', stand2: '#7d8b86', crowd: ['#f4f1ea', '#d62f3a', '#2b3a55', '#e8e2d0'] },
+  bowl:     { sky: '#8fc9ef', night: false, stand: '#c9c3b5', stand2: '#a8a294', crowd: ['#ffffff', '#ffd23f', '#2f9be8', '#1e3a8a'] },
+  sun:      { sky: '#9ed3f5', night: false, stand: '#8a8a86', stand2: '#a7a7a2', crowd: ['#ffffff', '#d62f3a', '#2f9be8', '#ffd23f'] },
+  track:    { sky: '#0c1622', night: true,  stand: '#3b3f45', stand2: '#2a2d32', crowd: ['#ffffff', '#ffd23f', '#d62f3a', '#2f9be8'] },
+  calabash: { sky: '#101a2a', night: true,  stand: '#8a5a32', stand2: '#b9773e', crowd: ['#ffd23f', '#ff7a1a', '#ffffff', '#d62f3a'] }
+};
+function Scene({ kind, seed }) {
+  const c = SCENES[kind], r = rng(seed * 997 + 13), kids = [];
+  kids.push(h('rect', { key: 'sky', width: 400, height: 300, fill: c.sky }));
+  if (kind === 'sun') kids.push(h('circle', { key: 'sun', cx: 330, cy: 46, r: 22, fill: '#ffe680' }));
+  if (c.night) {
+    for (let i = 0; i < 30; i++) kids.push(h('circle', { key: 's' + i, cx: r() * 400, cy: r() * 70, r: .8 + r(), fill: '#e8eef5', opacity: .5 }));
+    [40, 360].forEach((x, i) => {
+      kids.push(h('rect', { key: 'pole' + i, x: x - 3, y: 30, width: 6, height: 110, fill: '#2a2d32' }));
+      kids.push(h('rect', { key: 'lamp' + i, x: x - 22, y: 18, width: 44, height: 18, rx: 4, fill: '#c6f24e' }));
+      kids.push(h('circle', { key: 'glow' + i, cx: x, cy: 27, r: 46, fill: '#c6f24e', opacity: .14 }));
+    });
+  }
+  if (kind === 'towers') [150, 250].forEach((x, i) => {
+    kids.push(h('rect', { key: 'tw' + i, x: x - 14, y: 40, width: 28, height: 70, fill: '#f4f1ea' }));
+    kids.push(h('path', { key: 'td' + i, d: `M${x - 14} 40 Q${x} 14 ${x + 14} 40Z`, fill: '#f4f1ea' }));
+    kids.push(h('rect', { key: 'tf' + i, x: x - 1, y: 6, width: 2, height: 14, fill: '#5b6b66' }));
+  });
+  // upper tier + lower tier
+  const upper = kind === 'bowl' ? 'M-10 120 Q200 40 410 120 L410 170 L-10 170Z' : kind === 'calabash' ? 'M-10 110 Q200 60 410 110 L410 170 L-10 170Z' : 'M-10 100 L410 100 L410 170 L-10 170Z';
+  kids.push(h('path', { key: 'up', d: upper, fill: c.stand }));
+  if (kind === 'calabash') for (let i = 0; i < 14; i++) kids.push(h('rect', { key: 'cb' + i, x: i * 30 - 5, y: 92 + Math.abs(7 - i) * 3, width: 26, height: 10, rx: 3, fill: i % 2 ? '#b9773e' : '#d9a066' }));
+  if (kind === 'track' || kind === 'towers') kids.push(h('rect', { key: 'roof', x: -10, y: 90, width: 420, height: 12, fill: c.night ? '#1d2026' : '#4a5853' }));
+  for (let i = 0; i < 260; i++) {
+    const x = r() * 400, y = 108 + r() * 60;
+    if (kind === 'bowl' && y < 120 - Math.sin(x / 400 * Math.PI) * 70 + 8) continue;
+    kids.push(h('circle', { key: 'c' + i, cx: x, cy: y, r: 1.6 + r() * 1.2, fill: c.crowd[(r() * c.crowd.length) | 0], opacity: c.night ? .85 : .95 }));
+  }
+  kids.push(h('rect', { key: 'lo', x: -10, y: 168, width: 420, height: 24, fill: c.stand2 }));
+  if (kind === 'track') kids.push(h('path', { key: 'trk', d: 'M-20 192 L420 192 L470 300 L-70 300Z', fill: '#2f6fd1' }));
+  const top = kind === 'track' ? 200 : 192, L0 = kind === 'track' ? 30 : 0, R0 = kind === 'track' ? 370 : 400;
+  for (let i = 0; i < 10; i++) {
+    const t0 = L0 + (R0 - L0) * i / 10, t1 = L0 + (R0 - L0) * (i + 1) / 10, b0 = -120 + 640 * i / 10, b1 = -120 + 640 * (i + 1) / 10;
+    kids.push(h('path', { key: 'p' + i, d: `M${t0} ${top}L${t1} ${top}L${b1} 300L${b0} 300Z`, fill: i % 2 ? '#31a052' : '#2a9147' }));
+  }
+  kids.push(h('path', { key: 'ln', d: `M${L0 + 6} ${top + 4}L${R0 - 6} ${top + 4}M200 ${top + 4}L200 300`, stroke: '#fbfdf7', strokeWidth: 2, fill: 'none', opacity: .85 }));
+  kids.push(h('ellipse', { key: 'cc', cx: 200, cy: 262, rx: 70, ry: 22, stroke: '#fbfdf7', strokeWidth: 2, fill: 'none', opacity: .85 }));
+  return h('svg', { viewBox: '0 0 400 300', preserveAspectRatio: 'xMidYMid slice', role: 'img', 'aria-label': 'Illustrated stand-in for the round photo' }, kids);
+}
+
+/* ---------- helpers ---------- */
+const mmss = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+function shuffle(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+const verdictLine = {
+  goal: 'Top bins! The keeper never saw it.',
+  post: 'Clang! Off the woodwork — so close.',
+  saved: 'On target, but the keeper got a glove to it.',
+  wide: 'Row Z. Shake it off — next one.'
+};
+
+function Ball({ size }) {
+  return h('svg', { viewBox: '0 0 40 40', width: size, height: size, 'aria-hidden': true },
+    h('circle', { cx: 20, cy: 20, r: 17, fill: '#ffffff', stroke: 'var(--scoreboard)', strokeWidth: 2.5 }),
+    h('path', { d: 'M20 12.5l7 5.1-2.7 8.2h-8.6L13 17.6z', fill: 'var(--scoreboard)' }),
+    h('path', { d: 'M20 12.5V4.5M27 17.6l7.3-2.6M24.3 25.8l4.6 6.4M15.7 25.8l-4.6 6.4M13 17.6l-7.3-2.6', stroke: 'var(--scoreboard)', strokeWidth: 2, strokeLinecap: 'round' }));
+}
+function Flag() {
+  return h('svg', { viewBox: '0 0 48 64', 'aria-hidden': true },
+    h('path', { d: 'M8 6V60', stroke: 'var(--chalk)', strokeWidth: 5, strokeLinecap: 'round' }),
+    h('path', { d: 'M10 6H44L36 17L44 28H10Z', fill: 'var(--corner-flag)', stroke: 'var(--corner-flag-edge)', strokeWidth: 3, strokeLinejoin: 'round' }));
+}
+function Wave() {
+  return h('div', { className: 'wave', 'aria-hidden': true },
+    h('svg', { viewBox: '0 0 1200 56', preserveAspectRatio: 'none' },
+      h('path', { d: 'M0 34 C120 6 240 6 360 26 S600 52 720 30 S960 0 1080 22 S1180 40 1200 30 V56 H0Z' })));
+}
+function PitchLines() {
+  return h('div', { className: 'hero-lines', 'aria-hidden': true },
+    h('svg', { viewBox: '0 0 1200 600', preserveAspectRatio: 'xMidYMid slice' },
+      h('g', { fill: 'none', stroke: 'var(--chalk)', strokeWidth: 4, strokeLinecap: 'round', opacity: .4 },
+        h('path', { d: 'M600 -10V610M-10 170H150V430H-10M1210 170H1050V430H1210' }),
+        h('circle', { cx: 600, cy: 300, r: 110 }),
+        h('path', { d: 'M150 230A90 90 0 0 1 150 370M1050 230A90 90 0 0 0 1050 370' }))));
+}
+function Confetti() {
+  const r = rng(77), cols = ['var(--yellow-card)', 'var(--kit-sky)', 'var(--floodlight)', 'var(--corner-flag)', 'var(--chalk)', 'var(--red-card)'], k = [];
+  for (let i = 0; i < 46; i++) {
+    const x = r() * 1200, y = r() * 520, c = cols[i % cols.length], rot = r() * 360;
+    if (x > 330 && x < 870 && y > 60 && y < 470) continue;
+    k.push(i % 3 ? h('rect', { key: i, x, y, width: 14, height: 8, rx: 3, fill: c, transform: `rotate(${rot} ${x + 7} ${y + 4})` })
+                 : h('circle', { key: i, cx: x, cy: y, r: 6, fill: c }));
+  }
+  return h('div', { className: 'confetti', 'aria-hidden': true }, h('svg', { viewBox: '0 0 1200 520', preserveAspectRatio: 'xMidYMid slice', width: '100%', height: '100%' }, k));
+}
+
+function TopBar({ onHome, cells, results, current }) {
+  return h('header', { className: 'bar' }, h('div', { className: 'wrap' },
+    h('button', { className: 'brand', onClick: onHome, 'aria-label': 'Footy Time Guessr home' }, h(Ball, { size: 34 }), 'Footy Time', h('span', { className: 'stick' }, 'Guessr')),
+    results ? h(P.RoundTracker, { results, current }) : null,
+    cells ? h(P.Scoreboard, { cells }) : null));
+}
+
+/* ---------- Home ---------- */
+function Home({ onStart }) {
+  return h(React.Fragment, null,
+    h(TopBar, { onHome: () => window.scrollTo({ top: 0 }) }),
+    h('section', { className: 'hero home stripes' }, h(PitchLines),
+      h('div', { className: 'float f-ball' }, h(Ball, { size: 64 })),
+      h('div', { className: 'float f-flag' }, h(Flag)),
+      h('div', { className: 'wrap' },
+        h('div', null,
+          h('h1', { className: 'disp' }, 'Footy Time', h('br'), h('span', { className: 'stick' }, 'Guessr')),
+          h('p', { className: 'lede' }, 'Five moments from football history. Drop a pin where it happened, guess the year, and aim for the top corner.'),
+          h('div', { className: 'cta' },
+            h(P.Button, { variant: 'accent', size: 'lg', onClick: onStart }, 'Kick off'),
+            h(P.Button, { variant: 'ghost', size: 'lg', className: 'ghosty', onClick: () => document.getElementById('how').scrollIntoView({ behavior: 'smooth' }) }, 'How to play'))),
+        h('div', { className: 'snap' },
+          h(P.PhotoFrame, { tilt: 2.5 }, h(Scene, { kind: 'track', seed: 4 })),
+          h('div', { className: 'tagline' }, h(P.Badge, { tone: 'info', size: 'lg' }, 'Daily match · 5 rounds')))),
+      h(Wave)),
+    h('section', { className: 'wrap sec', id: 'how' },
+      h('h2', { className: 'disp' }, 'How to play'),
+      h('div', { className: 'steps' },
+        [['1', 'yellow', 'Study the snapshot', 'Look at the crowd, the roof, the kit colours and the clue written under the picture.'],
+         ['2', 'sky', 'Drop your pin', 'Tap the pitch-green world map where you think it was. Drag to pan, + and − to zoom.'],
+         ['3', 'lime', 'Pick the year', 'Slide the ball to a year between ' + YEAR_MIN + ' and ' + YEAR_MAX + ', then lock it in.']]
+          .map(([n, tone, t, d]) => h(P.Card, { key: n, tone, className: 'step' },
+            h('div', { className: 'num n' + n }, n), h('h3', { className: 'title' }, t), h('p', { className: 'muted' }, d))))),
+    h('section', { className: 'wrap sec' },
+      h('h2', { className: 'disp' }, 'How each round is graded'),
+      h(P.Card, null,
+        h('div', { className: 'grade' },
+          ['goal', 'post', 'saved', 'wide'].map(v => h('div', { key: v },
+            h(P.Badge, { tone: v, size: 'lg' }, P.VERDICTS[v].label),
+            h('span', { className: 'muted', style: { fontSize: 15, fontWeight: 600 } }, v === 'wide' ? 'Under 3,000 of 10,000' : P.format(P.VERDICTS[v].min) + '+ of 10,000'))))),
+      h('p', { className: 'note' }, 'Prototype: the five rounds are real venues and years; the pictures are drawn stand-ins for archive photos.')));
+}
+
+/* ---------- Round ---------- */
+function Round({ idx, round, total, results, score, onLock, onNext, onHome, result }) {
+  const [guess, setGuess] = useState(null);
+  const [year, setYear] = useState(YEAR_START);
+  const [secs, setSecs] = useState(0);
+  useEffect(() => { if (result) return; const t = setInterval(() => setSecs(s => s + 1), 1000); return () => clearInterval(t); }, [result]);
+  const answer = { lat: round.lat, lng: round.lng };
+  const cells = [
+    { label: 'Round', value: String(idx + 1), suffix: '/' + total },
+    { label: 'Score', value: P.format(score), tone: 'pitch', grow: true, live: true },
+    result ? { label: 'This round', value: '+' + P.format(result.points), tone: 'yellow' } : null,
+    { label: 'Clock', value: mmss(secs), tone: 'sky' }
+  ].filter(Boolean);
+
+  return h(React.Fragment, null,
+    h(TopBar, { onHome, results, current: idx, cells }),
+    h('main', { className: 'wrap game' },
+      h('div', { className: 'side' },
+        h('div', { className: 'prompt' },
+          h('h2', { className: 'disp' }, 'Round ' + (idx + 1)),
+          h(P.Badge, { tone: 'post' }, 'of ' + total),
+          h('span', { className: 'lbl' }, 'Where and when?')),
+        h(P.PhotoFrame, { tilt: -1.5, caption: round.clue }, h(Scene, { kind: round.scene, seed: idx + 1 })),
+        h('p', { className: 'muted', style: { fontSize: 13 } }, 'Drawn stand-in — swap in the archive photo for this round.')),
+      h('div', { className: 'play' },
+        h(P.PitchMap, {
+          guess, answer: result ? answer : null, onGuess: setGuess, locked: !!result,
+          fit: result ? [guess, answer] : null, height: 'clamp(300px, 46vh, 440px)',
+          hint: result ? null : guess ? 'Pin dropped! Tap again to move it' : 'Tap the map to drop your pin'
+        }),
+        result ? h(Reveal, { round, result, last: idx === total - 1, onNext }) :
+          h(P.Card, { tone: 'sky' },
+            h('div', { className: 'reveal' },
+              h(P.YearSlider, { value: year, onChange: setYear, min: YEAR_MIN, max: YEAR_MAX }),
+              h(P.Button, { variant: 'primary', size: 'lg', block: true, disabled: !guess, onClick: () => onLock(guess, year) }, guess ? 'Lock in guess' : 'Drop a pin first'))))));
+}
+
+function Reveal({ round, result, last, onNext }) {
+  const btn = useRef(null);
+  useEffect(() => { btn.current && btn.current.focus({ preventScroll: true }); }, []);
+  const off = Math.abs(result.year - round.year);
+  return h(P.Card, null, h('div', { className: 'reveal' },
+    h('div', { className: 'reveal-head' },
+      h('div', { className: 'pop' }, h(P.Badge, { tone: result.verdict, size: 'lg' }, P.VERDICTS[result.verdict].label)),
+      h('span', { className: 'muted', style: { fontWeight: 700 } }, verdictLine[result.verdict])),
+    h('div', null,
+      h('div', { className: 'reveal-place' }, round.place),
+      h('div', { className: 'muted' }, round.note + ', ' + round.year)),
+    h(P.YearSlider, { value: result.year, answer: round.year, disabled: true, label: 'You said', min: YEAR_MIN, max: YEAR_MAX }),
+    h('div', { className: 'stats' },
+      h(P.Stat, { label: 'Distance', value: h(React.Fragment, null, P.format(result.km), h('small', null, 'km')) }),
+      h(P.Stat, { label: 'Years off', value: String(off) }),
+      h(P.Stat, { label: 'Points', value: P.format(result.points) })),
+    h('div', { className: 'bars' },
+      h(P.ScoreBar, { label: 'Location', value: result.loc, tone: P.scoring.verdict(result.loc * 2) }),
+      h(P.ScoreBar, { label: 'Year', value: result.yr, tone: P.scoring.verdict(result.yr * 2) })),
+    h('button', { ref: btn, className: 'ps-btn ps-btn-primary ps-btn-lg ps-btn-block', type: 'button', onClick: onNext }, last ? 'Blow the whistle — full time' : 'Next round')));
+}
+
+/* ---------- Full time ---------- */
+function FullTime({ rounds, log, onAgain, onHome }) {
+  const total = log.reduce((s, r) => s + r.points, 0);
+  const results = log.map(r => r.verdict);
+  const goals = results.filter(v => v === 'goal').length;
+  const [copied, setCopied] = useState('');
+  const msg = total >= 40000 ? 'A masterclass. Frame this one.' : total >= 28000 ? 'Solid shift — a couple more in the top corner next time.' : total >= 15000 ? 'Hard-fought. The keeper had a good day.' : 'Tough match. Tomorrow is a new fixture.';
+  const text = 'Footy Time Guessr — ' + P.format(total) + ' / 50,000\n' + results.map(v => P.VERDICTS[v].label).join(' · ');
+  const copy = () => {
+    try { navigator.clipboard.writeText(text).then(() => setCopied('Copied to your clipboard.'), () => setCopied(text)); }
+    catch (e) { setCopied(text); }
+  };
+  return h(React.Fragment, null,
+    h(TopBar, { onHome, results, current: -1, cells: [{ label: 'Final score', value: P.format(total), tone: 'pitch' }] }),
+    h('section', { className: 'hero ft stripes' }, h(PitchLines), h(Confetti),
+      h('div', { className: 'wrap' },
+        h('h1', { className: 'disp' }, 'Full time!'),
+        h('div', { className: 'total' }, P.format(total), h('small', null, ' / 50,000')),
+        h(P.RoundTracker, { results, onDark: true }),
+        h('p', { className: 'msg' }, goals + (goals === 1 ? ' goal' : ' goals') + ' from 5. ' + msg)),
+      h(Wave)),
+    h('div', { className: 'wrap' },
+      h('div', { className: 'rows' },
+        log.map((r, i) => h(P.Card, { key: i, className: 'row' },
+          h('div', { className: 'n ' + r.verdict }, i + 1),
+          h('div', null,
+            h('div', { className: 'pl' }, rounds[i].place + ' · ' + rounds[i].year),
+            h('div', { className: 'meta' }, P.format(r.km) + ' km away · you said ' + r.year)),
+          h('div', { className: 'pts' }, P.format(r.points), h(P.Badge, { tone: r.verdict }, P.VERDICTS[r.verdict].label))))),
+      h('div', { className: 'end' },
+        h(P.Button, { variant: 'accent', size: 'lg', onClick: onAgain }, 'Play again'),
+        h(P.Button, { variant: 'sky', size: 'lg', onClick: copy }, 'Copy result'),
+        copied ? h('p', { className: 'copied', style: { whiteSpace: 'pre-line' } }, copied) : null)));
+}
+
+/* ---------- App ---------- */
+function App() {
+  const [screen, setScreen] = useState('home');
+  const [rounds, setRounds] = useState(ROUNDS);
+  const [idx, setIdx] = useState(0);
+  const [log, setLog] = useState([]);
+  const top = () => window.scrollTo({ top: 0 });
+  const start = (shuffled) => { setRounds(shuffled ? shuffle(ROUNDS) : ROUNDS); setIdx(0); setLog([]); setScreen('round'); top(); };
+  const results = rounds.map((_, i) => log[i] ? log[i].verdict : null);
+  const score = log.reduce((s, r) => s + r.points, 0);
+  const lock = (guess, year) => {
+    const rd = rounds[idx], km = P.geo.distanceKm(guess, rd);
+    const loc = P.scoring.location(km), yr = P.scoring.year(year - rd.year), points = loc + yr;
+    setLog(l => l.concat([{ guess, year, km, loc, yr, points, verdict: P.scoring.verdict(points) }]));
+  };
+  const next = () => { if (idx === rounds.length - 1) { setScreen('ft'); } else { setIdx(idx + 1); } top(); };
+  const home = () => { setScreen('home'); top(); };
+  if (screen === 'home') return h(Home, { onStart: () => start(false) });
+  if (screen === 'ft') return h(FullTime, { rounds, log, onAgain: () => start(true), onHome: home });
+  return h(Round, { key: idx + ':' + rounds[idx].place, idx, round: rounds[idx], total: rounds.length, results, score, result: log[idx] || null, onLock: lock, onNext: next, onHome: home });
+}
+
+ReactDOM.createRoot(document.getElementById('app')).render(h(App));
+}
+</script>
+</body>
+</html>

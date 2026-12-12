@@ -1,0 +1,77 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Footy Time Guessr</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--surface); color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:288px; width:960px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .sa { fill:var(--pitch-stripe-a); }
+  .sb { fill:var(--pitch-stripe-b); }
+  .deep { fill:var(--pitch-deep); }
+  .yel { fill:var(--yellow-card); }
+  .yel-e { fill:var(--yellow-card-edge); }
+  .sky { fill:var(--kit-sky); }
+  .sky-e { fill:var(--kit-sky-edge); }
+  .flag { fill:var(--corner-flag); }
+  .flag-e { fill:var(--corner-flag-edge); }
+  .dot { fill:var(--tint-sky); }
+  .ball { fill:var(--chalk); }
+  .chalk { fill:none; stroke:var(--chalk); stroke-width:3; }
+  .words { position:absolute; left:var(--space-6); bottom:var(--space-6); max-width:440px; }
+  .name { margin:0; font-family:var(--font-display); font-weight:400; font-size:72px; line-height:.95; color:var(--ink-pitch); }
+  .name span { display:inline-block; margin-top:6px; padding:0 14px 4px; background:var(--yellow-card); color:var(--on-yellow); border-radius:var(--radius-md); box-shadow:0 5px 0 var(--yellow-card-edge); transform:rotate(-3deg); }
+  .tag { margin:var(--space-4) 0 0 2px; font-size:14px; line-height:20px; color:var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      pitch slab 224×288 in stripe-a/stripe-b on a pitch-deep edge (the field, largest) · yellow-card 176×112 bled off the top · kit-sky 192×128 bled off the right · corner-flag pill 96×32 — ≈40% of 960×288, every block on a 5px darker edge like the components
+  arrangement a tall slab with sticker satellites: yellow above, sky below, the orange pill between them
+  pattern     discs, from "rounded and sits on a solid bottom edge" + the football motif: a 5×3 grid of tint-sky discs cut into the sky block at a space-6 pitch, plus a chalk centre circle with a ball on the slab
+  scales      gutters space-4; disc pitch space-6 (32); corners radius-lg (28) on blocks, pill radius 16 (half its height); edges 5px
+-->
+<rect class="deep" x="16" y="37" width="224" height="288" rx="28"/>
+<rect class="sa" x="16" y="32" width="224" height="288" rx="28"/>
+<rect class="sb" x="60" y="32" width="45" height="288"/>
+<rect class="sb" x="150" y="32" width="45" height="288"/>
+<path class="chalk" d="M16 168H240"/>
+<circle class="chalk" cx="128" cy="168" r="44"/>
+<circle class="ball" cx="128" cy="168" r="10"/>
+<rect class="yel-e" x="256" y="-11" width="176" height="128" rx="28"/>
+<rect class="yel" x="256" y="-16" width="176" height="128" rx="28"/>
+<rect class="flag-e" x="448" y="77" width="96" height="32" rx="16"/>
+<rect class="flag" x="448" y="72" width="96" height="32" rx="16"/>
+<rect class="sky-e" x="304" y="169" width="192" height="128" rx="28"/>
+<rect class="sky" x="304" y="164" width="192" height="128" rx="28"/>
+<circle class="dot" cx="336" cy="196" r="8"/>
+<circle class="dot" cx="368" cy="196" r="8"/>
+<circle class="dot" cx="400" cy="196" r="8"/>
+<circle class="dot" cx="432" cy="196" r="8"/>
+<circle class="dot" cx="464" cy="196" r="8"/>
+<circle class="dot" cx="336" cy="228" r="8"/>
+<circle class="dot" cx="368" cy="228" r="8"/>
+<circle class="dot" cx="400" cy="228" r="8"/>
+<circle class="dot" cx="432" cy="228" r="8"/>
+<circle class="dot" cx="464" cy="228" r="8"/>
+<circle class="dot" cx="336" cy="260" r="8"/>
+<circle class="dot" cx="368" cy="260" r="8"/>
+<circle class="dot" cx="400" cy="260" r="8"/>
+<circle class="dot" cx="432" cy="260" r="8"/>
+<circle class="dot" cx="464" cy="260" r="8"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Footy Time<br><span>Guessr</span></h1>
+<p class="tag">Football history, guessed on a pitch-green world map.</p>
+</div>
+</div>
+</body>
+</html>

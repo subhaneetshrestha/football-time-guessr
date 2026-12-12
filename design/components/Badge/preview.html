@@ -1,0 +1,25 @@
+<!-- @dsCard group="Status" height=110 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Badge — preview</title><style>body{margin:0;padding:16px;background:var(--surface);color:var(--ink);font-family:var(--font-sans)} .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center} .col{display:grid;gap:16px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.FootyTimeGuessr, h = React.createElement;
+  var S = React.useState;
+  function Demo() {
+    return h('div', { className: 'col' },
+      h('div', { className: 'row' },
+        h(P.Badge, { tone: 'goal', size: 'lg' }, 'Goal!'),
+        h(P.Badge, { tone: 'post', size: 'lg' }, 'Off the post'),
+        h(P.Badge, { tone: 'saved', size: 'lg' }, 'Saved'),
+        h(P.Badge, { tone: 'wide', size: 'lg' }, 'Wide')),
+      h('div', { className: 'row' },
+        h(P.Badge, null, 'Round 2 of 5'),
+        h(P.Badge, { tone: 'info' }, 'Daily match'),
+        h(P.Badge, { tone: 'pitch' }, 'New best')));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

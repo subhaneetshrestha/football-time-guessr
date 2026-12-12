@@ -1,0 +1,27 @@
+<!-- @dsCard group="Actions" height=170 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Button — preview</title><style>body{margin:0;padding:16px;background:var(--surface);color:var(--ink);font-family:var(--font-sans)} .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center} .col{display:grid;gap:16px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.FootyTimeGuessr, h = React.createElement;
+  var S = React.useState;
+  function Demo() {
+    return h('div', { className: 'col' },
+      h('div', { className: 'row' },
+        h(P.Button, { variant: 'primary' }, 'Lock in guess'),
+        h(P.Button, { variant: 'accent' }, 'Kick off'),
+        h(P.Button, null, 'How to play'),
+        h(P.Button, { variant: 'danger' }, 'Forfeit match'),
+        h(P.Button, { variant: 'sky' }, 'Share'),
+        h(P.Button, { variant: 'ghost' }, 'Skip')),
+      h('div', { className: 'row' },
+        h(P.Button, { variant: 'primary', size: 'lg' }, 'Next round'),
+        h(P.Button, { size: 'sm' }, '−1'),
+        h(P.Button, { variant: 'primary', disabled: true }, 'Drop a pin first')));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

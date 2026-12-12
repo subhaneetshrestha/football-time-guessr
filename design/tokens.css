@@ -1,0 +1,158 @@
+/* Footy Time Guessr tokens — generated from tokens.json */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --surface: #f2f8ec;
+  --surface-raised: #ffffff;
+  --surface-sunken: #e2efd8;
+  --line: #c5dbb8;
+  --ink: #0f2418;
+  --ink-muted: #4b6455;
+  --ink-pitch: #1b6a34;
+  --pitch: #237a3d;
+  --pitch-deep: #17552b;
+  --pitch-stripe-a: #2a9147;
+  --pitch-stripe-b: #31a052;
+  --chalk: #fbfdf7;
+  --on-pitch: #ffffff;
+  --yellow-card: #ffd23f;
+  --on-yellow: #1f1a00;
+  --red-card: #d62f3a;
+  --on-red: #ffffff;
+  --corner-flag: #ff7a1a;
+  --on-flag: #1f1000;
+  --kit-sky: #2f9be8;
+  --on-sky: #04121f;
+  --floodlight: #c6f24e;
+  --on-floodlight: #142400;
+  --scoreboard: #0c1622;
+  --scoreboard-ink: #e8eef5;
+  --focus: #1572bd;
+  --yellow-card-edge: #c99a00;
+  --red-card-edge: #9e1e28;
+  --corner-flag-edge: #c85600;
+  --kit-sky-edge: #1769ad;
+  --floodlight-edge: #86b51a;
+  --tint-yellow: #fff3c4;
+  --tint-sky: #ddeffd;
+  --tint-lime: #ecf9cc;
+  --tint-orange: #ffe6d3;
+  --nav: #ffffff;
+  --shadow-card: 0 5px 0 #c5dbb8;
+  --shadow-press: 0 4px 0 rgba(0,0,0,0.22);
+  --shadow-pop: 0 12px 24px rgba(15,36,24,0.16);
+  --shadow-pin: 0 3px 6px rgba(0,0,0,0.35);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #0a1a11;
+  --surface-raised: #12271a;
+  --surface-sunken: #06120b;
+  --line: #26452f;
+  --ink: #eef6e8;
+  --ink-muted: #a3bcab;
+  --ink-pitch: #74d996;
+  --pitch: #237a3d;
+  --pitch-deep: #0f3d20;
+  --pitch-stripe-a: #1d6b37;
+  --pitch-stripe-b: #22773e;
+  --chalk: #eaf3e2;
+  --on-pitch: #ffffff;
+  --yellow-card: #ffd23f;
+  --on-yellow: #1f1a00;
+  --red-card: #d62f3a;
+  --on-red: #ffffff;
+  --corner-flag: #ff7a1a;
+  --on-flag: #1f1000;
+  --kit-sky: #4fb0f5;
+  --on-sky: #04121f;
+  --floodlight: #c6f24e;
+  --on-floodlight: #142400;
+  --scoreboard: #050b12;
+  --scoreboard-ink: #e8eef5;
+  --focus: #4fb0f5;
+  --yellow-card-edge: #a87f00;
+  --red-card-edge: #8a1720;
+  --corner-flag-edge: #a84700;
+  --kit-sky-edge: #1d6fae;
+  --floodlight-edge: #7aa516;
+  --tint-yellow: #352f12;
+  --tint-sky: #112a3d;
+  --tint-lime: #22300f;
+  --tint-orange: #3a2410;
+  --nav: #12271a;
+  --shadow-card: 0 5px 0 #06120b;
+  --shadow-press: 0 4px 0 rgba(0,0,0,0.22);
+  --shadow-pop: 0 12px 24px rgba(0,0,0,0.5);
+  --shadow-pin: 0 3px 6px rgba(0,0,0,0.35);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+  color-scheme: dark;
+  --surface: #0a1a11;
+  --surface-raised: #12271a;
+  --surface-sunken: #06120b;
+  --line: #26452f;
+  --ink: #eef6e8;
+  --ink-muted: #a3bcab;
+  --ink-pitch: #74d996;
+  --pitch: #237a3d;
+  --pitch-deep: #0f3d20;
+  --pitch-stripe-a: #1d6b37;
+  --pitch-stripe-b: #22773e;
+  --chalk: #eaf3e2;
+  --on-pitch: #ffffff;
+  --yellow-card: #ffd23f;
+  --on-yellow: #1f1a00;
+  --red-card: #d62f3a;
+  --on-red: #ffffff;
+  --corner-flag: #ff7a1a;
+  --on-flag: #1f1000;
+  --kit-sky: #4fb0f5;
+  --on-sky: #04121f;
+  --floodlight: #c6f24e;
+  --on-floodlight: #142400;
+  --scoreboard: #050b12;
+  --scoreboard-ink: #e8eef5;
+  --focus: #4fb0f5;
+  --yellow-card-edge: #a87f00;
+  --red-card-edge: #8a1720;
+  --corner-flag-edge: #a84700;
+  --kit-sky-edge: #1d6fae;
+  --floodlight-edge: #7aa516;
+  --tint-yellow: #352f12;
+  --tint-sky: #112a3d;
+  --tint-lime: #22300f;
+  --tint-orange: #3a2410;
+  --nav: #12271a;
+  --shadow-card: 0 5px 0 #06120b;
+  --shadow-press: 0 4px 0 rgba(0,0,0,0.22);
+  --shadow-pop: 0 12px 24px rgba(0,0,0,0.5);
+  --shadow-pin: 0 3px 6px rgba(0,0,0,0.35);
+  }
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+  --font-display: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-rounded: Fredoka, "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-sans: Nunito, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.display-xl { font-family: var(--font-display); font-size: 64px; line-height: 64px; font-weight: 400; }
+.display-l { font-family: var(--font-display); font-size: 44px; line-height: 48px; font-weight: 400; }
+.display-m { font-family: var(--font-display); font-size: 30px; line-height: 34px; font-weight: 400; }
+.score { font-family: var(--font-rounded); font-size: 40px; line-height: 44px; font-weight: 700; }
+.label { font-family: var(--font-rounded); font-size: 14px; line-height: 18px; font-weight: 600; }
+.button { font-family: var(--font-rounded); font-size: 17px; line-height: 20px; font-weight: 600; }
+.title { font-family: var(--font-sans); font-size: 20px; line-height: 26px; font-weight: 800; }
+.body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 500; }
+.body-s { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 500; }

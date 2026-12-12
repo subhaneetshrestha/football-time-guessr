@@ -1,0 +1,21 @@
+<!-- @dsCard group="Game HUD" height=90 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Scoreboard — preview</title><style>body{margin:0;padding:16px;background:var(--surface);color:var(--ink);font-family:var(--font-sans)} .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center} .col{display:grid;gap:16px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.FootyTimeGuessr, h = React.createElement;
+  var S = React.useState;
+  function Demo() {
+    return h(P.Scoreboard, { cells: [
+      { label: 'Round', value: '3', suffix: '/5' },
+      { label: 'Score', value: P.format(18420), tone: 'pitch', grow: true },
+      { label: 'This round', value: '+7,940', tone: 'yellow' },
+      { label: 'Clock', value: '01:24', tone: 'sky' }
+    ] });
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>
