@@ -37,6 +37,17 @@ function Read-State {
   Get-Content $StateFile -Raw | ConvertFrom-Json
 }
 
+# Start via ShellExecute so the child inherits none of this script's handles. A child that
+# inherits the caller's stdout pipe keeps `launch | ...` blocked until the child exits.
+# The returned process is a hidden cmd.exe wrapper that writes the logs; the real server is its child.
+function Start-Detached([string]$CommandLine, [string]$WorkingDirectory) {
+  $psi = [System.Diagnostics.ProcessStartInfo]::new($env:ComSpec, "/d /s /c `"$CommandLine`"")
+  $psi.UseShellExecute = $true
+  $psi.WindowStyle = 'Hidden'
+  $psi.WorkingDirectory = $WorkingDirectory
+  [System.Diagnostics.Process]::Start($psi)
+}
+
 # A PID only counts as ours if its start time matches the one recorded at launch.
 function Test-OwnProcess($id, $startTicks) {
   $p = Get-Process -Id $id -ErrorAction SilentlyContinue
@@ -93,18 +104,16 @@ switch ($Action) {
     $baseUrl = "http://127.0.0.1:$ngPort/"
     $profileDir = Join-Path $RunDir 'edge-profile'
 
-    $ng = Start-Process -FilePath (Get-Command node).Source -PassThru -NoNewWindow -WorkingDirectory $AppDir `
-      -ArgumentList 'node_modules/@angular/cli/bin/ng.js', 'serve', '--host', '127.0.0.1', '--port', "$ngPort" `
-      -Environment @{ NG_CLI_ANALYTICS = 'false'; NO_COLOR = '1' } `
-      -RedirectStandardOutput (Join-Path $RunDir 'ng-serve.log') `
-      -RedirectStandardError (Join-Path $RunDir 'ng-serve.err.log')
+    $node = (Get-Command node).Source
+    $ng = Start-Detached -WorkingDirectory $AppDir (
+      "set `"NG_CLI_ANALYTICS=false`" && set `"NO_COLOR=1`" && " +
+      "`"$node`" node_modules/@angular/cli/bin/ng.js serve --host 127.0.0.1 --port $ngPort " +
+      "> `"$RunDir\ng-serve.log`" 2> `"$RunDir\ng-serve.err.log`"")
 
-    $edge = Start-Process -FilePath $EdgeExe -PassThru `
-      -ArgumentList '--headless=new', "--remote-debugging-port=$cdpPort", "--user-data-dir=`"$profileDir`"", `
-        '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-sync', `
-        '--window-size=1280,800', 'about:blank' `
-      -RedirectStandardOutput (Join-Path $RunDir 'edge.log') `
-      -RedirectStandardError (Join-Path $RunDir 'edge.err.log')
+    $edge = Start-Detached -WorkingDirectory $RunDir (
+      "`"$EdgeExe`" --headless=new --remote-debugging-port=$cdpPort `"--user-data-dir=$profileDir`" " +
+      "--no-first-run --no-default-browser-check --disable-extensions --disable-sync " +
+      "--window-size=1280,800 about:blank > edge.log 2> edge.err.log")
 
     [ordered]@{
       runId      = $RunId

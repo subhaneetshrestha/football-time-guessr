@@ -88,7 +88,7 @@ Feature recipes are in [features/README.md](features/README.md).
 pwsh -NoProfile -File $V stop -RunId <id>
 ```
 
-- Kills the Edge and `ng serve` process trees with `taskkill /T`, and only if each root PID's start time matches the one recorded at launch.
+- Kills the Edge and `ng serve` process trees with `taskkill /T`, and only if each root PID's start time matches the one recorded at launch. Each root is a hidden `cmd.exe` wrapper that writes the logs. The wrappers start through ShellExecute so the servers inherit none of the caller's handles, which means piping or capturing `launch` output returns as soon as it prints `READY`.
 - Copies the logs into the evidence directory.
 - Deletes `apps/web/.verify/runs/<id>/`, including the Edge profile.
 

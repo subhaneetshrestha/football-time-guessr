@@ -47,8 +47,8 @@ pwsh -NoProfile -File $V doctor -RunId <id>
 
 It checks four things. Exit code 1 means at least one `FAIL` line.
 
-- The PID is alive and is this run's `api.exe`.
-- That PID owns the listening port.
+- The process tree this run started is alive (its root PID and start time match launch).
+- This run's `api.exe`, inside that tree, owns the listening port.
 - `/healthz` returns `{"status":"ok"}`.
 - The binary is newer than every `.go`, `go.mod` and `go.sum` file.
 
@@ -84,7 +84,7 @@ pwsh -NoProfile -File $V stop -RunId <id>
 
 `stop` does three things:
 
-- Kills only the PID recorded for this run, and only if its path is this run's `api.exe`.
+- Kills this run's process tree with `taskkill /T`, and only if the root's start time matches launch. The root is a hidden `cmd.exe` wrapper that writes the logs and runs `api.exe`. The wrapper starts through ShellExecute so the server inherits none of the caller's handles, which means piping or capturing `launch` output returns as soon as it prints `READY`.
 - Copies the logs into the evidence directory.
 - Deletes `apps/api/.verify/runs/<id>/`.
 

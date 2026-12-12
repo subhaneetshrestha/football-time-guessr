@@ -32,9 +32,32 @@ function Read-State {
   Get-Content $StateFile -Raw | ConvertFrom-Json
 }
 
-function Get-OwnProcess($state) {
+# Start via ShellExecute so the child inherits none of this script's handles. A child that
+# inherits the caller's stdout pipe keeps `launch | ...` blocked until the child exits.
+function Start-Detached([string]$CommandLine, [string]$WorkingDirectory) {
+  $psi = [System.Diagnostics.ProcessStartInfo]::new($env:ComSpec, "/d /s /c `"$CommandLine`"")
+  $psi.UseShellExecute = $true
+  $psi.WindowStyle = 'Hidden'
+  $psi.WorkingDirectory = $WorkingDirectory
+  [System.Diagnostics.Process]::Start($psi)
+}
+
+# The root is the cmd.exe wrapper; it only counts as ours if its start time matches launch.
+function Test-OwnRoot($state) {
   $p = Get-Process -Id $state.pid -ErrorAction SilentlyContinue
-  if ($p -and $p.Path -eq $state.exe) { $p }
+  [bool]($p -and $p.StartTime.Ticks -eq [long]$state.startTicks)
+}
+
+function Get-ProcessTree($rootId) {
+  $all = Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId
+  $ids = [System.Collections.Generic.List[int]]::new()
+  $ids.Add($rootId)
+  for ($i = 0; $i -lt $ids.Count; $i++) {
+    foreach ($child in $all | Where-Object ParentProcessId -eq $ids[$i]) {
+      if (-not $ids.Contains([int]$child.ProcessId)) { $ids.Add([int]$child.ProcessId) }
+    }
+  }
+  $ids
 }
 
 function Test-Healthz($url) {
@@ -52,15 +75,14 @@ switch ($Action) {
 
     $port = Get-FreePort
     $url = "http://127.0.0.1:$port"
-    $proc = Start-Process -FilePath $exe -PassThru -NoNewWindow `
-      -Environment @{ HOST = '127.0.0.1'; PORT = "$port" } `
-      -RedirectStandardOutput (Join-Path $RunDir 'stdout.log') `
-      -RedirectStandardError (Join-Path $RunDir 'stderr.log')
+    $proc = Start-Detached -WorkingDirectory $RunDir `
+      "set `"HOST=127.0.0.1`" && set `"PORT=$port`" && `"$exe`" > stdout.log 2> stderr.log"
 
     [ordered]@{
-      runId     = $RunId
-      pid       = $proc.Id
-      exe       = $exe
+      runId      = $RunId
+      pid        = $proc.Id
+      startTicks = $proc.StartTime.Ticks
+      exe        = $exe
       port      = $port
       url       = $url
       commit    = (git -C $AppDir rev-parse --short HEAD)
@@ -82,12 +104,13 @@ switch ($Action) {
     $failed = $false
     function Report($ok, $msg) { if ($ok) { "OK   $msg" } else { "FAIL $msg"; $script:failed = $true } }
 
-    $p = Get-OwnProcess $s
-    Report ([bool]$p) "process pid=$($s.pid) is our $($s.exe)"
+    Report (Test-OwnRoot $s) "process tree rooted at pid=$($s.pid) is the one this run started"
 
     $owner = Get-NetTCPConnection -LocalPort $s.port -State Listen -ErrorAction SilentlyContinue |
       Select-Object -ExpandProperty OwningProcess -Unique
-    Report ($owner -contains $s.pid) "port $($s.port) is listened on by pid=$($s.pid) (owners: $($owner -join ','))"
+    $ownerPaths = $owner | ForEach-Object { (Get-Process -Id $_ -ErrorAction SilentlyContinue).Path }
+    Report (($owner | Where-Object { (Get-ProcessTree $s.pid) -contains $_ }) -and ($ownerPaths -contains $s.exe)) `
+      "port $($s.port) is listened on by this run's $($s.exe) (owners: $($owner -join ','))"
 
     Report (Test-Healthz $s.url) "GET $($s.url)/healthz returns status ok"
 
@@ -104,11 +127,17 @@ switch ($Action) {
   'stop' {
     if (-not (Test-Path $StateFile)) { "No run '$RunId'; nothing to stop."; return }
     $s = Read-State
-    $p = Get-OwnProcess $s
-    if ($p) { Stop-Process -Id $p.Id -Force; $p.WaitForExit(5000) | Out-Null }
+    if (Test-OwnRoot $s) {
+      $tree = Get-ProcessTree $s.pid
+      taskkill /PID $s.pid /T /F *> $null
+      foreach ($id in $tree) { Wait-Process -Id $id -Timeout 10 -ErrorAction SilentlyContinue }
+    }
     New-Item -ItemType Directory -Force $EvidenceDir | Out-Null
     Copy-Item (Join-Path $RunDir '*.log') $EvidenceDir -Force
-    Remove-Item $RunDir -Recurse -Force
+    for ($i = 0; $i -lt 20; $i++) {
+      try { Remove-Item $RunDir -Recurse -Force -ErrorAction Stop; break } catch { Start-Sleep -Milliseconds 500 }
+    }
+    if (Test-Path $RunDir) { "WARN could not fully remove $RunDir" }
     "STOPPED $RunId. Evidence kept in $EvidenceDir"
   }
 }
