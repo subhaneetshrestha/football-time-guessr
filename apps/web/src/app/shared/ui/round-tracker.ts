@@ -39,9 +39,9 @@ export class RoundTracker {
         mark: status === 'done' ? '✓' : i + 1,
         ariaCurrent: status === 'current' ? 'step' : null,
         label: {
-          done: $localize`:round dot|Accessible name of a played round@@roundPlayed:Round ${i + 1}:number:: played`,
-          current: $localize`:round dot|Accessible name of the current round@@roundCurrent:Round ${i + 1}:number:: now playing`,
-          todo: $localize`:round dot|Accessible name of an upcoming round@@roundTodo:Round ${i + 1}:number:: to play`,
+          done: $localize`:photo dot|Accessible name of a played photo@@photoPlayed:Photo ${i + 1}:number:: played`,
+          current: $localize`:photo dot|Accessible name of the current photo@@photoCurrent:Photo ${i + 1}:number:: now playing`,
+          todo: $localize`:photo dot|Accessible name of an upcoming photo@@photoTodo:Photo ${i + 1}:number:: to play`,
         }[status],
         classes: {
           done: 'border-chalk bg-chalk text-ink-pitch',
