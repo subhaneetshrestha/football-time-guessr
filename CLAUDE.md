@@ -1,0 +1,65 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Repository shape
+
+Monorepo with three independent apps under `apps/`. There is no root package manager, workspace tool, or shared build: each app has its own manifest and lockfile, and every command runs from inside that app's directory.
+
+| Path          | Stack                                                        |
+| ------------- | ------------------------------------------------------------ |
+| `apps/web`    | Angular 22, pnpm, SCSS, standalone + zoneless, no SSR, Vitest |
+| `apps/mobile` | Flutter 3.50 (Android + iOS only), Dart package `football_time_guessr` |
+| `apps/api`    | Go 1.27, standard library `net/http` only, module `football-time-guessr/api` |
+
+The apps don't share code yet. When the web or mobile app starts calling the API, the HTTP contract in `apps/api` is the only coupling point.
+
+## Commands
+
+### Web (`apps/web`)
+```sh
+pnpm install
+pnpm start                                   # dev server, http://localhost:4200
+pnpm build                                   # output: dist/web
+pnpm test --watch=false                      # all unit tests
+pnpm test --watch=false --include src/app/app.spec.ts   # one file
+pnpm test --watch=false --filter "^App"      # by suite/test name regex
+pnpm exec prettier --check .                 # formatting (printWidth 100, single quotes)
+```
+No ESLint is configured. Pass `--watch=false` to tests in non-interactive shells.
+
+### API (`apps/api`)
+```sh
+go run ./cmd/api                             # listens on :8080, override with PORT
+go test ./...
+go test ./internal/httpapi -run TestHealth   # single test
+go vet ./... && gofmt -l .
+```
+
+### Mobile (`apps/mobile`)
+```sh
+flutter pub get
+flutter run
+flutter test
+flutter test test/widget_test.dart --plain-name "Counter increments smoke test"   # single test
+flutter analyze                              # flutter_lints; android/ and ios/ excluded
+```
+Flutter is installed via scoop (`~/scoop/apps/flutter/current/bin`). A shell started before the install may not have it on PATH.
+
+## Architecture
+
+### API
+- `cmd/api/main.go`: process entry. It reads `PORT`, builds the `http.Server`, and shuts down gracefully on SIGINT/SIGTERM.
+- `internal/httpapi`: all routing. `NewRouter()` returns a `http.ServeMux` using Go 1.22+ method patterns (`"GET /healthz"`). Register new endpoints there. Tests drive `NewRouter()` through `httptest` without starting a server.
+
+### Web
+Standalone-component Angular app without zone.js. Global providers live in `src/app/app.config.ts` and routes in `src/app/app.routes.ts`. Generated files use the 2025 naming style (`app.ts`, not `app.component.ts`).
+
+### Mobile
+The default `flutter create` template. All app code is in `lib/`, with the entry point at `lib/main.dart`. The `android/` and `ios/` folders are generated platform shells.
+
+## Conventions
+
+- `.gitattributes` stores text files with LF endings (`.bat`/`.cmd`/`.ps1` keep CRLF). The CRLF-to-LF warnings git prints on Windows are expected.
+- `.editorconfig` at the root sets 2-space indent, with tabs for Go. `apps/web` has its own `.editorconfig` and `.prettierrc`.
+- Placeholders to confirm before release: the Flutter org `com.footballtimeguessr` (sets the Android applicationId and iOS bundle id) and the Go module path.
