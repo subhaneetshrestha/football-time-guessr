@@ -4,7 +4,14 @@ This file adds Angular-specific rules on top of the repo-root `CLAUDE.md`. Run e
 
 ## Project Context
 
-Tech: Angular (v20+, currently 22), TypeScript (strict), RxJS, SCSS. Tailwind CSS is the planned styling approach but is not installed yet; until it is, use component SCSS.
+Tech: Angular (v20+, currently 22), TypeScript (strict), Tailwind CSS v4, RxJS, ESLint (angular-eslint).
+
+## Styling
+
+- Style with Tailwind utility classes in templates first.
+- Tailwind is loaded from `src/tailwind.css` (`@import 'tailwindcss';`) through PostCSS (`.postcssrc.json`). Put theme tokens (`@theme`) and custom utilities there.
+- `src/styles.scss` and component `.scss` files still work, but Tailwind v4 doesn't run through Sass. `@apply`, `@theme` and other Tailwind directives don't belong in `.scss` files.
+- Component styles beat Tailwind utilities, because Tailwind v4 puts utilities in `@layer utilities` and Angular's scoped selectors (`h1[_ngcontent-…]`) are unlayered and more specific. A class like `text-red-600` has no effect on a property the component's stylesheet also sets. Style each property in one place, preferably the utility.
 
 ## Commands
 
@@ -13,8 +20,20 @@ The package manager is pnpm (`packageManager` in `package.json`); don't use npm.
 - Build: `pnpm build`
 - Test all: `pnpm test --watch=false`
 - Test single file: `pnpm exec ng test --include=src/app/path/to/file.spec.ts --watch=false`
+- Lint: `pnpm lint` (`ng lint` with angular-eslint, config in `eslint.config.js`)
 - Format: `pnpm exec prettier --check .`
-- Lint: not configured yet (no ESLint). Don't invent a `lint` script.
+
+The lint config enforces the conventions below as errors:
+
+- OnPush (no opting out)
+- standalone components
+- signal inputs and queries
+- `output()`
+- `inject()`
+- built-in control flow
+- self-closing tags
+
+Fix violations; don't disable rules inline.
 
 ## Architecture & Folders
 
@@ -38,7 +57,7 @@ Describe what the UI is in terms of state, not the steps to update it.
 
 ## Angular Conventions (Strict)
 
-- **Components:** Always standalone. Omit `standalone: true` (it's the default). Always set `changeDetection: ChangeDetectionStrategy.OnPush`.
+- **Components:** Always standalone. Omit `standalone: true` (it's the default). Always set `changeDetection: ChangeDetectionStrategy.OnPush`. Since Angular 22 OnPush is already the default, so the explicit setting documents intent. Never use `ChangeDetectionStrategy.Eager` or the deprecated `Default`.
 - **Reactivity & State:** Use Signals (`signal()`, `computed()`, `effect()`, `linkedSignal()`) for local and shared state. Avoid `BehaviorSubject` for synchronous state.
 - **Inputs/Outputs:** Use signal-based `input()`, `input.required()`, and `output()` instead of the `@Input()` and `@Output()` decorators.
 - **Templates:** Use built-in control flow (`@if`, `@for`, `@switch`) instead of structural directives (`*ngIf`, `*ngFor`). Always give `@for` a unique `track` expression.

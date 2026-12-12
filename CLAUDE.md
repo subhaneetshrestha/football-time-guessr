@@ -8,7 +8,7 @@ Monorepo with three independent apps under `apps/`. There is no root package man
 
 | Path          | Stack                                                        |
 | ------------- | ------------------------------------------------------------ |
-| `apps/web`    | Angular 22, pnpm, SCSS, standalone + zoneless, no SSR, Vitest |
+| `apps/web`    | Angular 22, pnpm, Tailwind CSS v4 + SCSS, standalone + zoneless + OnPush, no SSR, Vitest, angular-eslint |
 | `apps/mobile` | Flutter 3.50 (Android + iOS only), Dart package `football_time_guessr` |
 | `apps/api`    | Go 1.27, standard library `net/http` only, module `football-time-guessr/api` |
 
@@ -24,9 +24,10 @@ pnpm build                                   # output: dist/web
 pnpm test --watch=false                      # all unit tests
 pnpm test --watch=false --include src/app/app.spec.ts   # one file
 pnpm test --watch=false --filter "^App"      # by suite/test name regex
+pnpm lint                                    # angular-eslint (eslint.config.js)
 pnpm exec prettier --check .                 # formatting (printWidth 100, single quotes)
 ```
-No ESLint is configured. Pass `--watch=false` to tests in non-interactive shells.
+Pass `--watch=false` to tests in non-interactive shells.
 
 ### API (`apps/api`)
 ```sh
