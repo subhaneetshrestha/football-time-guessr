@@ -2,6 +2,67 @@
 @import './design-tokens.css';
 @import './fonts.css';
 
+@theme {
+  /* Countdown under 10 s: a heartbeat, two beats then a rest. */
+  --animate-thump: thump 1s ease-in-out infinite;
+  /* Time's up: the floodlights stutter out and the red card drops in. */
+  --animate-lights-out: lights-out 1.2s steps(1, end) both;
+  --animate-card-drop: card-drop 700ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+
+  @keyframes thump {
+    0%,
+    45%,
+    100% {
+      scale: 1;
+    }
+    12% {
+      scale: 1.16;
+    }
+    25% {
+      scale: 1.02;
+    }
+    35% {
+      scale: 1.1;
+    }
+  }
+  @keyframes lights-out {
+    0% {
+      opacity: 0;
+    }
+    20% {
+      opacity: 0.7;
+    }
+    40% {
+      opacity: 0.35;
+    }
+    65% {
+      opacity: 0.85;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes card-drop {
+    0% {
+      translate: 0 -120%;
+      rotate: -25deg;
+      opacity: 0;
+    }
+    60% {
+      translate: 0 6%;
+      rotate: 8deg;
+      opacity: 1;
+    }
+    80% {
+      rotate: -4deg;
+    }
+    100% {
+      translate: 0 0;
+      rotate: 6deg;
+    }
+  }
+}
+
 @layer base {
   body {
     background-color: var(--surface);

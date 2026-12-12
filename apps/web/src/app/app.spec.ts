@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
 import { Styleguide } from './features/styleguide/styleguide';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 describe('Styleguide page', () => {
   let harness: RouterTestingHarness;
@@ -11,7 +13,7 @@ describe('Styleguide page', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
     harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/', Styleguide);
+    await harness.navigateByUrl('/styleguide', Styleguide);
     page = harness.routeNativeElement!;
   });
 
@@ -37,5 +39,16 @@ describe('Styleguide page', () => {
     await harness.fixture.whenStable();
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
     expect(document.documentElement.dataset['theme']).toBe('dark');
+  });
+});
+
+describe('Routing', () => {
+  it('lands on the daily round from the root URL', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/');
+    expect(TestBed.inject(Router).url).toBe('/daily-round');
   });
 });

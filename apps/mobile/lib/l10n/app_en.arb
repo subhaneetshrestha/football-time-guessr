@@ -1,0 +1,136 @@
+{
+  "@@locale": "en",
+  "appTitle": "Football Time Guessr",
+  "dailyRoundBadge": "Daily round",
+  "@dailyRoundBadge": {
+    "description": "Sticker next to the game name"
+  },
+  "photoProgress": "Photo {current} of {total}",
+  "@photoProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "roundTrackerLabel": "Round progress, photo {current} of {total}",
+  "@roundTrackerLabel": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "photoLabel": "Football photo {number}",
+  "@photoLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "photoLoadError": "This photo could not be loaded.",
+  "photoCredit": "Photo by {artist} · ",
+  "@photoCredit": {
+    "description": "Start of the photo credit, ending where the licence name follows",
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "licenceLinkLabel": "Licence {license}. Opens the photo's source page.",
+  "@licenceLinkLabel": {
+    "description": "Screen reader label of the licence link in the photo credit",
+    "placeholders": {
+      "license": {
+        "type": "String"
+      }
+    }
+  },
+  "linkOpenFailed": "Couldn't open the link.",
+  "mapLabel": "World map. Tap to drop your pin.",
+  "mapLabelLocked": "World map with your pin and the answer.",
+  "mapHint": "Tap the map to drop a pin",
+  "yearSliderLabel": "Your year",
+  "previousYear": "One year earlier",
+  "nextYear": "One year later",
+  "yearValue": "{year}",
+  "@yearValue": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "lockInGuess": "Lock in guess",
+  "nextPhoto": "Next photo",
+  "seeFullTime": "Blow the final whistle",
+  "loadingRound": "Warming up the pitch…",
+  "failureNetwork": "Can't reach the game server. Check your connection and try again.",
+  "failureInvalidData": "The server sent a round we couldn't read. Try again in a moment.",
+  "retry": "Try again",
+  "fullTimeTitle": "Full time",
+  "failureTitle": "Off the post",
+  "guessCaption": "Where and when was this taken?",
+  "noPinHint": "No pin yet. Tap the pitch to drop one, then lock in.",
+  "answerMarkerLabel": "Answer: {year}",
+  "@answerMarkerLabel": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "answerTitle": "The answer",
+  "timeUpTitle": "Time's up",
+  "timeUpMessage": "The whistle went before you locked in. Here's where and when it was.",
+  "answerYearVenue": "{year} at {venue}",
+  "@answerYearVenue": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "venue": {
+        "type": "String"
+      }
+    }
+  },
+  "timerLabel": "{seconds} seconds left",
+  "@timerLabel": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "zoomLevel": "{percent}%",
+  "@zoomLevel": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "resetZoom": "Reset",
+  "zoomHint": "Pinch to zoom",
+  "enterFullscreen": "Full screen",
+  "exitFullscreen": "Exit full screen",
+  "fullTimeBody": "That's all {count} photos for {date}. Come back tomorrow for a fresh round.",
+  "@fullTimeBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  }
+}

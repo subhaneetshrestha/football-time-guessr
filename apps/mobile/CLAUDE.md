@@ -12,9 +12,9 @@ This file adds Flutter rules on top of the repo-root `CLAUDE.md`. Run every comm
 
 ## Current State
 
-- `lib/main.dart` is still the `flutter create` counter template. It breaks several rules below (two public classes in one file, a hardcoded `Colors.deepPurple`, hardcoded strings). Replace it as part of the first real feature rather than refactoring it on its own.
-- No state-management package is chosen yet (Riverpod, Bloc, or plain `ChangeNotifier`/`ValueNotifier` view models). Picking one adds a dependency, so ask first.
-- Localization isn't set up (no `flutter_localizations` or `l10n.yaml`). Set it up before the first user-facing string lands, so strings never get hardcoded.
+- The home screen is the daily round (`lib/features/daily_round`). State management is a plain `ChangeNotifier` controller with sealed states, and HTTP is `dart:io`. Adding a state or HTTP package needs asking first.
+- Strings live in `lib/l10n/app_en.arb`; `flutter gen-l10n` (or any `flutter` build) regenerates `lib/l10n/app_localizations*.dart`, which are committed.
+- The API base URL comes from `--dart-define=API_BASE_URL`, default `http://10.0.2.2:8080`, which only works on the Android emulator (it is the emulator's alias for the host). On an iOS simulator pass `--dart-define=API_BASE_URL=http://localhost:8080`. Cleartext HTTP is allowed only in the debug manifest.
 
 ## Versioning & Releases
 
@@ -41,7 +41,7 @@ lib/
 ├── core/               # App-wide utilities, theme, routing, network client, base widgets
 └── features/
     └── <feature_name>/
-        ├── data/       # Repositories, DTOs, data sources (API/local DB)
+        ├── data/       # Repositories, JSON parsers, data sources (API/local DB)
         ├── domain/     # Pure Dart models/entities, repository interfaces, use cases
         └── presentation/
             ├── controllers/ # State management (Riverpod/Bloc/ViewModels)
@@ -50,7 +50,7 @@ lib/
 ```
 
 - **Strict Layering:** `presentation` never imports `data` directly. `domain` contains zero Flutter UI imports (`package:flutter/...`).
-- The Go API in `apps/api` is the only backend. DTOs in `data/` mirror its JSON contract. Map them to domain entities there, never in widgets.
+- The Go API in `apps/api` is the only backend. Parsers in `data/` turn its JSON contract into domain entities, never in widgets.
 
 ## Tight-Knit Code Rules
 

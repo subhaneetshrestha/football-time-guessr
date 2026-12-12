@@ -11,13 +11,20 @@ import (
 	"time"
 
 	"football-time-guessr/api/internal/httpapi"
+	"football-time-guessr/api/internal/rounds"
 )
 
 func main() {
+	catalog, err := rounds.Embedded()
+	if err != nil {
+		slog.Error("loading photo catalog", "err", err)
+		os.Exit(1)
+	}
+
 	addr := envOr("HOST", "") + ":" + envOr("PORT", "8080")
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           httpapi.NewRouter(),
+		Handler:           httpapi.NewRouter(catalog, time.Now),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

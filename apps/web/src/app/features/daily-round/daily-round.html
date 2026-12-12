@@ -1,0 +1,112 @@
+<header class="bg-pitch text-on-pitch">
+  <div
+    class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-6 md:px-6"
+  >
+    <h1 class="font-display text-display-m">
+      <span i18n="app name|Game name in the page header@@appName">Football Time Guessr</span>
+      <span
+        class="font-rounded text-label ml-2 inline-block -rotate-3 rounded-sm bg-yellow-card px-2 py-1 text-on-yellow"
+        i18n="badge|Sticker next to the game name@@dailyRoundBadge"
+      >
+        Daily round
+      </span>
+    </h1>
+    @if (tracker(); as t) {
+      <app-round-tracker [total]="t.total" [current]="t.current" />
+    }
+  </div>
+</header>
+
+<main class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8 md:px-6">
+  @let v = view();
+  @switch (v.kind) {
+    @case ('error') {
+      <app-load-error (retry)="reload()" />
+    }
+    @case ('loading') {
+      <p
+        class="font-display text-display-m text-ink-pitch"
+        role="status"
+        i18n="status|Shown while the daily round loads@@loadingStatus"
+      >
+        Warming up the pitch…
+      </p>
+    }
+    @case ('fullTime') {
+      <app-full-time [total]="v.round.photos.length" [date]="v.round.date" />
+    }
+    @case ('photo') {
+      @if (v.settled; as settled) {
+        @if (settled.timedOut) {
+          <app-lights-out />
+        }
+      }
+      <div class="grid items-start gap-8 md:grid-cols-2">
+        <app-photo-frame
+          [src]="v.photo.imageUrl"
+          [alt]="v.alt"
+          [caption]="v.caption"
+          [credit]="v.photo.attribution"
+          [linked]="v.locked"
+        />
+        <div class="flex flex-col gap-6">
+          <div class="flex items-center justify-between gap-4">
+            <h2
+              class="font-display text-display-m text-ink-pitch"
+              i18n="heading|Position of the current photo@@photoProgress"
+            >
+              Photo {{ v.number }} of {{ v.total }}
+            </h2>
+            @if (v.guessing) {
+              <app-countdown [remaining]="remainingMs()" [total]="guessMs" />
+            }
+          </div>
+          <app-pitch-map
+            [guess]="v.pin"
+            [answer]="v.answerLocation"
+            [locked]="v.locked"
+            (guessed)="placePin($event)"
+          />
+          <app-year-slider
+            [min]="v.round.timeline.startYear"
+            [max]="v.round.timeline.endYear"
+            [value]="v.year"
+            [disabled]="v.locked"
+            [answer]="v.answerYear"
+            (valueChange)="setYear($event)"
+          />
+          @if (v.guessing; as guessing) {
+            <button
+              appButton
+              variant="primary"
+              size="lg"
+              type="button"
+              class="transition-[translate,rotate,box-shadow] duration-150 ease-out enabled:hover:shadow-[0_8px_0_var(--pitch-deep)] motion-safe:enabled:hover:-translate-y-1 motion-safe:enabled:hover:-rotate-2"
+              i18n="button|Confirm the guess for this photo@@lockInButton"
+              [disabled]="guessing.awaitingPin"
+              (click)="lockIn()"
+            >
+              Lock in guess
+            </button>
+            @if (guessing.awaitingPin) {
+              <p
+                class="font-sans text-body-s text-ink-muted"
+                i18n="hint|Shown while no map pin is placed@@noPinHint"
+              >
+                No pin yet. Tap the pitch to drop one, then lock in.
+              </p>
+            }
+          }
+        </div>
+      </div>
+      @if (v.settled; as settled) {
+        <app-reveal-panel
+          [photo]="v.photo"
+          [timedOut]="settled.timedOut"
+          [nextLabel]="settled.nextLabel"
+          (next)="next()"
+        />
+      }
+    }
+  }
+</main>

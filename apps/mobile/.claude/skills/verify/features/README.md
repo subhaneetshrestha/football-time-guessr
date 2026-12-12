@@ -6,7 +6,7 @@ This directory is the maintained source for verifying the user-facing behavior o
 
 - An instance launched by `verify-mobile.ps1 launch -RunId <id>`, with `doctor -RunId <id>` all `OK`.
 - The app is freshly installed and in the foreground on its first screen.
-- The app has no backend calls, accounts, or stored data yet.
+- The app calls only `GET /rounds/daily` on the Go API. It has no accounts or stored data.
 - Never drive a device or emulator this run did not launch.
 
 ## Driving conventions
@@ -27,4 +27,4 @@ Each feature file starts with an H1 title and one paragraph describing the behav
 
 ## Features
 
-- [Counter home screen](./counter.md) covers the starter home screen and its increment button.
+- [Daily round](./daily-round.md) covers the home screen: photo, pin and year guess, reveal, and full time.
