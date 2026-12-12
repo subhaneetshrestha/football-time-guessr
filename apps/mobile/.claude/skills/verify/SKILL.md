@@ -36,7 +36,7 @@ Launch does the following:
 5. Starts `com.footballtimeguessr.football_time_guessr/.MainActivity`.
 6. Waits until the app is the foreground activity and its widgets appear in the accessibility tree.
 
-It prints `READY <serial> ...` and `EVIDENCE <dir>`. The app has no backend, login, or data yet.
+It prints `READY <serial> ...` and `EVIDENCE <dir>`. The app reads the daily round from the API at `http://10.0.2.2:8080` by default; see [features/daily-round.md](features/daily-round.md) for pointing it at another port.
 
 If launch fails, read `build.log` and `emulator.err.log` in the run dir, then run `stop` before retrying.
 

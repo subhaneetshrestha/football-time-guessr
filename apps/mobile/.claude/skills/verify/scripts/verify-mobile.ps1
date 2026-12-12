@@ -22,6 +22,9 @@ param(
   [ValidateSet('launch', 'doctor', 'dump', 'tap', 'type', 'back', 'screenshot', 'stop')][string]$Action,
   [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$RunId = 'default',
   [string]$Avd = 'atomic36',
+  # Emulator renderer. 'swiftshader_indirect' renders in software; use it if a windowless boot
+  # dies silently after "Windows Hypervisor Platform accelerator is operational".
+  [ValidateSet('auto', 'host', 'swiftshader_indirect')][string]$Gpu = 'auto',
   [string]$Label,
   [string]$Text,
   [string]$Out,
@@ -160,7 +163,7 @@ switch ($Action) {
     $port = Get-FreeConsolePort
     $serial = "emulator-$port"
     $emu = Start-Detached -WorkingDirectory $RunDir (
-      "`"$Emulator`" -avd $Avd -port $port -read-only -no-window -no-audio -no-boot-anim -no-snapshot-save " +
+      "`"$Emulator`" -avd $Avd -port $port -read-only -no-window -no-audio -no-boot-anim -no-snapshot-save -gpu $Gpu " +
       "> emulator.log 2> emulator.err.log")
 
     [ordered]@{
