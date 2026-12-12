@@ -1,0 +1,77 @@
+<header class="bg-pitch text-on-pitch">
+  <div
+    class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-8 md:px-6"
+  >
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="font-display text-display-l">Football Time Guessr</h1>
+      <span
+        class="font-rounded text-label -rotate-3 rounded-sm bg-yellow-card px-3 py-1 text-on-yellow shadow-[0_4px_0_var(--yellow-card-edge)]"
+      >
+        Design tokens
+      </span>
+    </div>
+    <button
+      type="button"
+      class="font-rounded text-button cursor-pointer rounded-md bg-surface-raised px-4 py-2 text-ink shadow-card active:translate-y-1 active:shadow-none"
+      [attr.aria-pressed]="isDark()"
+      (click)="toggleTheme()"
+    >
+      Dark mode
+    </button>
+  </div>
+</header>
+
+<main class="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-8 md:px-6">
+  <section class="flex flex-col gap-4" aria-labelledby="colour-heading">
+    <h2 id="colour-heading" class="font-display text-display-m">Colour</h2>
+    @for (group of swatchGroups; track group.title) {
+      <div class="rounded-lg border-2 border-line bg-surface-raised p-4 shadow-card md:p-6">
+        <h3 class="font-sans text-title mb-3">{{ group.title }}</h3>
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+          @for (swatch of group.swatches; track swatch.name) {
+            <li class="flex flex-col gap-1">
+              <div class="h-14 rounded-md border-2 border-line {{ swatch.bg }}"></div>
+              <span class="font-sans text-body-s text-ink-muted">{{ swatch.name }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </section>
+
+  <section class="flex flex-col gap-4" aria-labelledby="type-heading">
+    <h2 id="type-heading" class="font-display text-display-m">Type</h2>
+    <ul
+      class="flex flex-col gap-4 rounded-lg border-2 border-line bg-surface-raised p-4 shadow-card md:p-6"
+    >
+      @for (style of typeSamples; track style.name) {
+        <li class="flex flex-col gap-1 border-b-2 border-line pb-4 last:border-b-0 last:pb-0">
+          <span class="font-sans text-body-s text-ink-muted">{{ style.name }}</span>
+          <span class="text-ink-pitch {{ style.classes }}">{{ style.sample }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="flex flex-col gap-4" aria-labelledby="shape-heading">
+    <h2 id="shape-heading" class="font-display text-display-m">Radius and shadow</h2>
+    <div class="grid gap-6 rounded-lg border-2 border-line bg-surface p-4 md:p-6">
+      <ul class="flex flex-wrap gap-6">
+        @for (radius of radiusSamples; track radius.name) {
+          <li class="flex flex-col items-center gap-2">
+            <div class="size-24 border-4 border-pitch bg-tint-lime {{ radius.classes }}"></div>
+            <span class="font-sans text-body-s text-ink-muted">{{ radius.name }}</span>
+          </li>
+        }
+      </ul>
+      <ul class="flex flex-wrap gap-6">
+        @for (shadow of shadowSamples; track shadow.name) {
+          <li class="flex flex-col items-center gap-3">
+            <div class="size-24 rounded-md bg-surface-raised {{ shadow.classes }}"></div>
+            <span class="font-sans text-body-s text-ink-muted">{{ shadow.name }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+</main>

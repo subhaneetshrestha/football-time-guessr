@@ -1,0 +1,255 @@
+/* Generated from design/tokens.json by design/scripts/generate-tokens.mjs. Do not edit. */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --surface: #f2f8ec;
+  --surface-raised: #ffffff;
+  --surface-sunken: #e2efd8;
+  --line: #c5dbb8;
+  --ink: #0f2418;
+  --ink-muted: #4b6455;
+  --ink-pitch: #1b6a34;
+  --pitch: #237a3d;
+  --pitch-deep: #17552b;
+  --pitch-stripe-a: #2a9147;
+  --pitch-stripe-b: #31a052;
+  --chalk: #fbfdf7;
+  --on-pitch: #ffffff;
+  --yellow-card: #ffd23f;
+  --on-yellow: #1f1a00;
+  --red-card: #d62f3a;
+  --on-red: #ffffff;
+  --corner-flag: #ff7a1a;
+  --on-flag: #1f1000;
+  --kit-sky: #2f9be8;
+  --on-sky: #04121f;
+  --floodlight: #c6f24e;
+  --on-floodlight: #142400;
+  --scoreboard: #0c1622;
+  --scoreboard-ink: #e8eef5;
+  --focus: #1572bd;
+  --yellow-card-edge: #c99a00;
+  --red-card-edge: #9e1e28;
+  --corner-flag-edge: #c85600;
+  --kit-sky-edge: #1769ad;
+  --floodlight-edge: #86b51a;
+  --tint-yellow: #fff3c4;
+  --tint-sky: #ddeffd;
+  --tint-lime: #ecf9cc;
+  --tint-orange: #ffe6d3;
+  --nav: #ffffff;
+  --shadow-card: 0 5px 0 #c5dbb8;
+  --shadow-press: 0 4px 0 rgba(0, 0, 0, 0.22);
+  --shadow-pop: 0 12px 24px rgba(15, 36, 24, 0.16);
+  --shadow-pin: 0 3px 6px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --surface: #0a1a11;
+  --surface-raised: #12271a;
+  --surface-sunken: #06120b;
+  --line: #26452f;
+  --ink: #eef6e8;
+  --ink-muted: #a3bcab;
+  --ink-pitch: #74d996;
+  --pitch: #237a3d;
+  --pitch-deep: #0f3d20;
+  --pitch-stripe-a: #1d6b37;
+  --pitch-stripe-b: #22773e;
+  --chalk: #eaf3e2;
+  --on-pitch: #ffffff;
+  --yellow-card: #ffd23f;
+  --on-yellow: #1f1a00;
+  --red-card: #d62f3a;
+  --on-red: #ffffff;
+  --corner-flag: #ff7a1a;
+  --on-flag: #1f1000;
+  --kit-sky: #4fb0f5;
+  --on-sky: #04121f;
+  --floodlight: #c6f24e;
+  --on-floodlight: #142400;
+  --scoreboard: #050b12;
+  --scoreboard-ink: #e8eef5;
+  --focus: #4fb0f5;
+  --yellow-card-edge: #a87f00;
+  --red-card-edge: #8a1720;
+  --corner-flag-edge: #a84700;
+  --kit-sky-edge: #1d6fae;
+  --floodlight-edge: #7aa516;
+  --tint-yellow: #352f12;
+  --tint-sky: #112a3d;
+  --tint-lime: #22300f;
+  --tint-orange: #3a2410;
+  --nav: #12271a;
+  --shadow-card: 0 5px 0 #06120b;
+  --shadow-press: 0 4px 0 rgba(0, 0, 0, 0.22);
+  --shadow-pop: 0 12px 24px rgba(0, 0, 0, 0.5);
+  --shadow-pin: 0 3px 6px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --surface: #0a1a11;
+    --surface-raised: #12271a;
+    --surface-sunken: #06120b;
+    --line: #26452f;
+    --ink: #eef6e8;
+    --ink-muted: #a3bcab;
+    --ink-pitch: #74d996;
+    --pitch: #237a3d;
+    --pitch-deep: #0f3d20;
+    --pitch-stripe-a: #1d6b37;
+    --pitch-stripe-b: #22773e;
+    --chalk: #eaf3e2;
+    --on-pitch: #ffffff;
+    --yellow-card: #ffd23f;
+    --on-yellow: #1f1a00;
+    --red-card: #d62f3a;
+    --on-red: #ffffff;
+    --corner-flag: #ff7a1a;
+    --on-flag: #1f1000;
+    --kit-sky: #4fb0f5;
+    --on-sky: #04121f;
+    --floodlight: #c6f24e;
+    --on-floodlight: #142400;
+    --scoreboard: #050b12;
+    --scoreboard-ink: #e8eef5;
+    --focus: #4fb0f5;
+    --yellow-card-edge: #a87f00;
+    --red-card-edge: #8a1720;
+    --corner-flag-edge: #a84700;
+    --kit-sky-edge: #1d6fae;
+    --floodlight-edge: #7aa516;
+    --tint-yellow: #352f12;
+    --tint-sky: #112a3d;
+    --tint-lime: #22300f;
+    --tint-orange: #3a2410;
+    --nav: #12271a;
+    --shadow-card: 0 5px 0 #06120b;
+    --shadow-press: 0 4px 0 rgba(0, 0, 0, 0.22);
+    --shadow-pop: 0 12px 24px rgba(0, 0, 0, 0.5);
+    --shadow-pin: 0 3px 6px rgba(0, 0, 0, 0.35);
+  }
+}
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+  --font-display: 'Lilita One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --font-rounded: Fredoka, 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --font-sans: Nunito, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* Spacing: the design scale is already on Tailwind's 4px grid, so use the
+   built-in steps and do not remap them (design space-5 is 24px, Tailwind p-5 is 20px).
+   space-1  4px  p-1
+   space-2  8px  p-2
+   space-3  12px p-3
+   space-4  16px p-4
+   space-5  24px p-6
+   space-6  32px p-8
+   space-7  48px p-12
+   space-8  64px p-16
+*/
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-pitch: var(--ink-pitch);
+  --color-pitch: var(--pitch);
+  --color-pitch-deep: var(--pitch-deep);
+  --color-pitch-stripe-a: var(--pitch-stripe-a);
+  --color-pitch-stripe-b: var(--pitch-stripe-b);
+  --color-chalk: var(--chalk);
+  --color-on-pitch: var(--on-pitch);
+  --color-yellow-card: var(--yellow-card);
+  --color-on-yellow: var(--on-yellow);
+  --color-red-card: var(--red-card);
+  --color-on-red: var(--on-red);
+  --color-corner-flag: var(--corner-flag);
+  --color-on-flag: var(--on-flag);
+  --color-kit-sky: var(--kit-sky);
+  --color-on-sky: var(--on-sky);
+  --color-floodlight: var(--floodlight);
+  --color-on-floodlight: var(--on-floodlight);
+  --color-scoreboard: var(--scoreboard);
+  --color-scoreboard-ink: var(--scoreboard-ink);
+  --color-focus: var(--focus);
+  --color-yellow-card-edge: var(--yellow-card-edge);
+  --color-red-card-edge: var(--red-card-edge);
+  --color-corner-flag-edge: var(--corner-flag-edge);
+  --color-kit-sky-edge: var(--kit-sky-edge);
+  --color-floodlight-edge: var(--floodlight-edge);
+  --color-tint-yellow: var(--tint-yellow);
+  --color-tint-sky: var(--tint-sky);
+  --color-tint-lime: var(--tint-lime);
+  --color-tint-orange: var(--tint-orange);
+  --color-nav: var(--nav);
+  --font-display: 'Lilita One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --font-rounded: Fredoka, 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --font-sans: Nunito, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+  --text-display-xl: 64px;
+  --text-display-xl--line-height: 64px;
+  --text-display-xl--font-weight: 400;
+  --text-display-l: 44px;
+  --text-display-l--line-height: 48px;
+  --text-display-l--font-weight: 400;
+  --text-display-m: 30px;
+  --text-display-m--line-height: 34px;
+  --text-display-m--font-weight: 400;
+  --text-score: 40px;
+  --text-score--line-height: 44px;
+  --text-score--font-weight: 700;
+  --text-label: 14px;
+  --text-label--line-height: 18px;
+  --text-label--font-weight: 600;
+  --text-button: 17px;
+  --text-button--line-height: 20px;
+  --text-button--font-weight: 600;
+  --text-title: 20px;
+  --text-title--line-height: 26px;
+  --text-title--font-weight: 800;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-body--font-weight: 500;
+  --text-body-s: 14px;
+  --text-body-s--line-height: 20px;
+  --text-body-s--font-weight: 500;
+}
+
+@utility shadow-card {
+  box-shadow: var(--shadow-card);
+}
+
+@utility shadow-press {
+  box-shadow: var(--shadow-press);
+}
+
+@utility shadow-pop {
+  box-shadow: var(--shadow-pop);
+}
+
+@utility shadow-pin {
+  box-shadow: var(--shadow-pin);
+}

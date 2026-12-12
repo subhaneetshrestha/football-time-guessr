@@ -27,4 +27,4 @@ Each feature file starts with an H1 title and one paragraph describing the behav
 
 ## Features
 
-- [Landing page](./landing.md) covers the root route rendering, its heading, and its outbound resource links.
+- [Styleguide](./styleguide.md) covers the root route, the token preview and the theme toggle.
