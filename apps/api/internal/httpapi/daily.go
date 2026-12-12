@@ -25,9 +25,21 @@ type roundPhotoJSON struct {
 	DatePrecision rounds.DatePrecision `json:"datePrecision"`
 	Title         string               `json:"title"`
 	Description   string               `json:"description"`
-	Location      rounds.Location      `json:"location"`
+	Location      locationJSON         `json:"location"`
 	Difficulty    rounds.Difficulty    `json:"difficulty"`
-	Attribution   rounds.Attribution   `json:"attribution"`
+	Attribution   attributionJSON      `json:"attribution"`
+}
+
+type locationJSON struct {
+	Lat  float64 `json:"lat"`
+	Lng  float64 `json:"lng"`
+	Name string  `json:"name"`
+}
+
+type attributionJSON struct {
+	Artist    string `json:"artist"`
+	License   string `json:"license"`
+	SourceURL string `json:"sourceUrl"`
 }
 
 func dailyRound(c rounds.Catalog, now func() time.Time) http.HandlerFunc {
@@ -46,9 +58,13 @@ func dailyRound(c rounds.Catalog, now func() time.Time) http.HandlerFunc {
 				DatePrecision: p.DatePrecision,
 				Title:         p.Title,
 				Description:   p.Description,
-				Location:      p.Location,
+				Location:      locationJSON{Lat: p.Location.Lat, Lng: p.Location.Lng, Name: p.Location.Name},
 				Difficulty:    p.Difficulty,
-				Attribution:   p.Attribution,
+				Attribution: attributionJSON{
+					Artist:    p.Attribution.Artist,
+					License:   p.Attribution.License,
+					SourceURL: p.Attribution.SourceURL,
+				},
 			}
 		}
 		w.Header().Set("Access-Control-Allow-Origin", "*")
