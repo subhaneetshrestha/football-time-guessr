@@ -1,7 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:football_time_guessr/app.dart';
-import 'package:football_time_guessr/features/daily_round/presentation/controllers/daily_round_controller.dart';
+import 'package:football_time_guessr/core/clock.dart';
 
 import 'fake_round.dart';
 

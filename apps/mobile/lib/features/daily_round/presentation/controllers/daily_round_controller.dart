@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/clock.dart';
 import '../../domain/daily_round.dart';
 import '../../domain/daily_round_repository.dart';
 import '../../domain/failure.dart';
@@ -7,9 +8,6 @@ import '../../domain/geo_point.dart';
 import '../../domain/guess_duration.dart';
 import 'daily_round_state.dart';
 import 'round_phase.dart';
-
-/// Reads the current time. Injected so tests can move it.
-typedef Clock = DateTime Function();
 
 /// Drives the daily round: loading, guessing against a clock, revealing and
 /// moving on.
