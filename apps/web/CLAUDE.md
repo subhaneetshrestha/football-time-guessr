@@ -20,7 +20,7 @@ The package manager is pnpm (`packageManager` in `package.json`); don't use npm.
 - Build: `pnpm build`
 - Test all: `pnpm test --watch=false`
 - Test single file: `pnpm exec ng test --include=src/app/path/to/file.spec.ts --watch=false`
-- Lint: `pnpm lint` (`ng lint` with angular-eslint, config in `eslint.config.js`)
+- Lint: `pnpm lint` (`ng lint` with angular-eslint and type-checked typescript-eslint rules, config in `eslint.config.js`). Type-aware rules only see files the tsconfigs include, so `eslint --stdin` on a new file fails with "not found by the project service". Lint real files under `src/`.
 - Format: `pnpm exec prettier --check .`
 
 The lint config enforces the conventions below as errors:

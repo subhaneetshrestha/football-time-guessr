@@ -1,0 +1,14 @@
+#!/bin/sh
+# Enable once per clone:  git config core.hooksPath .githooks
+#
+# Runs fast checks for the apps a commit touches. Unit tests run in CI.
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+if printf '%s\n' "$staged" | grep -q '^apps/web/'; then
+  echo "pre-commit: apps/web: lint + prettier"
+  (cd apps/web && pnpm lint && pnpm exec prettier --check .) || {
+    echo "pre-commit: apps/web checks failed. Fix them, or run 'pnpm exec prettier --write .' for formatting."
+    exit 1
+  }
+fi

@@ -61,6 +61,11 @@ Standalone-component Angular app without zone.js. Global providers live in `src/
 ### Mobile
 The default `flutter create` template. All app code is in `lib/`, with the entry point at `lib/main.dart`. The `android/` and `ios/` folders are generated platform shells.
 
+## Checks
+
+- **Pre-commit hook:** `.githooks/pre-commit` runs `apps/web` lint and the Prettier check when a commit touches `apps/web`. Enable it once per clone with `git config core.hooksPath .githooks`. Don't bypass it with `--no-verify`; fix the failure.
+- **CI:** `.github/workflows/web.yml` runs lint, the Prettier check, unit tests, and the production build for changes under `apps/web`. The API and mobile apps have no CI yet.
+
 ## Conventions
 
 - `.gitattributes` stores text files with LF endings (`.bat`/`.cmd`/`.ps1` keep CRLF). The CRLF-to-LF warnings git prints on Windows are expected.
