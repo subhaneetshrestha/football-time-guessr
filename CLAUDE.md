@@ -30,7 +30,7 @@ No ESLint is configured. Pass `--watch=false` to tests in non-interactive shells
 
 ### API (`apps/api`)
 ```sh
-go run ./cmd/api                             # listens on :8080, override with PORT
+go run ./cmd/api                             # listens on :8080; env PORT, HOST (default all interfaces)
 go test ./...
 go test ./internal/httpapi -run TestHealth   # single test
 go vet ./... && gofmt -l .
@@ -49,7 +49,7 @@ Flutter is installed via scoop (`~/scoop/apps/flutter/current/bin`). A shell sta
 ## Architecture
 
 ### API
-- `cmd/api/main.go`: process entry. It reads `PORT`, builds the `http.Server`, and shuts down gracefully on SIGINT/SIGTERM.
+- `cmd/api/main.go`: process entry. It reads `HOST` and `PORT`, builds the `http.Server`, and shuts down gracefully on SIGINT/SIGTERM.
 - `internal/httpapi`: all routing. `NewRouter()` returns a `http.ServeMux` using Go 1.22+ method patterns (`"GET /healthz"`). Register new endpoints there. Tests drive `NewRouter()` through `httptest` without starting a server.
 
 ### Web

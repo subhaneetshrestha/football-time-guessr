@@ -14,7 +14,7 @@ import (
 )
 
 func main() {
-	addr := ":" + envOr("PORT", "8080")
+	addr := envOr("HOST", "") + ":" + envOr("PORT", "8080")
 	srv := &http.Server{
 		Addr:              addr,
 		Handler:           httpapi.NewRouter(),

@@ -13,6 +13,9 @@ desktop.ini
 .env.*
 !.env.example
 
+# Verification runs and evidence (see apps/*/.claude/skills/verify)
+.verify/
+
 # Logs
 *.log
 

@@ -32,7 +32,7 @@ pnpm test           # unit tests (Vitest)
 
 ```sh
 cd apps/api
-go run ./cmd/api    # listens on :8080 (override with PORT)
+go run ./cmd/api    # listens on :8080 (override with PORT; set HOST=127.0.0.1 for loopback only)
 go test ./...
 ```
 
