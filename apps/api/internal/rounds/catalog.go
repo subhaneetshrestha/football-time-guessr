@@ -2,6 +2,7 @@
 package rounds
 
 import (
+	_ "embed"
 	"encoding/json"
 	"fmt"
 	"slices"
@@ -61,6 +62,19 @@ type CatalogFile struct {
 	Photos     []Photo   `json:"photos"`
 }
 
+// difficulties lists the popularity bands from most to least popular and how many
+// photos a round draws from each.
+var difficulties = [4]struct {
+	level Difficulty
+	count int
+}{{Easy, 4}, {Medium, 2}, {Tricky, 3}, {Hard, 1}}
+
+//go:embed catalog.json
+var embeddedCatalog []byte
+
+// Embedded parses the catalog compiled into the binary.
+func Embedded() (Catalog, error) { return ParseCatalog(embeddedCatalog) }
+
 // Catalog is a validated set of photos, split into popularity bands.
 type Catalog struct {
 	bands        [len(difficulties)][]Photo // bands[i] holds difficulties[i], most popular first
@@ -69,7 +83,7 @@ type Catalog struct {
 
 // ViewsDataStart is when Wikimedia media-request data starts. Views before it were
 // never counted, so a photo is not credited with years it could not have been counted.
-var ViewsDataStart = time.Date(2015, 1, 1, 0, 0, 0, 0, time.UTC)
+func ViewsDataStart() time.Time { return time.Date(2015, 1, 1, 0, 0, 0, 0, time.UTC) }
 
 // minVisibleYears keeps a just-uploaded photo from getting an enormous score.
 const minVisibleYears = 1.0 / 12
@@ -78,8 +92,8 @@ const minVisibleYears = 1.0 / 12
 // its upload and the start of view data to viewsUntil, when the counts were taken.
 func popularity(p Photo, viewsUntil time.Time) float64 {
 	since := p.UploadedAt
-	if since.Before(ViewsDataStart) {
-		since = ViewsDataStart
+	if start := ViewsDataStart(); since.Before(start) {
+		since = start
 	}
 	years := max(minVisibleYears, viewsUntil.Sub(since).Hours()/24/365.25)
 	return float64(p.Views) / years
@@ -105,23 +119,21 @@ func rank(photos []Photo, viewsUntil time.Time) []Photo {
 // bands. The view window must end after view data starts, and every band must hold
 // enough photos for a round.
 func NewCatalog(f CatalogFile) (Catalog, error) {
-	if !f.ViewsUntil.After(ViewsDataStart) {
+	if !f.ViewsUntil.After(ViewsDataStart()) {
 		return Catalog{}, fmt.Errorf("views end %s is not after view data starts", f.ViewsUntil.Format(time.DateOnly))
 	}
-	if len(f.Photos) < RoundSize {
-		return Catalog{}, fmt.Errorf("catalog has %d photos, need at least %d", len(f.Photos), RoundSize)
-	}
 	ranked := rank(f.Photos, f.ViewsUntil)
-	c := Catalog{earliestYear: ranked[0].TakenAt.Year()}
-	for _, p := range ranked {
-		c.earliestYear = min(c.earliestYear, p.TakenAt.Year())
-	}
+	var c Catalog
 	n := len(ranked)
 	for i, d := range difficulties {
 		c.bands[i] = ranked[i*n/len(difficulties) : (i+1)*n/len(difficulties)]
 		if size := len(c.bands[i]); size < d.count {
 			return Catalog{}, fmt.Errorf("%s band has %d photos, need %d", d.level, size, d.count)
 		}
+	}
+	c.earliestYear = ranked[0].TakenAt.Year()
+	for _, p := range ranked {
+		c.earliestYear = min(c.earliestYear, p.TakenAt.Year())
 	}
 	return c, nil
 }

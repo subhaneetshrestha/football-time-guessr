@@ -29,7 +29,7 @@ func viewsUntil(now time.Time) time.Time {
 // viewsURL is the monthly request count URL from the start of the API's data in 2015
 // to until. The API leaves out the month that starts at until.
 func viewsURL(escapedPath string, until time.Time) string {
-	return viewsEndpoint + escapedPath + "/monthly/" + rounds.ViewsDataStart.Format("20060102") + "00/" + until.Format("20060102") + "00"
+	return viewsEndpoint + escapedPath + "/monthly/" + rounds.ViewsDataStart().Format("20060102") + "00/" + until.Format("20060102") + "00"
 }
 
 type viewsResponse struct {

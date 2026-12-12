@@ -46,8 +46,8 @@ func TestDailyShape(t *testing.T) {
 	day := time.Date(2026, 12, 12, 15, 30, 0, 0, time.UTC)
 	r := Daily(c, day)
 
-	if len(r.Photos) != RoundSize {
-		t.Fatalf("got %d photos, want %d", len(r.Photos), RoundSize)
+	if len(r.Photos) != 4+2+3+1 {
+		t.Fatalf("got %d photos, want %d", len(r.Photos), 4+2+3+1)
 	}
 	want := []Difficulty{Easy, Easy, Easy, Easy, Medium, Medium, Tricky, Tricky, Tricky, Hard}
 	for i, p := range r.Photos {
