@@ -50,6 +50,8 @@ Flutter is installed via scoop (`~/scoop/apps/flutter/current/bin`). A shell sta
 ## Architecture
 
 ### API
+Go conventions (idiomatic style, error handling, context, testing, verification commands) are in `apps/api/CLAUDE.md`. Follow them for any change under `apps/api`.
+
 - `cmd/api/main.go`: process entry. It reads `HOST` and `PORT`, builds the `http.Server`, and shuts down gracefully on SIGINT/SIGTERM.
 - `internal/httpapi`: all routing. `NewRouter()` returns a `http.ServeMux` using Go 1.22+ method patterns (`"GET /healthz"`). Register new endpoints there. Tests drive `NewRouter()` through `httptest` without starting a server.
 
