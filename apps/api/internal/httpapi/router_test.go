@@ -1,21 +1,141 @@
 package httpapi
 
 import (
+	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
+
+	"football-time-guessr/api/internal/rounds"
 )
+
+func testCatalog(t *testing.T) rounds.Catalog {
+	t.Helper()
+	photos := make([]rounds.Photo, 40)
+	for i := range photos {
+		photos[i] = rounds.Photo{
+			ID:            fmt.Sprintf("Q%03d", i),
+			Title:         "title",
+			ImageURL:      "https://example.test/img.jpg",
+			TakenAt:       time.Date(1950+i, 6, 13, 0, 0, 0, 0, time.UTC),
+			DatePrecision: rounds.PrecisionDay,
+			Location:      rounds.Location{Lat: 1.5, Lng: 2.5, Name: "Stadium"},
+			Attribution:   rounds.Attribution{Artist: "A", License: "CC BY 4.0", SourceURL: "https://example.test/file"},
+			Views:         int64(1000 - i),
+		}
+	}
+	c, err := rounds.NewCatalog(rounds.CatalogFile{ViewsUntil: time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), Photos: photos})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
+func newTestRouter(t *testing.T) http.Handler {
+	t.Helper()
+	now := func() time.Time { return time.Date(2026, 12, 12, 9, 0, 0, 0, time.UTC) }
+	return NewRouter(testCatalog(t), now)
+}
 
 func TestHealth(t *testing.T) {
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/healthz", nil)
-	NewRouter().ServeHTTP(rec, req)
+	newTestRouter(t).ServeHTTP(rec, req)
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d", rec.Code, http.StatusOK)
 	}
 	if body := strings.TrimSpace(rec.Body.String()); body != `{"status":"ok"}` {
 		t.Fatalf("body = %s", body)
+	}
+}
+
+func TestDailyRound(t *testing.T) {
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/rounds/daily", nil)
+	newTestRouter(t).ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d", rec.Code, http.StatusOK)
+	}
+	if got := rec.Header().Get("Access-Control-Allow-Origin"); got != "*" {
+		t.Errorf("Access-Control-Allow-Origin = %q", got)
+	}
+	if got := rec.Header().Get("Content-Type"); got != "application/json" {
+		t.Errorf("Content-Type = %q", got)
+	}
+
+	var body struct {
+		Date     string `json:"date"`
+		Timeline struct {
+			StartYear int `json:"startYear"`
+			EndYear   int `json:"endYear"`
+		} `json:"timeline"`
+		Photos []struct {
+			ID            string `json:"id"`
+			ImageURL      string `json:"imageUrl"`
+			TakenAt       string `json:"takenAt"`
+			DatePrecision string `json:"datePrecision"`
+			Title         string `json:"title"`
+			Description   string `json:"description"`
+			Location      struct {
+				Lat  float64 `json:"lat"`
+				Lng  float64 `json:"lng"`
+				Name string  `json:"name"`
+			} `json:"location"`
+			Difficulty  string `json:"difficulty"`
+			Attribution struct {
+				Artist    string `json:"artist"`
+				License   string `json:"license"`
+				SourceURL string `json:"sourceUrl"`
+			} `json:"attribution"`
+		} `json:"photos"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatalf("decoding body: %v", err)
+	}
+
+	if body.Date != "2026-12-12" {
+		t.Errorf("date = %s", body.Date)
+	}
+	if body.Timeline.StartYear != 1950 || body.Timeline.EndYear != 2026 {
+		t.Errorf("timeline = %+v", body.Timeline)
+	}
+	if len(body.Photos) != 10 {
+		t.Fatalf("got %d photos, want 10", len(body.Photos))
+	}
+	counts := map[string]int{}
+	for _, p := range body.Photos {
+		counts[p.Difficulty]++
+		if p.ID == "" || p.ImageURL == "" || p.Title == "" || p.Attribution.License == "" || p.Location.Name == "" {
+			t.Errorf("photo missing fields: %+v", p)
+		}
+		if _, err := time.Parse(time.DateOnly, p.TakenAt); err != nil {
+			t.Errorf("takenAt %q: %v", p.TakenAt, err)
+		}
+		if p.DatePrecision != "day" {
+			t.Errorf("datePrecision = %q", p.DatePrecision)
+		}
+	}
+	want := map[string]int{"easy": 4, "medium": 2, "tricky": 3, "hard": 1}
+	for k, v := range want {
+		if counts[k] != v {
+			t.Errorf("%s count = %d, want %d", k, counts[k], v)
+		}
+	}
+	if body.Photos[0].Difficulty != "easy" || body.Photos[9].Difficulty != "hard" {
+		t.Errorf("not ordered easy to hard")
+	}
+}
+
+func TestDailyRoundRejectsPost(t *testing.T) {
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/rounds/daily", nil)
+	newTestRouter(t).ServeHTTP(rec, req)
+	if rec.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("status = %d, want 405", rec.Code)
 	}
 }
