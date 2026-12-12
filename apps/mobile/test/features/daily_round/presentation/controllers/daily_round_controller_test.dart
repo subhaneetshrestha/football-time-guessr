@@ -5,7 +5,7 @@ import 'package:football_time_guessr/features/daily_round/presentation/controlle
 import 'package:football_time_guessr/features/daily_round/presentation/controllers/daily_round_state.dart';
 import 'package:football_time_guessr/features/daily_round/presentation/controllers/round_phase.dart';
 
-import '../../../support/fake_round.dart';
+import '../../../../support/fake_round.dart';
 
 const _pin = GeoPoint(lat: 1, lng: 2);
 
@@ -22,6 +22,10 @@ class _Harness {
   void advance(Duration by) => now = now.add(by);
 
   RoundPhase get phase => (controller.state as DailyRoundPlaying).phase;
+  Duration get remaining => switch (phase) {
+    Guessing(:final remaining) => remaining,
+    Settled() => Duration.zero,
+  };
   int get index => (controller.state as DailyRoundPlaying).index;
 }
 
@@ -36,14 +40,14 @@ void main() {
     final h = await _loaded();
 
     expect(h.phase, isA<Guessing>());
-    expect(h.controller.remaining, guessDuration);
+    expect(h.remaining, guessDuration);
   });
 
   test('time ticks down and the guess is open until the deadline', () async {
     final h = await _loaded();
 
     h.advance(const Duration(seconds: 25));
-    expect(h.controller.remaining, const Duration(seconds: 15));
+    expect(h.remaining, const Duration(seconds: 15));
     expect(h.phase, isA<Guessing>());
 
     h.advance(const Duration(milliseconds: 14999));
@@ -59,7 +63,7 @@ void main() {
     final phase = h.phase;
     expect(phase, isA<Settled>().having((p) => p.timedOut, 'timedOut', true));
     expect(phase.pin, _pin);
-    expect(h.controller.remaining, Duration.zero);
+    expect(h.remaining, Duration.zero);
   });
 
   test('a timeout needs no tick to be seen', () async {
@@ -125,7 +129,7 @@ void main() {
     h.advance(guessDuration * 2);
 
     expect(h.phase, _lockedIn);
-    expect(h.controller.remaining, Duration.zero);
+    expect(h.remaining, Duration.zero);
   });
 
   test('a timed-out photo waits for Next, which restarts the clock', () async {
@@ -138,7 +142,7 @@ void main() {
 
     expect(h.index, 1);
     expect(h.phase, isA<Guessing>());
-    expect(h.controller.remaining, guessDuration);
+    expect(h.remaining, guessDuration);
   });
 
   test('Next does nothing while a guess is still open', () async {
@@ -168,7 +172,7 @@ void main() {
 
       h.advance(const Duration(seconds: -3));
 
-      expect(h.controller.remaining, guessDuration);
+      expect(h.remaining, guessDuration);
     },
   );
 }

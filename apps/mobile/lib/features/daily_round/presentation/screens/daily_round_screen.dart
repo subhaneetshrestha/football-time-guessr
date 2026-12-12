@@ -74,7 +74,11 @@ class _DailyRoundScreenState extends State<DailyRoundScreen> {
             ),
             final DailyRoundPlaying playing => PlayingView(
               state: playing,
-              controller: _controller,
+              onTick: _controller.tick,
+              onPin: _controller.placePin,
+              onYear: _controller.setYear,
+              onLockIn: _controller.lockIn,
+              onNext: _controller.next,
             ),
             DailyRoundFinished(:final round) => FullTimeView(round: round),
           },

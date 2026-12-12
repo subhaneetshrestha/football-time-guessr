@@ -2,8 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/l10n_context.dart';
+import '../../domain/geo_point.dart';
 import '../../domain/guess_duration.dart';
-import '../controllers/daily_round_controller.dart';
+import '../../domain/round_photo.dart';
 import '../controllers/daily_round_state.dart';
 import '../controllers/round_phase.dart';
 import 'gloom_backdrop.dart';
@@ -19,10 +20,22 @@ import 'year_slider.dart';
 /// One photo of the round, in whichever phase it is in. The clock ticks while
 /// this is on screen so the countdown repaints and a timeout shows promptly.
 class PlayingView extends StatefulWidget {
-  const PlayingView({super.key, required this.state, required this.controller});
+  const PlayingView({
+    super.key,
+    required this.state,
+    required this.onTick,
+    required this.onPin,
+    required this.onYear,
+    required this.onLockIn,
+    required this.onNext,
+  });
 
   final DailyRoundPlaying state;
-  final DailyRoundController controller;
+  final VoidCallback onTick;
+  final ValueChanged<GeoPoint> onPin;
+  final ValueChanged<int> onYear;
+  final VoidCallback onLockIn;
+  final VoidCallback onNext;
 
   @override
   State<PlayingView> createState() => _PlayingViewState();
@@ -37,7 +50,6 @@ class _PlayingViewState extends State<PlayingView> {
   bool _photoGrabbed = false;
 
   DailyRoundPlaying get state => widget.state;
-  DailyRoundController get controller => widget.controller;
 
   @override
   void didUpdateWidget(PlayingView oldWidget) {
@@ -70,10 +82,40 @@ class _PlayingViewState extends State<PlayingView> {
     final round = state.round;
     final photo = state.photo;
     final phase = state.phase;
-    final guessing = phase is Guessing;
     final nextLabel = state.isLastPhoto ? l10n.seeFullTime : l10n.nextPhoto;
+    // Everything that differs between guessing and settled, decided once.
+    final (
+      caption: String caption,
+      remaining: Duration? remaining,
+      answer: RoundPhoto? answer,
+      onPin: ValueChanged<GeoPoint>? onPin,
+      onYear: ValueChanged<int>? onYear,
+      actions: Widget actions,
+    ) = switch (phase) {
+      Guessing(:final pin, :final remaining) => (
+        caption: l10n.guessCaption,
+        remaining: remaining,
+        answer: null,
+        onPin: widget.onPin,
+        onYear: widget.onYear,
+        actions: GuessActions(hasPin: pin != null, onLockIn: widget.onLockIn),
+      ),
+      Settled(:final timedOut) => (
+        caption: photo.title,
+        remaining: null,
+        answer: photo,
+        onPin: null,
+        onYear: null,
+        actions: RevealCard(
+          photo: photo,
+          timedOut: timedOut,
+          nextLabel: nextLabel,
+          onNext: widget.onNext,
+        ),
+      ),
+    };
     return RoundTicker(
-      onTick: controller.tick,
+      onTick: widget.onTick,
       child: Stack(
         children: [
           if (phase case Settled(timedOut: true)) const GloomBackdrop(),
@@ -91,8 +133,8 @@ class _PlayingViewState extends State<PlayingView> {
               PhotoPanel(
                 photo: photo,
                 number: state.index + 1,
-                caption: guessing ? l10n.guessCaption : photo.title,
-                settled: !guessing,
+                caption: caption,
+                settled: answer != null,
                 onZoomedGrab: (grabbed) =>
                     setState(() => _photoGrabbed = grabbed),
               ),
@@ -100,35 +142,24 @@ class _PlayingViewState extends State<PlayingView> {
               PhotoHeading(
                 number: state.index + 1,
                 photoCount: round.photos.length,
-                remaining: guessing ? controller.remaining : null,
+                remaining: remaining,
                 guessTime: guessDuration,
               ),
               const SizedBox(height: AppSpacing.space4),
               PitchMap(
                 pin: phase.pin,
-                answer: guessing ? null : photo.location,
-                onPinPlaced: guessing ? controller.placePin : null,
+                answer: answer?.location,
+                onPinPlaced: onPin,
               ),
               YearSlider(
                 min: round.startYear,
                 max: round.endYear,
                 value: phase.year,
-                answer: guessing ? null : photo.year,
-                onChanged: guessing ? controller.setYear : null,
+                answer: answer?.year,
+                onChanged: onYear,
               ),
               const SizedBox(height: AppSpacing.space4),
-              switch (phase) {
-                Guessing(:final pin) => GuessActions(
-                  hasPin: pin != null,
-                  onLockIn: controller.lockIn,
-                ),
-                Settled(:final timedOut) => RevealCard(
-                  photo: photo,
-                  timedOut: timedOut,
-                  nextLabel: nextLabel,
-                  onNext: controller.next,
-                ),
-              },
+              actions,
             ],
           ),
         ],

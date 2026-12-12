@@ -11,16 +11,27 @@ sealed class RoundPhase {
 
 /// Choosing a pin and a year until [deadline].
 final class Guessing extends RoundPhase {
-  const Guessing({super.pin, required super.year, required this.deadline});
+  const Guessing({
+    super.pin,
+    required super.year,
+    required this.deadline,
+    required this.remaining,
+  });
 
   /// When the guess times out.
   final DateTime deadline;
 
-  Guessing copyWith({GeoPoint? pin, int? year}) => Guessing(
-    pin: pin ?? this.pin,
-    year: year ?? this.year,
-    deadline: deadline,
-  );
+  /// Time left as of the clock reading this state was made at, between zero
+  /// and the full guess time.
+  final Duration remaining;
+
+  Guessing copyWith({GeoPoint? pin, int? year, Duration? remaining}) =>
+      Guessing(
+        pin: pin ?? this.pin,
+        year: year ?? this.year,
+        deadline: deadline,
+        remaining: remaining ?? this.remaining,
+      );
 }
 
 /// The guess is over and the answer is on show. When [timedOut] the whistle
