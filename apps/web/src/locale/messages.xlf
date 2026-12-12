@@ -268,14 +268,14 @@
         <note priority="1" from="description">Accessible name of the interactive map</note>
         <note priority="1" from="meaning">map label</note>
       </trans-unit>
-      <trans-unit id="roundsLabel" datatype="html">
-        <source>Rounds</source>
+      <trans-unit id="photosLabel" datatype="html">
+        <source>Photos</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/ui/round-tracker.ts</context>
           <context context-type="linenumber">13,16</context>
         </context-group>
-        <note priority="1" from="description">Accessible name of the round tracker</note>
-        <note priority="1" from="meaning">round list</note>
+        <note priority="1" from="description">Accessible name of the photo tracker</note>
+        <note priority="1" from="meaning">photo list</note>
       </trans-unit>
       <trans-unit id="photoPlayed" datatype="html">
         <source>Photo <x id="number" equiv-text="i + 1"/>: played</source>

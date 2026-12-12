@@ -8,8 +8,8 @@ type DotStatus = 'done' | 'current' | 'todo';
   template: `
     <ol
       class="flex items-center gap-2"
-      i18n-aria-label="round list|Accessible name of the round tracker@@roundsLabel"
-      aria-label="Rounds"
+      i18n-aria-label="photo list|Accessible name of the photo tracker@@photosLabel"
+      aria-label="Photos"
     >
       @for (dot of dots(); track dot.number) {
         <li
