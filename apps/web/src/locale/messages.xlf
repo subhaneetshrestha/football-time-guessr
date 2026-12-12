@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en-US" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="appName" datatype="html">
+        <source>Football Time Guessr</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/daily-round.html</context>
+          <context context-type="linenumber">6,8</context>
+        </context-group>
+        <note priority="1" from="description">Game name in the page header</note>
+        <note priority="1" from="meaning">app name</note>
+      </trans-unit>
+      <trans-unit id="dailyRoundBadge" datatype="html">
+        <source> Daily round </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/daily-round.html</context>
+          <context context-type="linenumber">11,15</context>
+        </context-group>
+        <note priority="1" from="description">Sticker next to the game name</note>
+        <note priority="1" from="meaning">badge</note>
+      </trans-unit>
+      <trans-unit id="loadingStatus" datatype="html">
+        <source> Warming up the pitch… </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/daily-round.html</context>
+          <context context-type="linenumber">32,36</context>
+        </context-group>
+        <note priority="1" from="description">Shown while the daily round loads</note>
+        <note priority="1" from="meaning">status</note>
+      </trans-unit>
+      <trans-unit id="photoProgress" datatype="html">
+        <source> Photo <x id="INTERPOLATION" equiv-text="{{ s.index + 1 }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ v.round.photos.length }}"/> </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/daily-round.html</context>
+          <context context-type="linenumber">58,60</context>
+        </context-group>
+        <note priority="1" from="description">Position of the current photo</note>
+        <note priority="1" from="meaning">heading</note>
+      </trans-unit>
+      <trans-unit id="lockInButton" datatype="html">
+        <source> Lock in guess </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/daily-round.html</context>
+          <context context-type="linenumber">89,91</context>
+        </context-group>
+        <note priority="1" from="description">Confirm the guess for this photo</note>
+        <note priority="1" from="meaning">button</note>
+      </trans-unit>
+      <trans-unit id="noPinHint" datatype="html">
+        <source> No pin yet. Tap the pitch to drop one, then lock in. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/daily-round.html</context>
+          <context context-type="linenumber">96,100</context>
+        </context-group>
+        <note priority="1" from="description">Shown while no map pin is placed</note>
+        <note priority="1" from="meaning">hint</note>
+      </trans-unit>
+      <trans-unit id="photoAlt" datatype="html">
+        <source>Photo <x id="index" equiv-text="state.index + 1"/> of <x id="total" equiv-text="round.photos.length"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/daily-round.ts</context>
+          <context context-type="linenumber">116</context>
+        </context-group>
+        <note priority="1" from="description">Alt text for the photo, which must not name the answer</note>
+        <note priority="1" from="meaning">photo alt</note>
+      </trans-unit>
+      <trans-unit id="guessCaption" datatype="html">
+        <source>Where and when was this taken?</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/daily-round.ts</context>
+          <context context-type="linenumber">119</context>
+        </context-group>
+        <note priority="1" from="description">Prompt under the photo while guessing</note>
+        <note priority="1" from="meaning">caption</note>
+      </trans-unit>
+      <trans-unit id="finishButton" datatype="html">
+        <source>Blow the final whistle</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/daily-round.ts</context>
+          <context context-type="linenumber">121</context>
+        </context-group>
+        <note priority="1" from="description">Finish the round after the last photo</note>
+        <note priority="1" from="meaning">button</note>
+      </trans-unit>
+      <trans-unit id="nextPhotoButton" datatype="html">
+        <source>Next photo</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/daily-round.ts</context>
+          <context context-type="linenumber">122</context>
+        </context-group>
+        <note priority="1" from="description">Go to the next photo</note>
+        <note priority="1" from="meaning">button</note>
+      </trans-unit>
+      <trans-unit id="fullTimeTitle" datatype="html">
+        <source> Full time </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/full-time.ts</context>
+          <context context-type="linenumber">12,14</context>
+        </context-group>
+        <note priority="1" from="description">End of the round</note>
+        <note priority="1" from="meaning">heading</note>
+      </trans-unit>
+      <trans-unit id="fullTimeMessage" datatype="html">
+        <source> That&apos;s all <x id="INTERPOLATION" equiv-text="{{ total() }}"/> photos for <x id="INTERPOLATION_1" equiv-text="{{ date() }}"/>. Come back tomorrow for a fresh round. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/full-time.ts</context>
+          <context context-type="linenumber">15,17</context>
+        </context-group>
+        <note priority="1" from="description">End of the round summary</note>
+        <note priority="1" from="meaning">message</note>
+      </trans-unit>
+      <trans-unit id="loadErrorTitle" datatype="html">
+        <source> Off the post </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/load-error.ts</context>
+          <context context-type="linenumber">14,16</context>
+        </context-group>
+        <note priority="1" from="description">Load failure title</note>
+        <note priority="1" from="meaning">heading</note>
+      </trans-unit>
+      <trans-unit id="loadErrorMessage" datatype="html">
+        <source> We couldn&apos;t fetch today&apos;s photos. Check the connection and have another go. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/load-error.ts</context>
+          <context context-type="linenumber">17,21</context>
+        </context-group>
+        <note priority="1" from="description">Load failure explanation</note>
+        <note priority="1" from="meaning">message</note>
+      </trans-unit>
+      <trans-unit id="retryButton" datatype="html">
+        <source> Try again </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/load-error.ts</context>
+          <context context-type="linenumber">27,32</context>
+        </context-group>
+        <note priority="1" from="description">Retry loading the daily round</note>
+        <note priority="1" from="meaning">button</note>
+      </trans-unit>
+      <trans-unit id="timeUpTitle" datatype="html">
+        <source> Time&apos;s up </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/reveal-panel.ts</context>
+          <context context-type="linenumber">25,28</context>
+        </context-group>
+        <note priority="1" from="description">Reveal panel title when the timer ran out</note>
+        <note priority="1" from="meaning">heading</note>
+      </trans-unit>
+      <trans-unit id="timeUpMessage" datatype="html">
+        <source> The whistle went before you locked in. Here&apos;s where and when it was. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/reveal-panel.ts</context>
+          <context context-type="linenumber">32,36</context>
+        </context-group>
+        <note priority="1" from="description">Under the time&apos;s-up title</note>
+        <note priority="1" from="meaning">message</note>
+      </trans-unit>
+      <trans-unit id="answerTitle" datatype="html">
+        <source> The answer </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/reveal-panel.ts</context>
+          <context context-type="linenumber">40,44</context>
+        </context-group>
+        <note priority="1" from="description">Reveal panel title</note>
+        <note priority="1" from="meaning">heading</note>
+      </trans-unit>
+      <trans-unit id="answerYearVenue" datatype="html">
+        <source> <x id="INTERPOLATION" equiv-text="{{ photo().year }}"/> at <x id="INTERPOLATION_1" equiv-text="{{ photo().location.name }}"/> </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/reveal-panel.ts</context>
+          <context context-type="linenumber">47,49</context>
+        </context-group>
+        <note priority="1" from="description">Year and venue of the photo</note>
+        <note priority="1" from="meaning">answer</note>
+      </trans-unit>
+      <trans-unit id="timerLabel" datatype="html">
+        <source><x id="seconds" equiv-text="this.seconds()"/> seconds left</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/countdown.ts</context>
+          <context context-type="linenumber">83</context>
+        </context-group>
+        <note priority="1" from="description">Accessible countdown for the current guess</note>
+        <note priority="1" from="meaning">timer</note>
+      </trans-unit>
+      <trans-unit id="zoomLevel" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ percent() }}"/>%</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/photo-frame.ts</context>
+          <context context-type="linenumber">95,96</context>
+        </context-group>
+        <note priority="1" from="description">Current photo zoom as a percentage</note>
+        <note priority="1" from="meaning">zoom level</note>
+      </trans-unit>
+      <trans-unit id="resetZoom" datatype="html">
+        <source> Reset </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/photo-frame.ts</context>
+          <context context-type="linenumber">103,107</context>
+        </context-group>
+        <note priority="1" from="description">Return the photo to its normal size and position</note>
+        <note priority="1" from="meaning">button</note>
+      </trans-unit>
+      <trans-unit id="zoomHint" datatype="html">
+        <source>Ctrl + scroll to zoom</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/photo-frame.ts</context>
+          <context context-type="linenumber">110,113</context>
+        </context-group>
+        <note priority="1" from="description">How to zoom the photo</note>
+        <note priority="1" from="meaning">hint</note>
+      </trans-unit>
+      <trans-unit id="exitFullscreen" datatype="html">
+        <source>Exit full screen</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/photo-frame.ts</context>
+          <context context-type="linenumber">117,120</context>
+        </context-group>
+        <note priority="1" from="description">Leave full-screen photo view</note>
+        <note priority="1" from="meaning">button</note>
+      </trans-unit>
+      <trans-unit id="enterFullscreen" datatype="html">
+        <source>Full screen</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/photo-frame.ts</context>
+          <context context-type="linenumber">121,124</context>
+        </context-group>
+        <note priority="1" from="description">Show the photo full screen</note>
+        <note priority="1" from="meaning">button</note>
+      </trans-unit>
+      <trans-unit id="photoCredit" datatype="html">
+        <source> Photo by <x id="INTERPOLATION" equiv-text="{{ credit().artist }}"/> · <x id="START_LINK" ctype="x-a" equiv-text="&lt;a
+          [class.underline]=&quot;linked()&quot;
+          [attr.href]=&quot;linked() ? credit().sourceUrl : null&quot;
+          [attr.target]=&quot;linked() ? &apos;_blank&apos; : null&quot;
+          [attr.rel]=&quot;linked() ? &apos;noopener noreferrer&apos; : null&quot;
+        &gt;"/> <x id="INTERPOLATION_1" equiv-text="{{ credit().license }}"/> <x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/photo-frame.ts</context>
+          <context context-type="linenumber">133,143</context>
+        </context-group>
+        <note priority="1" from="description">Photo attribution line, followed by the licence link</note>
+        <note priority="1" from="meaning">credit</note>
+      </trans-unit>
+      <trans-unit id="mapHint" datatype="html">
+        <source>Practice pitch: the real map is on its way</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/pitch-map.ts</context>
+          <context context-type="linenumber">122</context>
+        </context-group>
+        <note priority="1" from="description">Sticker on the placeholder map</note>
+        <note priority="1" from="meaning">map hint</note>
+      </trans-unit>
+      <trans-unit id="mapLockedLabel" datatype="html">
+        <source>World map showing your pin and the answer</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/pitch-map.ts</context>
+          <context context-type="linenumber">139</context>
+        </context-group>
+        <note priority="1" from="description">Accessible name of the locked map</note>
+        <note priority="1" from="meaning">map label</note>
+      </trans-unit>
+      <trans-unit id="mapGuessLabel" datatype="html">
+        <source>World map. Click or tap to drop your pin, or use the arrow keys.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/pitch-map.ts</context>
+          <context context-type="linenumber">140</context>
+        </context-group>
+        <note priority="1" from="description">Accessible name of the interactive map</note>
+        <note priority="1" from="meaning">map label</note>
+      </trans-unit>
+      <trans-unit id="roundsLabel" datatype="html">
+        <source>Rounds</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/round-tracker.ts</context>
+          <context context-type="linenumber">13,16</context>
+        </context-group>
+        <note priority="1" from="description">Accessible name of the round tracker</note>
+        <note priority="1" from="meaning">round list</note>
+      </trans-unit>
+      <trans-unit id="roundPlayed" datatype="html">
+        <source>Round <x id="number" equiv-text="i + 1"/>: played</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/round-tracker.ts</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+        <note priority="1" from="description">Accessible name of a played round</note>
+        <note priority="1" from="meaning">round dot</note>
+      </trans-unit>
+      <trans-unit id="roundCurrent" datatype="html">
+        <source>Round <x id="number" equiv-text="i + 1"/>: now playing</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/round-tracker.ts</context>
+          <context context-type="linenumber">43</context>
+        </context-group>
+        <note priority="1" from="description">Accessible name of the current round</note>
+        <note priority="1" from="meaning">round dot</note>
+      </trans-unit>
+      <trans-unit id="roundTodo" datatype="html">
+        <source>Round <x id="number" equiv-text="i + 1"/>: to play</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/round-tracker.ts</context>
+          <context context-type="linenumber">44</context>
+        </context-group>
+        <note priority="1" from="description">Accessible name of an upcoming round</note>
+        <note priority="1" from="meaning">round dot</note>
+      </trans-unit>
+      <trans-unit id="yearEarlier" datatype="html">
+        <source>One year earlier</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/year-slider.ts</context>
+          <context context-type="linenumber">25,28</context>
+        </context-group>
+        <note priority="1" from="description">Move the year back by one</note>
+        <note priority="1" from="meaning">stepper</note>
+      </trans-unit>
+      <trans-unit id="yearLater" datatype="html">
+        <source>One year later</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/year-slider.ts</context>
+          <context context-type="linenumber">35,38</context>
+        </context-group>
+        <note priority="1" from="description">Move the year forward by one</note>
+        <note priority="1" from="meaning">stepper</note>
+      </trans-unit>
+      <trans-unit id="yearLabel" datatype="html">
+        <source>Your year</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/ui/year-slider.ts</context>
+          <context context-type="linenumber">82</context>
+        </context-group>
+        <note priority="1" from="description">Label of the year slider</note>
+        <note priority="1" from="meaning">slider label</note>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>
