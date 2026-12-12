@@ -7,6 +7,12 @@ const MAP_HEIGHT = 500;
 const KEY_STEP_DEGREES = 5;
 const STRIPE_COUNT = 20;
 const STRIPE_WIDTH = MAP_WIDTH / STRIPE_COUNT;
+/** The mown-grass bands, alternating shade; each overlaps its neighbour by half a unit to hide seams. */
+const STRIPES = Array.from({ length: STRIPE_COUNT }, (_, i) => ({
+  x: i * STRIPE_WIDTH,
+  width: STRIPE_WIDTH + 0.5,
+  fill: i % 2 ? 'var(--pitch-stripe-b)' : 'var(--pitch-stripe-a)',
+}));
 
 /** Equirectangular: x spans longitude -180..180, y spans latitude 90..-90. */
 export function project(point: LatLng): { x: number; y: number } {
@@ -51,32 +57,30 @@ const place = (point: { x: number; y: number } | null, scale: number) =>
         aria-hidden="true"
         (click)="onClick($event)"
       >
-        @for (stripe of stripes; track stripe) {
+        @for (stripe of stripes; track stripe.x) {
           <rect
-            [attr.x]="stripe * stripeWidth"
+            [attr.x]="stripe.x"
             y="0"
-            [attr.width]="stripeWidth + 0.5"
+            [attr.width]="stripe.width"
             [attr.height]="height"
-            [attr.fill]="stripe % 2 ? 'var(--pitch-stripe-b)' : 'var(--pitch-stripe-a)'"
+            [attr.fill]="stripe.fill"
           />
         }
         <g fill="none" stroke="var(--chalk)" stroke-width="3" stroke-linecap="round">
           <path d="M500 0V500M0 150H80V350H0M1000 150H920V350H1000" />
           <circle cx="500" cy="250" r="60" />
         </g>
-        @if (guessPoint(); as g) {
-          @if (answerPoint(); as a) {
-            <line
-              [attr.x1]="g.x"
-              [attr.y1]="g.y"
-              [attr.x2]="a.x"
-              [attr.y2]="a.y"
-              stroke="var(--chalk)"
-              stroke-width="3"
-              stroke-dasharray="2 8"
-              stroke-linecap="round"
-            />
-          }
+        @if (line(); as l) {
+          <line
+            [attr.x1]="l.x1"
+            [attr.y1]="l.y1"
+            [attr.x2]="l.x2"
+            [attr.y2]="l.y2"
+            stroke="var(--chalk)"
+            stroke-width="3"
+            stroke-dasharray="2 8"
+            stroke-linecap="round"
+          />
         }
         @if (answerPoint(); as a) {
           <g [attr.transform]="answerTransform()" data-marker="answer">
@@ -100,7 +104,13 @@ const place = (point: { x: number; y: number } | null, scale: number) =>
               stroke-width="2.5"
               stroke-linejoin="round"
             />
-            <circle cy="-26" r="8" fill="#ffffff" stroke="var(--scoreboard)" stroke-width="1.5" />
+            <circle
+              cy="-26"
+              r="8"
+              fill="var(--chalk)"
+              stroke="var(--scoreboard)"
+              stroke-width="1.5"
+            />
           </g>
         }
       </svg>
@@ -122,8 +132,7 @@ export class PitchMap {
   protected readonly hint = $localize`:map hint|Sticker on the placeholder map@@mapHint:Practice pitch: the real map is on its way`;
   protected readonly viewBox = `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`;
   protected readonly height = MAP_HEIGHT;
-  protected readonly stripeWidth = STRIPE_WIDTH;
-  protected readonly stripes = Array.from({ length: STRIPE_COUNT }, (_, i) => i);
+  protected readonly stripes = STRIPES;
   protected readonly guessPoint = computed(() => {
     const guess = this.guess();
     return guess ? project(guess) : null;
@@ -131,6 +140,12 @@ export class PitchMap {
   protected readonly answerPoint = computed(() => {
     const answer = this.answer();
     return answer ? project(answer) : null;
+  });
+  /** The dashed line from the guess to the answer, once both are on the map. */
+  protected readonly line = computed(() => {
+    const guess = this.guessPoint();
+    const answer = this.answerPoint();
+    return guess && answer ? { x1: guess.x, y1: guess.y, x2: answer.x, y2: answer.y } : null;
   });
   protected readonly guessTransform = computed(() => place(this.guessPoint(), 1.2));
   protected readonly answerTransform = computed(() => place(this.answerPoint(), 1.4));

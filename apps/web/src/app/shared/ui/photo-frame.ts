@@ -65,18 +65,16 @@ function zoomAround(lens: Lens, zoom: number, u: number, v: number): Lens {
         <div
           class="select-none"
           [class.touch-none]="zoomed()"
-          [class.cursor-grab]="zoomed() && !dragging()"
+          [class.cursor-grab]="grabbable()"
           [class.cursor-grabbing]="dragging()"
           (pointerdown)="grab($event)"
           (pointermove)="drag($event)"
-          (pointerup)="dragging.set(false)"
-          (pointercancel)="dragging.set(false)"
+          (pointerup)="release()"
+          (pointercancel)="release()"
           (wheel)="zoom($event)"
         >
           <img
-            [class]="
-              fullscreen() ? 'h-dvh w-dvw object-contain' : 'aspect-4/3 w-full object-contain'
-            "
+            [class]="imageClass()"
             draggable="false"
             [src]="src()"
             [alt]="alt()"
@@ -98,7 +96,7 @@ function zoomAround(lens: Lens, zoom: number, u: number, v: number): Lens {
               type="button"
               [class]="chipButton"
               i18n="button|Return the photo to its normal size and position@@resetZoom"
-              (click)="lens.set(resting)"
+              (click)="resetZoom()"
             >
               Reset
             </button>
@@ -133,9 +131,9 @@ function zoomAround(lens: Lens, zoom: number, u: number, v: number): Lens {
         Photo by {{ credit().artist }} ·
         <a
           [class.underline]="linked()"
-          [attr.href]="linked() ? credit().sourceUrl : null"
-          [attr.target]="linked() ? '_blank' : null"
-          [attr.rel]="linked() ? 'noopener noreferrer' : null"
+          [attr.href]="link().href"
+          [attr.target]="link().target"
+          [attr.rel]="link().rel"
         >
           {{ credit().license }}
         </a>
@@ -161,7 +159,6 @@ export class PhotoFrame {
   protected readonly canFullscreen =
     this.document.fullscreenEnabled &&
     typeof this.document.documentElement.requestFullscreen === 'function';
-  protected readonly resting = RESTING;
   protected readonly chipButton = CHIP_BUTTON;
   protected readonly fullscreen = signal(false);
   /** Back to the starting view whenever a new photo arrives. */
@@ -171,6 +168,15 @@ export class PhotoFrame {
   });
   protected readonly dragging = signal(false);
   protected readonly zoomed = computed(() => this.lens().zoom > 1);
+  protected readonly grabbable = computed(() => this.zoomed() && !this.dragging());
+  protected readonly imageClass = computed(() =>
+    this.fullscreen() ? 'h-dvh w-dvw object-contain' : 'aspect-4/3 w-full object-contain',
+  );
+  protected readonly link = computed(() =>
+    this.linked()
+      ? { href: this.credit().sourceUrl, target: '_blank', rel: 'noopener noreferrer' }
+      : { href: null, target: null, rel: null },
+  );
   protected readonly percent = computed(() => Math.round(this.lens().zoom * 100));
   protected readonly transform = computed(() => {
     const { zoom, x, y } = this.lens();
@@ -192,6 +198,14 @@ export class PhotoFrame {
     if (event.button !== 0) return;
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
     this.dragging.set(true);
+  }
+
+  protected release(): void {
+    this.dragging.set(false);
+  }
+
+  protected resetZoom(): void {
+    this.lens.set(RESTING);
   }
 
   protected drag(event: PointerEvent): void {

@@ -23,7 +23,7 @@ export function countdownColor(share: number): string {
   template: `
     <div
       class="relative grid size-16 shrink-0 place-items-center"
-      [class]="urgent() ? 'motion-safe:animate-thump' : ''"
+      [class.motion-safe:animate-thump]="urgent()"
       role="timer"
       [attr.aria-label]="label()"
     >
