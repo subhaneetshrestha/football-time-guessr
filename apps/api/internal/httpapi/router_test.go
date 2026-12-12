@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -137,5 +138,21 @@ func TestDailyRoundRejectsPost(t *testing.T) {
 	newTestRouter(t).ServeHTTP(rec, req)
 	if rec.Code != http.StatusMethodNotAllowed {
 		t.Fatalf("status = %d, want 405", rec.Code)
+	}
+}
+
+// TestDailyRoundGolden pins the exact response bytes, so a change to the rounds package's
+// file format cannot silently change the public API.
+func TestDailyRoundGolden(t *testing.T) {
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/rounds/daily", nil)
+	newTestRouter(t).ServeHTTP(rec, req)
+
+	want, err := os.ReadFile("testdata/daily.golden.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := rec.Body.String(); got != string(want) {
+		t.Errorf("response changed:\n got: %s\nwant: %s", got, want)
 	}
 }
