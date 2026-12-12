@@ -1,7 +1,5 @@
 import '../domain/attribution.dart';
 import '../domain/daily_round.dart';
-import '../domain/date_precision.dart';
-import '../domain/difficulty.dart';
 import '../domain/geo_point.dart';
 import '../domain/round_photo.dart';
 import 'json_reader.dart';
@@ -35,7 +33,6 @@ RoundPhoto _parseRoundPhoto(Map<String, Object?> json) {
     id: json.string('id'),
     imageUrl: json.string('imageUrl'),
     takenAt: DateTime.parse(json.string('takenAt')),
-    datePrecision: json.enumValue('datePrecision', DatePrecision.values),
     title: json.string('title'),
     description: json.string('description'),
     location: GeoPoint(
@@ -43,7 +40,6 @@ RoundPhoto _parseRoundPhoto(Map<String, Object?> json) {
       lng: location.number('lng'),
     ),
     venueName: location.string('name'),
-    difficulty: json.enumValue('difficulty', Difficulty.values),
     attribution: Attribution(
       artist: attribution.string('artist'),
       license: attribution.string('license'),

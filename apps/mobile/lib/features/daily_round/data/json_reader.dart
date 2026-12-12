@@ -21,14 +21,6 @@ extension JsonReader on Map<String, Object?> {
     }).toList();
   }
 
-  T enumValue<T extends Enum>(String key, List<T> values) {
-    final name = string(key);
-    for (final value in values) {
-      if (value.name == name) return value;
-    }
-    throw FormatException('"$key" has unknown value "$name"');
-  }
-
   T _read<T>(String key) {
     final value = this[key];
     if (value is! T) {

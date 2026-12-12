@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:football_time_guessr/features/daily_round/data/daily_round_parser.dart';
-import 'package:football_time_guessr/features/daily_round/domain/date_precision.dart';
-import 'package:football_time_guessr/features/daily_round/domain/difficulty.dart';
 import 'package:football_time_guessr/features/daily_round/domain/geo_point.dart';
 
 import '../../../support/contract_example.dart';
@@ -16,28 +14,19 @@ void main() {
     final photo = round.photos.single;
     expect(photo.id, 'Q3265412');
     expect(photo.year, 2012);
-    expect(photo.datePrecision, DatePrecision.day);
-    expect(photo.difficulty, Difficulty.easy);
     expect(photo.venueName, 'Metalist Stadium');
     expect(photo.location, const GeoPoint(lat: 49.980858, lng: 36.261703));
     expect(photo.attribution.artist, 'Ailura');
     expect(photo.attribution.license, 'CC BY-SA 3.0 AT');
   });
 
-  test('maps every precision and difficulty name', () {
-    for (final precision in DatePrecision.values) {
-      for (final difficulty in Difficulty.values) {
-        final json = contractExample();
-        final photo = (json['photos']! as List).single as Map<String, Object?>;
-        photo['datePrecision'] = precision.name;
-        photo['difficulty'] = difficulty.name;
+  test('ignores contract fields the app does not read', () {
+    final json = contractExample();
+    final photo = (json['photos']! as List).single as Map<String, Object?>;
+    photo['difficulty'] = 'brutal';
+    photo['datePrecision'] = 'hour';
 
-        final mapped = parseDailyRound(json).photos.single;
-
-        expect(mapped.datePrecision, precision);
-        expect(mapped.difficulty, difficulty);
-      }
-    }
+    expect(() => parseDailyRound(json), returnsNormally);
   });
 
   test('accepts whole-number coordinates', () {
@@ -66,14 +55,6 @@ void main() {
         (json['photos']! as List).single as Map<String, Object?>;
 
     expectRejected('missing timeline', (j) => j.remove('timeline'));
-    expectRejected(
-      'unknown difficulty',
-      (j) => photo(j)['difficulty'] = 'brutal',
-    );
-    expectRejected(
-      'unknown precision',
-      (j) => photo(j)['datePrecision'] = 'hour',
-    );
     expectRejected('bad takenAt', (j) => photo(j)['takenAt'] = 'last tuesday');
     expectRejected(
       'string latitude',
