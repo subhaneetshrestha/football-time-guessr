@@ -145,7 +145,7 @@ const dartTokensFile = () => {
   return `${dartHeader}
 ${DART_IMPORT}
 
-/// Font family names. The fonts are not bundled yet, so the platform font is used.
+/// Font family names, declared in pubspec.yaml and bundled by design/scripts/fetch-fonts.mjs.
 abstract final class AppFonts {
 ${Object.keys(families).map(familyConst).join('\n')}
 }

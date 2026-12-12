@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'core/font_licenses.dart';
 import 'core/theme/app_theme.dart';
 
 void main() {
+  registerFontLicenses();
   runApp(const MyApp());
 }
 

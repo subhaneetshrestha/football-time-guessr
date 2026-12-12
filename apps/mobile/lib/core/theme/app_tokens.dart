@@ -2,7 +2,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
-/// Font family names. The fonts are not bundled yet, so the platform font is used.
+/// Font family names, declared in pubspec.yaml and bundled by design/scripts/fetch-fonts.mjs.
 abstract final class AppFonts {
   static const display = 'Lilita One';
   static const rounded = 'Fredoka';
