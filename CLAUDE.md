@@ -53,6 +53,8 @@ Flutter is installed via scoop (`~/scoop/apps/flutter/current/bin`). A shell sta
 - `internal/httpapi`: all routing. `NewRouter()` returns a `http.ServeMux` using Go 1.22+ method patterns (`"GET /healthz"`). Register new endpoints there. Tests drive `NewRouter()` through `httptest` without starting a server.
 
 ### Web
+Angular conventions (declarative style, signals, OnPush, folder layout) are in `apps/web/CLAUDE.md`. Follow them for any change under `apps/web`.
+
 Standalone-component Angular app without zone.js. Global providers live in `src/app/app.config.ts` and routes in `src/app/app.routes.ts`. Generated files use the 2025 naming style (`app.ts`, not `app.component.ts`).
 
 ### Mobile
