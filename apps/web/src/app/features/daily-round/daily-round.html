@@ -36,10 +36,10 @@
       <app-full-time [total]="v.round.photos.length" [date]="v.round.date" />
     }
     @case ('photo') {
-      @let s = v.state;
-      @let answer = v.settled ? v.photo : null;
-      @if (s.kind === 'settled' && s.timedOut) {
-        <app-lights-out />
+      @if (v.settled; as settled) {
+        @if (settled.timedOut) {
+          <app-lights-out />
+        }
       }
       <div class="grid items-start gap-8 md:grid-cols-2">
         <app-photo-frame
@@ -47,7 +47,7 @@
           [alt]="v.alt"
           [caption]="v.caption"
           [credit]="v.photo.attribution"
-          [linked]="v.settled"
+          [linked]="v.locked"
         />
         <div class="flex flex-col gap-6">
           <div class="flex items-center justify-between gap-4">
@@ -55,27 +55,27 @@
               class="font-display text-display-m text-ink-pitch"
               i18n="heading|Position of the current photo@@photoProgress"
             >
-              Photo {{ s.index + 1 }} of {{ v.round.photos.length }}
+              Photo {{ v.number }} of {{ v.total }}
             </h2>
-            @if (s.kind === 'guessing') {
+            @if (v.guessing) {
               <app-countdown [remaining]="remainingMs()" [total]="guessMs" />
             }
           </div>
           <app-pitch-map
-            [guess]="s.pin"
-            [answer]="answer?.location ?? null"
-            [locked]="s.kind !== 'guessing'"
+            [guess]="v.pin"
+            [answer]="v.answerLocation"
+            [locked]="v.locked"
             (guessed)="placePin($event)"
           />
           <app-year-slider
             [min]="v.round.timeline.startYear"
             [max]="v.round.timeline.endYear"
-            [value]="s.year"
-            [disabled]="s.kind !== 'guessing'"
-            [answer]="answer?.year ?? null"
+            [value]="v.year"
+            [disabled]="v.locked"
+            [answer]="v.answerYear"
             (valueChange)="setYear($event)"
           />
-          @if (s.kind === 'guessing') {
+          @if (v.guessing; as guessing) {
             <button
               appButton
               variant="primary"
@@ -83,12 +83,12 @@
               type="button"
               class="transition-[translate,rotate,box-shadow] duration-150 ease-out enabled:hover:shadow-[0_8px_0_var(--pitch-deep)] motion-safe:enabled:hover:-translate-y-1 motion-safe:enabled:hover:-rotate-2"
               i18n="button|Confirm the guess for this photo@@lockInButton"
-              [disabled]="s.pin === null"
+              [disabled]="guessing.awaitingPin"
               (click)="lockIn()"
             >
               Lock in guess
             </button>
-            @if (s.pin === null) {
+            @if (guessing.awaitingPin) {
               <p
                 class="font-sans text-body-s text-ink-muted"
                 i18n="hint|Shown while no map pin is placed@@noPinHint"
@@ -99,11 +99,11 @@
           }
         </div>
       </div>
-      @if (s.kind === 'settled') {
+      @if (v.settled; as settled) {
         <app-reveal-panel
           [photo]="v.photo"
-          [timedOut]="s.timedOut"
-          [nextLabel]="v.nextLabel"
+          [timedOut]="settled.timedOut"
+          [nextLabel]="settled.nextLabel"
           (next)="next()"
         />
       }

@@ -1,7 +1,14 @@
 import { httpResource } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { interval, map } from 'rxjs';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Signal,
+  computed,
+  inject,
+  linkedSignal,
+} from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { EMPTY, interval, map, startWith, switchMap } from 'rxjs';
 import { API_BASE_URL } from '../../core/api-base-url';
 import { Button } from '../../shared/ui/button';
 import { Countdown } from '../../shared/ui/countdown';
@@ -17,7 +24,6 @@ import { LoadError } from './load-error';
 import { RevealPanel } from './reveal-panel';
 import {
   GUESS_MS,
-  PhotoState,
   RoundState,
   atTime,
   chooseYear,
@@ -34,14 +40,23 @@ type View =
   | {
       readonly kind: 'photo';
       readonly round: DailyRound;
-      readonly state: PhotoState;
       readonly photo: Photo;
-      /** The guess is over (locked in or timed out), so the answer shows. */
-      readonly settled: boolean;
-      readonly isLast: boolean;
+      /** One-based position of the photo, and how many there are. */
+      readonly number: number;
+      readonly total: number;
+      readonly pin: LatLng | null;
+      readonly year: number;
       readonly alt: string;
       readonly caption: string;
-      readonly nextLabel: string;
+      /** The guess is over (locked in or timed out), so the map and slider are frozen. */
+      readonly locked: boolean;
+      /** Where and when the photo was taken; null until the guess is over. */
+      readonly answerLocation: LatLng | null;
+      readonly answerYear: number | null;
+      /** Present only while the guess is open. */
+      readonly guessing: { readonly awaitingPin: boolean } | null;
+      /** Present only once the guess is over. */
+      readonly settled: { readonly timedOut: boolean; readonly nextLabel: string } | null;
     };
 
 /** How often the clock re-reads the time; also the countdown ring's animation step. */
@@ -73,9 +88,20 @@ export class DailyRoundPage {
 
   protected readonly round = computed(() => (this.rounds.hasValue() ? this.rounds.value() : null));
 
-  private readonly now = toSignal(interval(TICK_MS).pipe(map(() => Date.now())), {
-    initialValue: Date.now(),
-  });
+  /** The clock: advances only while a guess is open, and idles on every other screen. */
+  private readonly now: Signal<number> = toSignal(
+    toObservable(computed<boolean>(() => this.state()?.kind === 'guessing')).pipe(
+      switchMap((guessing) =>
+        guessing
+          ? interval(TICK_MS).pipe(
+              startWith(0),
+              map(() => Date.now()),
+            )
+          : EMPTY,
+      ),
+    ),
+    { initialValue: Date.now() },
+  );
 
   /** What the player has done. Resets to photo 1 whenever a round (re)loads. */
   private readonly progress = linkedSignal<DailyRound | null, RoundState | null>({
@@ -84,7 +110,7 @@ export class DailyRoundPage {
   });
 
   /** The state as of now: a guess past its deadline has timed out. */
-  protected readonly state = computed(() => {
+  protected readonly state = computed<RoundState | null>(() => {
     const progress = this.progress();
     return progress && atTime(progress, this.now());
   });
@@ -104,22 +130,33 @@ export class DailyRoundPage {
     if (round === null || state === null) return { kind: 'loading' };
     if (state.kind === 'fullTime') return { kind: 'fullTime', round };
     const photo = round.photos[state.index];
-    const settled = state.kind === 'settled';
     const isLast = state.index === round.photos.length - 1;
+    const settled = state.kind === 'settled';
     return {
       kind: 'photo',
       round,
-      state,
       photo,
-      settled,
-      isLast,
+      number: state.index + 1,
+      total: round.photos.length,
+      pin: state.pin,
+      year: state.year,
       alt: $localize`:photo alt|Alt text for the photo, which must not name the answer@@photoAlt:Photo ${state.index + 1}:index: of ${round.photos.length}:total:`,
       caption: settled
         ? photo.title
         : $localize`:caption|Prompt under the photo while guessing@@guessCaption:Where and when was this taken?`,
-      nextLabel: isLast
-        ? $localize`:button|Finish the round after the last photo@@finishButton:Blow the final whistle`
-        : $localize`:button|Go to the next photo@@nextPhotoButton:Next photo`,
+      locked: settled,
+      answerLocation: settled ? photo.location : null,
+      answerYear: settled ? photo.year : null,
+      guessing: state.kind === 'guessing' ? { awaitingPin: state.pin === null } : null,
+      settled:
+        state.kind === 'settled'
+          ? {
+              timedOut: state.timedOut,
+              nextLabel: isLast
+                ? $localize`:button|Finish the round after the last photo@@finishButton:Blow the final whistle`
+                : $localize`:button|Go to the next photo@@nextPhotoButton:Next photo`,
+            }
+          : null,
     };
   });
 
@@ -128,7 +165,7 @@ export class DailyRoundPage {
     const view = this.view();
     switch (view.kind) {
       case 'photo':
-        return { total: view.round.photos.length, current: view.state.index };
+        return { total: view.round.photos.length, current: view.number - 1 };
       case 'fullTime':
         return { total: view.round.photos.length, current: view.round.photos.length };
       default:
