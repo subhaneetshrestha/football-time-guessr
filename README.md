@@ -49,3 +49,7 @@ flutter run         # pick a connected device or emulator
 flutter test
 flutter analyze
 ```
+
+## License
+
+[MIT](LICENSE)

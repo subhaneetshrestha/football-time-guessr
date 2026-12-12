@@ -67,6 +67,8 @@ Still the default `flutter create` template. All app code is in `lib/`, with the
 
 ## Checks
 
+- **`main` is protected** (GitHub ruleset "Protect main"): no direct pushes, force pushes, or deletion, with no bypass. Work on a branch, push it, and open a pull request with `gh pr create`. Merging needs no approvals.
+
 - **Pre-commit hook:** `.githooks/pre-commit` runs `apps/web` lint and the Prettier check when a commit touches `apps/web`. Enable it once per clone with `git config core.hooksPath .githooks`. Don't bypass it with `--no-verify`; fix the failure.
 - **CI:**
   - `.github/workflows/web.yml` runs lint, the Prettier check, unit tests, and the production build for changes under `apps/web` (Node 26).
