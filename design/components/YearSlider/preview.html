@@ -1,0 +1,19 @@
+<!-- @dsCard group="Inputs" height=220 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>YearSlider — preview</title><style>body{margin:0;padding:16px;background:var(--surface);color:var(--ink);font-family:var(--font-sans)} .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center} .col{display:grid;gap:16px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.FootyTimeGuessr, h = React.createElement;
+  var S = React.useState;
+  function Demo() {
+    var s = S(1974), y = s[0], set = s[1];
+    return h('div', { className: 'row', style: { alignItems: 'flex-start' } },
+      h('div', { style: { flex: '1 1 300px' } }, h(P.YearSlider, { value: y, onChange: set })),
+      h('div', { style: { flex: '1 1 300px' } }, h(P.YearSlider, { value: 1962, answer: 1966, disabled: true, label: 'You said' })));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!-- @dsCard group="Results" height=110 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Stat — preview</title><style>body{margin:0;padding:16px;background:var(--surface);color:var(--ink);font-family:var(--font-sans)} .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center} .col{display:grid;gap:16px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.FootyTimeGuessr, h = React.createElement;
+  var S = React.useState;
+  function Demo() {
+    return h('div', { className: 'row', style: { gap: 40 } },
+      h(P.Stat, { label: 'Distance', value: '412 km', sub: 'Pinned in Paris' }),
+      h(P.Stat, { label: 'Year off', value: '4', sub: 'You said 1962' }),
+      h(P.Stat, { label: 'Points', value: '7,286' }));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

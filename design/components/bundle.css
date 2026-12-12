@@ -1,0 +1,182 @@
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Nunito:wght@500;600;700;800&display=swap");
+
+/* Footy Time Guessr components. Every value is a token from tokens.css (var(--…)).
+   The look: rounded stickers with solid bottom edges, a slight tilt here and there, bright tints. */
+.ps-root, .ps-root * { box-sizing: border-box; }
+.ps-root { font-family: var(--font-sans); color: var(--ink); }
+
+/* ---------- Button ---------- */
+.ps-btn {
+  --b-bg: var(--surface-raised); --b-ink: var(--ink); --b-edge: var(--line); --b-border: var(--line);
+  font: 600 17px/20px var(--font-rounded);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 48px; padding: 0 var(--space-5); border-radius: var(--radius-md);
+  border: 2px solid var(--b-border); background: var(--b-bg); color: var(--b-ink);
+  box-shadow: 0 4px 0 var(--b-edge); cursor: pointer; white-space: nowrap;
+  transition: transform .1s ease, box-shadow .1s ease, filter .15s ease;
+}
+.ps-btn:hover { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 5px 0 var(--b-edge); }
+.ps-btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--b-edge); }
+.ps-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.ps-btn[disabled] { cursor: not-allowed; opacity: .5; transform: none; box-shadow: 0 4px 0 var(--b-edge); filter: grayscale(.4); }
+.ps-btn-primary { --b-bg: var(--pitch); --b-ink: var(--on-pitch); --b-edge: var(--pitch-deep); --b-border: var(--pitch); }
+.ps-btn-accent  { --b-bg: var(--yellow-card); --b-ink: var(--on-yellow); --b-edge: var(--yellow-card-edge); --b-border: var(--yellow-card); }
+.ps-btn-sky     { --b-bg: var(--kit-sky); --b-ink: var(--on-sky); --b-edge: var(--kit-sky-edge); --b-border: var(--kit-sky); }
+.ps-btn-danger  { --b-bg: var(--red-card); --b-ink: var(--on-red); --b-edge: var(--red-card-edge); --b-border: var(--red-card); }
+.ps-btn-ghost   { --b-bg: transparent; --b-border: currentColor; box-shadow: none; }
+.ps-btn-ghost:hover, .ps-btn-ghost:active { transform: none; box-shadow: none; }
+.ps-btn-sm { min-height: 38px; padding: 0 var(--space-3); font-size: 15px; border-radius: var(--radius-sm); box-shadow: 0 3px 0 var(--b-edge); }
+.ps-btn-lg { min-height: 58px; padding: 0 var(--space-6); font-size: 19px; border-radius: var(--radius-md); box-shadow: 0 5px 0 var(--b-edge); }
+.ps-btn-block { width: 100%; }
+
+/* ---------- Badge ---------- */
+.ps-badge {
+  --g-edge: var(--line);
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  font: 600 14px/18px var(--font-rounded);
+  padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill);
+  background: var(--surface-sunken); color: var(--ink);
+}
+.ps-badge-lg {
+  font: 400 26px/30px var(--font-display); padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-md); box-shadow: 0 4px 0 var(--g-edge); transform: rotate(-3deg);
+}
+.ps-badge-goal  { background: var(--floodlight); color: var(--on-floodlight); --g-edge: var(--floodlight-edge); }
+.ps-badge-post  { background: var(--yellow-card); color: var(--on-yellow); --g-edge: var(--yellow-card-edge); }
+.ps-badge-saved { background: var(--corner-flag); color: var(--on-flag); --g-edge: var(--corner-flag-edge); }
+.ps-badge-wide  { background: var(--red-card); color: var(--on-red); --g-edge: var(--red-card-edge); }
+.ps-badge-info  { background: var(--kit-sky); color: var(--on-sky); --g-edge: var(--kit-sky-edge); }
+.ps-badge-pitch { background: var(--pitch); color: var(--on-pitch); --g-edge: var(--pitch-deep); }
+
+/* ---------- Card ---------- */
+.ps-card {
+  background: var(--surface-raised); color: var(--ink);
+  border: 2px solid var(--line); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card); padding: var(--space-5);
+}
+.ps-card-pitch  { background: var(--pitch); color: var(--on-pitch); border-color: var(--pitch); box-shadow: 0 5px 0 var(--pitch-deep); }
+.ps-card-yellow { background: var(--tint-yellow); border-color: var(--tint-yellow); box-shadow: 0 5px 0 var(--yellow-card); }
+.ps-card-sky    { background: var(--tint-sky); border-color: var(--tint-sky); box-shadow: 0 5px 0 var(--kit-sky); }
+.ps-card-lime   { background: var(--tint-lime); border-color: var(--tint-lime); box-shadow: 0 5px 0 var(--floodlight-edge); }
+.ps-card-orange { background: var(--tint-orange); border-color: var(--tint-orange); box-shadow: 0 5px 0 var(--corner-flag); }
+.ps-card-pitch .ps-card-eyebrow { color: var(--on-pitch); opacity: .9; }
+.ps-card-flush { padding: 0; overflow: hidden; }
+.ps-card-eyebrow { font: 600 14px/18px var(--font-rounded); color: var(--ink-muted); margin: 0 0 var(--space-1); }
+.ps-card-title { font: 800 20px/26px var(--font-sans); margin: 0 0 var(--space-3); }
+
+/* ---------- Scoreboard (score chips) ---------- */
+.ps-sb { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-2); }
+.ps-sb-cell {
+  --c-edge: var(--line);
+  display: flex; flex-direction: column; justify-content: center; flex: 0 0 auto;
+  padding: var(--space-1) var(--space-4); border-radius: var(--radius-md);
+  background: var(--surface-raised); color: var(--ink); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--c-edge);
+}
+.ps-sb-label { font: 600 12px/16px var(--font-rounded); color: inherit; opacity: .75; }
+.ps-sb-value { font: 700 24px/28px var(--font-rounded); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ps-sb-value small { font-size: 15px; opacity: .7; margin-left: 2px; }
+.ps-sb-cell.t-pitch  { background: var(--pitch); color: var(--on-pitch); border-color: var(--pitch); --c-edge: var(--pitch-deep); }
+.ps-sb-cell.t-yellow { background: var(--yellow-card); color: var(--on-yellow); border-color: var(--yellow-card); --c-edge: var(--yellow-card-edge); }
+.ps-sb-cell.t-sky    { background: var(--tint-sky); border-color: var(--tint-sky); --c-edge: var(--kit-sky); }
+.ps-sb-cell.t-lime   { background: var(--tint-lime); border-color: var(--tint-lime); --c-edge: var(--floodlight-edge); }
+.ps-sb-grow { flex: 1 0 auto; }
+
+/* ---------- RoundTracker (penalty shoot-out balls) ---------- */
+.ps-rt { display: inline-flex; gap: var(--space-2); align-items: center; list-style: none; margin: 0; padding: 0; }
+.ps-rt-dot {
+  width: 26px; height: 26px; border-radius: var(--radius-pill);
+  border: 2.5px dashed var(--line); background: transparent; display: grid; place-items: center;
+}
+.ps-rt-dot svg { width: 13px; height: 13px; }
+.ps-rt-dot.is-current { border: 2.5px solid var(--yellow-card-edge); background: var(--yellow-card); animation: ps-bob 1.4s ease-in-out infinite; }
+.ps-rt-dot.is-goal  { border-style: solid; background: var(--floodlight); border-color: var(--floodlight-edge); color: var(--on-floodlight); }
+.ps-rt-dot.is-post  { border-style: solid; background: var(--yellow-card); border-color: var(--yellow-card-edge); color: var(--on-yellow); }
+.ps-rt-dot.is-saved { border-style: solid; background: var(--corner-flag); border-color: var(--corner-flag-edge); color: var(--on-flag); }
+.ps-rt-dot.is-wide  { border-style: solid; background: var(--red-card); border-color: var(--red-card-edge); color: var(--on-red); }
+.ps-rt.on-dark .ps-rt-dot:not([class*="is-"]) { border-color: rgba(255,255,255,0.55); }
+@keyframes ps-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+/* ---------- YearSlider ---------- */
+.ps-ys { display: grid; gap: var(--space-2); }
+.ps-ys-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); }
+.ps-ys-label { font: 600 14px/18px var(--font-rounded); color: var(--ink-muted); }
+.ps-ys-year { font: 400 48px/52px var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.ps-ys-steps { display: flex; gap: var(--space-2); }
+.ps-ys-track { position: relative; height: 48px; display: flex; align-items: center; }
+.ps-ys-input { -webkit-appearance: none; appearance: none; width: 100%; height: 48px; background: transparent; margin: 0; cursor: pointer; position: relative; z-index: 2; }
+.ps-ys-input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+.ps-ys-input::-webkit-slider-runnable-track { height: 16px; border-radius: var(--radius-pill); background: transparent; }
+.ps-ys-input::-moz-range-track { height: 16px; border-radius: var(--radius-pill); background: transparent; }
+.ps-ys-input::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 36px; height: 36px; margin-top: -10px; border-radius: var(--radius-pill);
+  background: var(--yellow-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='9' fill='%23fff' stroke='%23142400' stroke-width='1.6'/%3E%3Cpath d='M18 13.2l4 2.9-1.5 4.6h-5l-1.5-4.6z' fill='%23142400'/%3E%3C/svg%3E") center/100% no-repeat;
+  border: 3px solid var(--yellow-card-edge); box-shadow: 0 3px 0 var(--yellow-card-edge);
+}
+.ps-ys-input::-moz-range-thumb {
+  width: 30px; height: 30px; border-radius: var(--radius-pill);
+  background: var(--yellow-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='9' fill='%23fff' stroke='%23142400' stroke-width='1.6'/%3E%3Cpath d='M18 13.2l4 2.9-1.5 4.6h-5l-1.5-4.6z' fill='%23142400'/%3E%3C/svg%3E") center/100% no-repeat;
+  border: 3px solid var(--yellow-card-edge); box-shadow: 0 3px 0 var(--yellow-card-edge);
+}
+.ps-ys-rail {
+  position: absolute; left: 0; right: 0; top: 16px; height: 16px; border-radius: var(--radius-pill); overflow: hidden;
+  background: repeating-linear-gradient(90deg, var(--pitch-stripe-a) 0 10%, var(--pitch-stripe-b) 10% 20%);
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,0.12);
+}
+.ps-ys-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--pitch-deep); opacity: .5; }
+.ps-ys-answer { position: absolute; top: 6px; width: 5px; height: 36px; margin-left: -2.5px; border-radius: 3px; background: var(--corner-flag); z-index: 1; }
+.ps-ys-answer span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) rotate(-4deg); margin-bottom: 3px; font: 700 13px/16px var(--font-rounded); color: var(--on-flag); background: var(--corner-flag); padding: 2px var(--space-2); border-radius: var(--radius-sm); box-shadow: 0 2px 0 var(--corner-flag-edge); white-space: nowrap; }
+.ps-ys-ticks { display: flex; justify-content: space-between; font: 600 13px/16px var(--font-rounded); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- PitchMap ---------- */
+.ps-map { position: relative; border-radius: var(--radius-lg); overflow: hidden; background: var(--pitch-stripe-a); border: 4px solid var(--chalk); box-shadow: 0 6px 0 var(--pitch-deep); touch-action: none; user-select: none; -webkit-user-select: none; }
+.ps-map svg { display: block; width: 100%; height: 100%; cursor: crosshair; }
+.ps-map.is-locked svg { cursor: grab; }
+.ps-map .s-a { fill: var(--pitch-stripe-a); }
+.ps-map .s-b { fill: var(--pitch-stripe-b); }
+.ps-map .land { fill: var(--surface-sunken); stroke: var(--chalk); stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.ps-map .borders { fill: none; stroke: var(--line); stroke-width: .7; vector-effect: non-scaling-stroke; }
+.ps-map .chalk { fill: none; stroke: var(--chalk); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: .55; }
+.ps-map .link { fill: none; stroke: var(--chalk); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 8; vector-effect: non-scaling-stroke; }
+.ps-map-zoom { position: absolute; right: var(--space-3); top: var(--space-3); display: grid; gap: var(--space-2); }
+.ps-map-zoom button { width: 40px; height: 40px; border-radius: var(--radius-pill); border: 2px solid var(--line); background: var(--surface-raised); color: var(--ink); font: 700 22px/1 var(--font-rounded); cursor: pointer; box-shadow: 0 3px 0 var(--line); }
+.ps-map-zoom button:active { transform: translateY(3px); box-shadow: none; }
+.ps-map-zoom button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ps-map-hint { position: absolute; left: var(--space-3); bottom: var(--space-3); font: 600 14px/18px var(--font-rounded); background: var(--yellow-card); color: var(--on-yellow); padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); box-shadow: 0 3px 0 var(--yellow-card-edge); transform: rotate(-2deg); pointer-events: none; }
+
+/* ---------- PhotoFrame (a taped-on polaroid) ---------- */
+.ps-photo { position: relative; margin: 0; padding: var(--space-3) var(--space-3) 0; background: var(--chalk); border-radius: var(--radius-md); box-shadow: 0 5px 0 var(--line), var(--shadow-pop); }
+.ps-photo-img { position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius-sm); overflow: hidden; background: var(--scoreboard); }
+.ps-photo-img > img, .ps-photo-img > svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.ps-photo-cap { padding: var(--space-3) var(--space-2) var(--space-4); font: 700 16px/22px var(--font-sans); color: var(--scoreboard); }
+.ps-photo:not(:has(.ps-photo-cap)) { padding-bottom: var(--space-3); }
+.ps-photo-tape { position: absolute; top: -12px; width: 84px; height: 26px; background: var(--yellow-card); opacity: .85; border-radius: 3px; }
+.ps-photo-tape.l { left: 18px; transform: rotate(-8deg); }
+.ps-photo-tape.r { right: 18px; transform: rotate(7deg); background: var(--kit-sky); }
+.ps-photo-tag { position: absolute; left: var(--space-5); top: var(--space-5); z-index: 1; }
+
+/* ---------- ScoreBar ---------- */
+.ps-bar { display: grid; gap: var(--space-1); }
+.ps-bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
+.ps-bar-label { font: 600 14px/18px var(--font-rounded); color: var(--ink-muted); }
+.ps-bar-value { font: 700 20px/24px var(--font-rounded); font-variant-numeric: tabular-nums; color: var(--ink); }
+.ps-bar-value small { font-size: 14px; color: var(--ink-muted); }
+.ps-bar-track { position: relative; height: 18px; border-radius: var(--radius-pill); background: var(--surface-sunken); overflow: hidden; box-shadow: inset 0 2px 0 rgba(0,0,0,0.06); }
+.ps-bar-track::after { content: ""; position: absolute; left: 50%; top: 3px; bottom: 3px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--line); }
+.ps-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-pill); background: var(--pitch); box-shadow: inset 0 -4px 0 rgba(0,0,0,0.15); transition: width .7s cubic-bezier(.3,1.4,.5,1); }
+.ps-bar-fill.t-goal { background: var(--floodlight); }
+.ps-bar-fill.t-post { background: var(--yellow-card); }
+.ps-bar-fill.t-saved { background: var(--corner-flag); }
+.ps-bar-fill.t-wide { background: var(--red-card); }
+.ps-bar-fill.t-sky { background: var(--kit-sky); }
+
+/* ---------- Stat ---------- */
+.ps-stat { display: grid; gap: 2px; }
+.ps-stat-label { font: 600 14px/18px var(--font-rounded); color: var(--ink-muted); }
+.ps-stat-value { font: 700 36px/40px var(--font-rounded); font-variant-numeric: tabular-nums; color: var(--ink); }
+.ps-stat-value small { font-size: .5em; color: var(--ink-muted); margin-left: 2px; }
+.ps-stat-sub { font: 500 14px/20px var(--font-sans); color: var(--ink-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-btn, .ps-bar-fill { transition: none; }
+  .ps-rt-dot.is-current { animation: none; }
+}

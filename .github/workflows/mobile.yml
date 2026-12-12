@@ -2,10 +2,10 @@ name: mobile
 
 on:
   pull_request:
-    paths: ['apps/mobile/**', '.github/workflows/mobile.yml']
+    paths: ['apps/mobile/**', 'design/**', '.github/workflows/mobile.yml']
   push:
     branches: [main]
-    paths: ['apps/mobile/**', '.github/workflows/mobile.yml']
+    paths: ['apps/mobile/**', 'design/**', '.github/workflows/mobile.yml']
   workflow_dispatch:
 
 defaults:
@@ -22,6 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: node ../../design/scripts/generate-tokens.mjs --check
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}

@@ -1,1 +1,11 @@
 @import 'tailwindcss';
+@import './design-tokens.css';
+@import './fonts.css';
+
+@layer base {
+  body {
+    background-color: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+}

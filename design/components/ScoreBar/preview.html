@@ -1,0 +1,19 @@
+<!-- @dsCard group="Results" height=170 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ScoreBar — preview</title><style>body{margin:0;padding:16px;background:var(--surface);color:var(--ink);font-family:var(--font-sans)} .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center} .col{display:grid;gap:16px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.FootyTimeGuessr, h = React.createElement;
+  var S = React.useState;
+  function Demo() {
+    return h('div', { className: 'col', style: { maxWidth: 420 } },
+      h(P.ScoreBar, { label: 'Location', value: 4610, tone: 'goal' }),
+      h(P.ScoreBar, { label: 'Year', value: 2676, tone: 'saved' }),
+      h(P.ScoreBar, { label: 'Match total', value: 31250, max: 50000 }));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>
