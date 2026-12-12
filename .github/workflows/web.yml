@@ -3,9 +3,9 @@ name: web
 on:
   push:
     branches: [main]
-    paths: ['apps/web/**', '.github/workflows/web.yml']
+    paths: ['apps/web/**', 'design/**', '.github/workflows/web.yml']
   pull_request:
-    paths: ['apps/web/**', '.github/workflows/web.yml']
+    paths: ['apps/web/**', 'design/**', '.github/workflows/web.yml']
 
 defaults:
   run:
@@ -26,6 +26,7 @@ jobs:
           cache: pnpm
           cache-dependency-path: apps/web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - run: node ../../design/scripts/generate-tokens.mjs --check
       - run: pnpm lint
       - run: pnpm exec prettier --check .
       - run: pnpm test --watch=false

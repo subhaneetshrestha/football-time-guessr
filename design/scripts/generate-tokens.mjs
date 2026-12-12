@@ -74,8 +74,102 @@ const webCss = () => {
   ].join('\n');
 };
 
+
+const camel = (name) => name.replace(/-(\w)/g, (_, c) => c.toUpperCase());
+
+const px = (value) => Number.parseFloat(value);
+const dartColor = (hex) => `Color(0xFF${hex.slice(1).toUpperCase()})`;
+const DART_IMPORT = "import 'package:material_ui/material_ui.dart';";
+const dartHeader = `// Generated from ${SOURCE} by ${SCRIPT}. Do not edit.\n`;
+
+const colorFields = colors.map((c) => camel(c.name));
+
+const dartColorsInstance = (theme) =>
+  colors.map((c) => `    ${camel(c.name)}: ${dartColor(c.value[theme])},`).join('\n');
+
+const dartColorsFile = () => {
+  const each = (fn) => colorFields.map(fn).join('\n');
+  return `${dartHeader}
+${DART_IMPORT}
+
+/// Design colours as a theme extension. Read with
+/// \`Theme.of(context).extension<AppColors>()!\`.
+class AppColors extends ThemeExtension<AppColors> {
+  const AppColors({
+${each((f) => `    required this.${f},`)}
+  });
+
+${each((f) => `  final Color ${f};`)}
+
+  static const light = AppColors(
+${dartColorsInstance('light')}
+  );
+
+  static const dark = AppColors(
+${dartColorsInstance('dark')}
+  );
+
+  @override
+  AppColors copyWith({
+${each((f) => `    Color? ${f},`)}
+  }) {
+    return AppColors(
+${each((f) => `      ${f}: ${f} ?? this.${f},`)}
+    );
+  }
+
+  @override
+  AppColors lerp(AppColors? other, double t) {
+    if (other == null) return this;
+    return AppColors(
+${each((f) => `      ${f}: Color.lerp(${f}, other.${f}, t)!,`)}
+    );
+  }
+}
+`;
+};
+
+const familyConst = (name) => `  static const ${name} = '${families[name].split(',')[0].replace(/"/g, '')}';`;
+
+const dartTokensFile = () => {
+  const textStyles = tokens.type.groups.flatMap((group) =>
+    group.styles.map(
+      (s) => `  static const ${camel(s.name)} = TextStyle(
+    fontFamily: AppFonts.${group.family},
+    fontSize: ${px(s.fontSize)},
+    height: ${px(s.lineHeight)} / ${px(s.fontSize)},
+    fontWeight: FontWeight.w${s.fontWeight},
+  );`,
+    ),
+  );
+  return `${dartHeader}
+${DART_IMPORT}
+
+/// Font family names. The fonts are not bundled yet, so the platform font is used.
+abstract final class AppFonts {
+${Object.keys(families).map(familyConst).join('\n')}
+}
+
+abstract final class AppSpacing {
+${spacing.map((s) => `  static const double ${camel(s.name)} = ${px(s.value)};`).join('\n')}
+}
+
+abstract final class AppRadius {
+${radii.map((r) => `  static const double ${camel(r.name.replace('radius-', ''))} = ${px(r.value)};`).join('\n')}
+}
+
+abstract final class AppTextStyles {
+${textStyles.join('\n\n')}
+}
+`;
+};
+
 /** Every generated file: output path (from the repo root) and its renderer. */
-const outputs = [{ path: 'apps/web/src/design-tokens.css', render: webCss }];
+const outputs = [
+  { path: 'apps/web/src/design-tokens.css', render: webCss },
+  { path: 'apps/mobile/lib/core/theme/app_colors.dart', render: dartColorsFile },
+  { path: 'apps/mobile/lib/core/theme/app_tokens.dart', render: dartTokensFile },
+];
 
 const check = process.argv.includes('--check');
 const stale = [];
