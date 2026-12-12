@@ -14,8 +14,8 @@ Each app is self-contained, with its own dependency manifest and lockfile. Run c
 
 ## Prerequisites
 
-- Node.js 24+ and pnpm 12+
-- Go 1.27+
+- Node.js 26+ and pnpm 12+ (Node 25+ no longer bundles Corepack; install pnpm with `npm install -g pnpm`)
+- Go 1.27+, golangci-lint v2, goimports
 - Flutter SDK (stable channel)
 
 ## Web (`apps/web`)

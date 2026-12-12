@@ -68,7 +68,10 @@ Still the default `flutter create` template. All app code is in `lib/`, with the
 ## Checks
 
 - **Pre-commit hook:** `.githooks/pre-commit` runs `apps/web` lint and the Prettier check when a commit touches `apps/web`. Enable it once per clone with `git config core.hooksPath .githooks`. Don't bypass it with `--no-verify`; fix the failure.
-- **CI:** `.github/workflows/web.yml` runs lint, the Prettier check, unit tests, and the production build for changes under `apps/web`. The API and mobile apps have no CI yet.
+- **CI:**
+  - `.github/workflows/web.yml` runs lint, the Prettier check, unit tests, and the production build for changes under `apps/web` (Node 26).
+  - `.github/workflows/api.yml` runs golangci-lint, `go vet`, `go test -race`, and `go build` for changes under `apps/api`.
+  - The mobile app has no CI yet.
 
 ## Conventions
 

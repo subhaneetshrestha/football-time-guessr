@@ -11,10 +11,11 @@ Always run these before finishing a task:
 - **Test (with race detector):** `go test -race -v ./...`
 - **Build:** `go build ./...`
 
-Tool availability on the current Windows dev machine:
+Tool notes:
 
-- `go test -race` needs cgo and a C compiler. This machine has neither (`CGO_ENABLED=0`, no gcc or clang), so `-race` fails with "-race requires cgo". Run `go test -v ./...` locally and say that the race detector didn't run. Don't report race-free results you didn't get.
-- `golangci-lint` and `goimports` aren't installed. Skip them and say so; `gofmt -s` is the formatter.
+- `golangci-lint` (v2, via scoop) uses `.golangci.yml`. That file adds `errorlint`, `noctx`, `contextcheck` and `bodyclose` to the defaults, and checks `gofmt -s` and `goimports` formatting. Fix findings rather than adding `//nolint`.
+- `goimports` is installed with `go install` into the current mise Go version's bin directory. After a Go upgrade it disappears; reinstall it with `go install golang.org/x/tools/cmd/goimports@latest`.
+- `go test -race` needs cgo and a C compiler. The Windows dev machine has neither (`CGO_ENABLED=0`, no gcc or clang), so `-race` fails there with "-race requires cgo". Run `go test -v ./...` locally, say that the race detector didn't run, and rely on CI (`.github/workflows/api.yml`), which runs `-race` on Linux. Don't report race-free results you didn't get.
 
 ## Core Philosophy: Tight-Knit Idiomatic Go
 

@@ -1,0 +1,18 @@
+version: "2"
+
+linters:
+  # Default set (errcheck, govet, ineffassign, staticcheck, unused) plus linters
+  # that enforce rules in apps/api/CLAUDE.md.
+  enable:
+    - errorlint # errors.Is/As instead of ==, %w when wrapping
+    - noctx # HTTP requests carry a context
+    - contextcheck # functions pass the caller's context on
+    - bodyclose # HTTP response bodies are closed
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    gofmt:
+      simplify: true # gofmt -s
