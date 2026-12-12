@@ -61,7 +61,9 @@ Angular conventions (declarative style, signals, OnPush, folder layout) are in `
 Standalone-component Angular app without zone.js. Global providers live in `src/app/app.config.ts` and routes in `src/app/app.routes.ts`. Generated files use the 2025 naming style (`app.ts`, not `app.component.ts`).
 
 ### Mobile
-The default `flutter create` template. All app code is in `lib/`, with the entry point at `lib/main.dart`. The `android/` and `ios/` folders are generated platform shells.
+Flutter conventions (feature-first layout, layering, sealed UI states, verification commands) are in `apps/mobile/CLAUDE.md`. Follow them for any change under `apps/mobile`.
+
+Still the default `flutter create` template. All app code is in `lib/`, with the entry point at `lib/main.dart`. The `android/` and `ios/` folders are generated platform shells.
 
 ## Checks
 
