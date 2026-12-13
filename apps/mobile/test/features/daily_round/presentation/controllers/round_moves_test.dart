@@ -125,5 +125,21 @@ void main() {
 
       expect(nextPhoto(settled, _start), isA<DailyRoundFinished>());
     });
+
+    test('carries every settled guess forward to full time', () {
+      final first = chooseYear(dropPin(_first(), _pin), 1990);
+      final second = nextPhoto(lockIn(first), _start) as DailyRoundPlaying;
+      expect(second.results, hasLength(1));
+      expect(second.results.single.pin, _pin);
+      expect(second.results.single.year, 1990);
+
+      final timedOut = atTime(second, _start.add(guessDuration));
+      final done = nextPhoto(timedOut, _start) as DailyRoundFinished;
+
+      expect(done.results, hasLength(2));
+      expect(done.results.first.year, 1990);
+      expect(done.results.last.timedOut, isTrue);
+      expect(done.results.last.pin, isNull);
+    });
   });
 }

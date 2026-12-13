@@ -12,7 +12,12 @@ import 'round_phase.dart';
 /// it before each move, so a late tap cannot land after the deadline.
 
 /// The first state of photo [index]: no pin, the middle year, a full clock.
-DailyRoundPlaying startPhoto(DailyRound round, int index, DateTime now) {
+DailyRoundPlaying startPhoto(
+  DailyRound round,
+  int index,
+  DateTime now, {
+  List<Settled> results = const [],
+}) {
   final middle = (round.startYear + round.endYear) ~/ 2;
   return DailyRoundPlaying(
     round: round,
@@ -23,6 +28,7 @@ DailyRoundPlaying startPhoto(DailyRound round, int index, DateTime now) {
       deadline: now.add(guessDuration),
       remaining: guessDuration,
     ),
+    results: results,
   );
 }
 
@@ -82,15 +88,21 @@ DailyRoundState lockIn(DailyRoundState state) {
   }
 }
 
-/// Moves on from a settled photo: to the next one, or to full time after the
-/// last. Does nothing while a guess is still open.
+/// Moves on from a settled photo, adding it to the results: to the next one,
+/// or to full time after the last. Does nothing while a guess is still open.
 DailyRoundState nextPhoto(DailyRoundState state, DateTime now) {
   switch (state) {
-    case DailyRoundPlaying(phase: Settled(), :final round, :final index) &&
+    case DailyRoundPlaying(
+          phase: final Settled settled,
+          :final round,
+          :final index,
+          :final results,
+        ) &&
         final DailyRoundPlaying playing:
+      final all = [...results, settled];
       return playing.isLastPhoto
-          ? DailyRoundFinished(round)
-          : startPhoto(round, index + 1, now);
+          ? DailyRoundFinished(round, all)
+          : startPhoto(round, index + 1, now, results: all);
     default:
       return state;
   }

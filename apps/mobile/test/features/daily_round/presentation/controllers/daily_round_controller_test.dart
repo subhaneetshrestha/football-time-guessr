@@ -162,7 +162,9 @@ void main() {
 
     h.controller.next();
 
-    expect(h.controller.state, isA<DailyRoundFinished>());
+    final finished = h.controller.state as DailyRoundFinished;
+    expect(finished.results, hasLength(2));
+    expect(finished.results.every((result) => result.timedOut), isTrue);
   });
 
   test(
