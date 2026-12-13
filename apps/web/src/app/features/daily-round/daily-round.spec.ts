@@ -24,6 +24,7 @@ function photo(n: number) {
 }
 
 const response = {
+  number: 7,
   date: '2026-12-12',
   timeline: { startYear: 1872, endYear: 2026 },
   photos: Array.from({ length: 10 }, (_, i) => photo(i + 1)),

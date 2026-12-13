@@ -17,6 +17,8 @@ export interface Photo {
 }
 
 export interface DailyRound {
+  /** The round's one-based number; round 1 is the first day. */
+  readonly number: number;
   readonly date: string;
   readonly timeline: { readonly startYear: number; readonly endYear: number };
   readonly photos: readonly Photo[];
@@ -95,6 +97,7 @@ export function parseDailyRound(raw: unknown): DailyRound {
     throw new Error('Daily round: photos must be a non-empty array');
   }
   return {
+    number: num(obj, 'number', 'response'),
     date: text(obj, 'date', 'response'),
     timeline: {
       startYear: num(timeline, 'startYear', 'timeline'),
