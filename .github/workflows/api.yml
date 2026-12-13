@@ -29,3 +29,21 @@ jobs:
       # (it can't on the Windows dev machine, see apps/api/CLAUDE.md).
       - run: go test -race -v ./...
       - run: go build ./...
+
+  # Koyeb deploys this image (docs/deploy-koyeb.md). Build and smoke-test it so a
+  # broken Dockerfile fails here, not on Koyeb.
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t ftg-api .
+      - name: Smoke test
+        run: |
+          docker run -d --rm --name ftg-api -p 8000:8000 ftg-api
+          for i in $(seq 1 20); do
+            curl -fsS http://localhost:8000/healthz && break
+            sleep 0.5
+          done
+          curl -fsS http://localhost:8000/healthz
+          curl -fsS http://localhost:8000/rounds/daily > /dev/null
+          docker stop ftg-api
