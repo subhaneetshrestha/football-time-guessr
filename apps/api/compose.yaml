@@ -1,0 +1,27 @@
+# Local Postgres for development. Matches the Koyeb database's major version (18).
+#   docker compose up -d --wait     start (from apps/api)
+#   docker compose down             stop, keep data
+#   docker compose down -v          stop and delete data
+# Connection string: see .env.example.
+name: ftg-api
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ftg
+      POSTGRES_PASSWORD: ftg
+      POSTGRES_DB: ftg
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      # Postgres 18 images keep data under /var/lib/postgresql/18/, so mount the parent.
+      - pg18-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ftg -d ftg']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  pg18-data:

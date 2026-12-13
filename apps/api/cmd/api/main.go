@@ -3,12 +3,15 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"football-time-guessr/api/internal/httpapi"
 	"football-time-guessr/api/internal/rounds"
@@ -21,10 +24,23 @@ func main() {
 		os.Exit(1)
 	}
 
+	var db httpapi.Pinger
+	if url := os.Getenv("DATABASE_URL"); url != "" {
+		pool, err := newPool(url)
+		if err != nil {
+			slog.Error("configuring database pool", "err", err)
+			os.Exit(1)
+		}
+		defer pool.Close()
+		db = pool
+	} else {
+		slog.Warn("DATABASE_URL not set; running without a database")
+	}
+
 	addr := envOr("HOST", "") + ":" + envOr("PORT", "8080")
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           httpapi.NewRouter(catalog, time.Now),
+		Handler:           httpapi.NewRouter(catalog, time.Now, db),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
@@ -45,6 +61,27 @@ func main() {
 	if err := srv.Shutdown(shutdownCtx); err != nil {
 		slog.Error("shutdown failed", "err", err)
 	}
+}
+
+// newPool configures a lazy pool for the free Koyeb database, which has 5 compute hours a
+// month and sleeps after 5 idle minutes. With MinConns 0 the pool opens no connection until a
+// request needs one, and its background check sends no queries, so it never wakes the
+// database on its own. Idle connections close after a minute.
+func newPool(url string) (*pgxpool.Pool, error) {
+	cfg, err := pgxpool.ParseConfig(url)
+	if err != nil {
+		// The error can echo the URL, password included, so don't wrap it.
+		return nil, errors.New("parsing DATABASE_URL: invalid connection string")
+	}
+	cfg.MinConns = 0
+	cfg.MaxConns = 4
+	cfg.MaxConnIdleTime = time.Minute
+	cfg.MaxConnLifetime = 30 * time.Minute
+	pool, err := pgxpool.NewWithConfig(context.Background(), cfg)
+	if err != nil {
+		return nil, fmt.Errorf("creating pool: %w", err)
+	}
+	return pool, nil
 }
 
 func envOr(key, fallback string) string {

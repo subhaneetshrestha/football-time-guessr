@@ -1,0 +1,14 @@
+.claude/
+.verify/
+bin/
+tmp/
+docs/
+cmd/harvest/
+**/*_test.go
+**/testdata/
+Dockerfile
+.dockerignore
+.golangci.yml
+CLAUDE.md
+compose.yaml
+.env.example

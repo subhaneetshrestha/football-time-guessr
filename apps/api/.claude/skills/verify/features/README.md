@@ -6,7 +6,7 @@ This directory is the maintained source for verifying the user-facing behavior o
 
 - An instance launched by `verify-api.ps1 launch -RunId <id>`, with `doctor -RunId <id>` all `OK`.
 - `$url` read from `apps/api/.verify/runs/<id>/state.json`.
-- No database, seed data, or credentials exist yet.
+- No database is needed. Without `DATABASE_URL`, `/readyz` returns 503 `not configured`; that is the expected local result. No seed data or credentials exist yet.
 - Never drive an instance this run did not launch.
 
 ## Driving conventions

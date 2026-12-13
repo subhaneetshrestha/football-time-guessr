@@ -68,6 +68,6 @@ func dailyRound(c rounds.Catalog, now func() time.Time) http.HandlerFunc {
 			}
 		}
 		w.Header().Set("Access-Control-Allow-Origin", "*")
-		writeJSON(w, resp)
+		writeJSON(w, http.StatusOK, resp)
 	}
 }

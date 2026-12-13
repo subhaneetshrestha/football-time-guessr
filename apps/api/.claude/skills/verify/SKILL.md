@@ -23,7 +23,7 @@ pwsh -NoProfile -File $V launch -RunId <id>
 - Starts it with `HOST=127.0.0.1` and a free `PORT`. Binding to loopback avoids Windows Firewall prompts.
 - Polls `GET /healthz` for up to 20 s.
 - Prints `READY <url> pid=<pid>` and `EVIDENCE <dir>` when usable.
-- The API has no database, seed data, or auth yet, so no other setup is needed.
+- `DATABASE_URL` is optional. Without it the API runs with no database and `/readyz` returns 503 `not configured`. No seed data or auth exists, so no other setup is needed.
 
 The base URL for later commands is in the run's state file:
 
