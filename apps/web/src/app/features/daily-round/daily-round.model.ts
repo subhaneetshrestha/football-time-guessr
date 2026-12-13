@@ -17,7 +17,6 @@ export interface Photo {
 }
 
 export interface DailyRound {
-  /** The round's one-based number; round 1 is the first day. */
   readonly number: number;
   readonly date: string;
   readonly timeline: { readonly startYear: number; readonly endYear: number };

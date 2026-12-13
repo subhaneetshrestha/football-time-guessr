@@ -38,6 +38,5 @@ import { Button } from '../../shared/ui/button';
 export class FullTime {
   readonly total = input.required<number>();
   readonly date = input.required<string>();
-  /** The round is a past one, so today's round is worth offering too. */
   readonly archived = input(false);
 }

@@ -93,17 +93,14 @@ export class DailyRoundPage {
 
   private readonly played = inject(PlayedRounds);
 
-  /** The round to play, from the `:number` route param. Absent means today's round. */
   readonly number = input<string>();
 
-  /** The number asked for; null for today's round, NaN when the param is not a round number. */
   private readonly requested = computed(() => {
     const raw = this.number();
     if (raw === undefined) return null;
     return /^[1-9]\d*$/.test(raw) ? Number(raw) : NaN;
   });
 
-  /** What to fetch: today's round, a past round, or nothing when the number is not a round. */
   private readonly url = computed(() => {
     const requested = this.requested();
     if (requested === null) return `${this.baseUrl}/rounds/daily`;
@@ -112,7 +109,6 @@ export class DailyRoundPage {
 
   protected readonly rounds = httpResource(this.url, { parse: parseDailyRound });
 
-  /** The API has no such round: a bad number, or one that is today's, in the future or missing. */
   private readonly notFound = computed(() => {
     if (Number.isNaN(this.requested())) return true;
     const error = this.rounds.error();
@@ -122,7 +118,6 @@ export class DailyRoundPage {
 
   protected readonly archived = computed(() => this.requested() !== null);
 
-  /** "Round #12", plus the date for a past round; null until the round has loaded. */
   protected readonly heading = computed(() => {
     const round = this.round();
     if (round === null) return null;

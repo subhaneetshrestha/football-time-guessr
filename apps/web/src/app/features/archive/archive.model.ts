@@ -1,6 +1,5 @@
 export interface ArchiveRound {
   readonly number: number;
-  /** ISO date, YYYY-MM-DD. */
   readonly date: string;
 }
 
@@ -17,7 +16,6 @@ function parseArchiveRound(raw: unknown, index: number): ArchiveRound {
   return { number, date };
 }
 
-/** HTTP boundary: turns an unknown response body into the archive's rounds, newest first. */
 export function parseArchive(raw: unknown): readonly ArchiveRound[] {
   const rounds =
     typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>)['rounds'] : null;

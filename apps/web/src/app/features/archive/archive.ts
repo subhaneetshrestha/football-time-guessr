@@ -126,7 +126,6 @@ export class ArchivePage {
     parse: parseArchive,
   });
 
-  /** The rounds to list, newest first, with their date label and whether this browser has played them. */
   protected readonly rounds = computed(() =>
     this.archive.hasValue()
       ? this.archive.value().map((round) => ({
