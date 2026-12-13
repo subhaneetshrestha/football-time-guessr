@@ -28,3 +28,4 @@ Each feature file starts with an H1 title and one paragraph describing the behav
 ## Features
 
 - [Health check](./health.md) covers `GET /healthz` and the method guard on that route.
+- [Round archive](./round-archive.md) covers `GET /rounds/daily`, `GET /rounds/archive` and `GET /rounds/{number}`.

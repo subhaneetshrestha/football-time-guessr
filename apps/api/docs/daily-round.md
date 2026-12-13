@@ -1,14 +1,23 @@
 # Daily round
 
-The daily round is 10 football photos that everyone gets on the same UTC day. The player guesses where each photo was taken (a pin on a world map) and when (a year on a time scale).
+The daily round is 10 football photos that everyone gets on the same UTC day. Each day has a number, and players can replay any past day. The player guesses where each photo was taken (a pin on a world map) and when (a year on a time scale).
 
-## Endpoint
+## Endpoints
 
-`GET /rounds/daily` returns the round for the current UTC date. It sends `Access-Control-Allow-Origin: *`, because the data is public and read-only.
+All three endpoints send `Access-Control-Allow-Origin: *`, because the data is public and read-only.
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /rounds/daily` | The round for the current UTC date. |
+| `GET /rounds/archive` | The past rounds, newest first. |
+| `GET /rounds/{number}` | One past round, in the same shape as `/rounds/daily`. |
+
+### `GET /rounds/daily`
 
 ```json
 {
-  "date": "2026-12-12",
+  "date": "2026-12-14",
+  "number": 1,
   "timeline": { "startYear": 1872, "endYear": 2026 },
   "photos": [
     {
@@ -32,7 +41,8 @@ The daily round is 10 football photos that everyone gets on the same UTC day. Th
 
 | Field | Meaning |
 | --- | --- |
-| `date` | The UTC day the round belongs to. The same date always gives the same round. |
+| `date` | The UTC day the round belongs to. |
+| `number` | The round's place in the archive. Round 1 is played on `2026-12-14`. |
 | `timeline.startYear` | Year of the oldest photo in the whole catalog, not just this round. |
 | `timeline.endYear` | Year of `date`. |
 | `photos` | Exactly 10, ordered from easiest to hardest: 4 `easy`, 2 `medium`, 3 `tricky`, 1 `hard`. |
@@ -42,6 +52,51 @@ The daily round is 10 football photos that everyone gets on the same UTC day. Th
 | `location` | The venue's coordinates, in decimal degrees. `name` is the venue, sometimes a city. |
 | `attribution` | Required by the image licences (CC BY-SA and others). Show it with the photo. `artist` is plain text. |
 
+### `GET /rounds/archive`
+
+Lists every round before today, newest first. The list is empty (`[]`, not `null`) until round 2 starts.
+
+```json
+{ "rounds": [ { "number": 2, "date": "2026-12-15" }, { "number": 1, "date": "2026-12-14" } ] }
+```
+
+### `GET /rounds/{number}`
+
+Serves round `number` when `1 <= number < today's number`. Today's round comes only from `/rounds/daily`, and future rounds are never served.
+
+| Status | When | Body |
+| --- | --- | --- |
+| 200 | The round is in the past. | The round, as for `/rounds/daily`. |
+| 400 | `number` is not an integer. | `{"error":"invalid round number"}` |
+| 404 | `number` is below 1, today, or in the future. | `{"error":"round not found"}` |
+
+## Numbering
+
+`rounds.FirstDay` is the UTC day of round 1 (`2026-12-14`). Round `n` is played on day `FirstDay + n - 1`, and the number of a date is its whole UTC days since `FirstDay`, plus 1. `FirstDay` becomes permanent once the first round is frozen.
+
+## Picking a round
+
+A round is a pure function of the catalog and its number. Nothing is stored.
+
+Each band is dealt in cycles. A cycle shuffles the band with a seeded generator (seed: band index and cycle number) and hands out consecutive slices, one slice per round. A band of `S` photos with draw count `k` gives `S / k` rounds per cycle. The `S mod k` photos left over in each shuffle are dropped, so a round never straddles two shuffles. Round `n` uses cycle `(n-1) / (S/k)` and slice `(n-1) mod (S/k)`.
+
+No photo repeats within a band's cycle. The photos of one cycle's last round move to the end of the next cycle's shuffle, so two consecutive days never share a photo. That move must use the last round as actually played, which was itself moved. The picker therefore replays the cycles from cycle 0 in order, which costs one shuffle per past cycle.
+
+For the embedded catalog of 854 photos:
+
+| Band | Photos | Draw `k` | Rounds per cycle | Dropped per cycle |
+| --- | --- | --- | --- | --- |
+| `easy` | 213 | 4 | 53 | 1 |
+| `medium` | 214 | 2 | 107 | 0 |
+| `tricky` | 213 | 3 | 71 | 0 |
+| `hard` | 214 | 1 | 214 | 0 |
+
+So an `easy` photo comes back after at least 53 days, and a `hard` photo after at least 214.
+
+### A catalog rebuild restarts every cycle
+
+The cycles depend on the band contents. After `go run ./cmd/harvest`, the bands and the shuffles change, so every cycle starts again, photos can come back early, and the computed round for a date changes. Computing rounds from the catalog therefore does not keep the past stable. A frozen archive does that.
+
 ## Data source and difficulty
 
 `go run ./cmd/harvest` builds `internal/rounds/catalog.json`, which the API embeds. Nothing calls Wikimedia at request time.
@@ -50,6 +105,6 @@ The daily round is 10 football photos that everyone gets on the same UTC day. Th
 2. Commons: thumbnail URL, upload time, artist, licence and the file's own date. A photo whose file date names a different year from the match is dropped, because it was not taken at that match.
 3. Wikimedia media requests: monthly `user` requests for the file, summed from January 2015 (when the data starts) up to, but not including, the month the harvest runs in. The catalog records that end date as `viewsUntil`, so `catalog.json` is an object with `viewsUntil` and `photos`.
 
-Popularity is `views / years visible`. Years visible run from the later of the file's upload time and 2015-01-01 to the catalog's `viewsUntil`, with a minimum of one month. View counts are frozen at harvest, so popularity ignores the round date and a photo keeps its band from one day to the next. The date the photo was taken plays no part, so a 1902 photo and a 2019 photo with the same views per visible year rank together. The catalog is split into four equal-size bands by popularity: `easy` is the most popular quarter and `hard` the least popular. The round draws 4, 2, 3 and 1 photos from the bands with a random generator seeded by `date`.
+Popularity is `views / years visible`. Years visible run from the later of the file's upload time and 2015-01-01 to the catalog's `viewsUntil`, with a minimum of one month. View counts are frozen at harvest, so popularity ignores the round date and a photo keeps its band from one day to the next. The date the photo was taken plays no part, so a 1902 photo and a 2019 photo with the same views per visible year rank together. The catalog is split into four equal-size bands by popularity: `easy` is the most popular quarter and `hard` the least popular. The round draws 4, 2, 3 and 1 photos from the bands, as described under Picking a round.
 
-A date gives the same round only for a given catalog build. A new catalog changes the bands and the photos in them, so the same date can then give a different round. Deploy a new catalog at UTC midnight, when the day changes, so that no one's round changes during the day.
+A number gives the same round only for a given catalog build. A new catalog changes the bands and the photos in them, so the same number can then give a different round. Deploy a new catalog at UTC midnight, when the day changes, so that no one's round changes during the day.
