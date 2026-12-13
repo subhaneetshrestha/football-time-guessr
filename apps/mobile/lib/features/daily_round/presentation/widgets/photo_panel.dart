@@ -18,6 +18,8 @@ class PhotoPanel extends StatelessWidget {
     required this.caption,
     required this.settled,
     this.onZoomedGrab,
+    this.onZoomed,
+    this.onAttributionOpened,
   });
 
   final RoundPhoto photo;
@@ -31,6 +33,12 @@ class PhotoPanel extends StatelessWidget {
   /// Whether the guess is over, which unlocks the credit's source link.
   final bool settled;
   final ValueChanged<bool>? onZoomedGrab;
+
+  /// The player zoomed the photo or opened it full screen.
+  final VoidCallback? onZoomed;
+
+  /// The player opened the credit's source page.
+  final VoidCallback? onAttributionOpened;
 
   static const _aspectRatio = 4 / 3;
 
@@ -64,15 +72,19 @@ class PhotoPanel extends StatelessWidget {
                   semanticLabel: label,
                   fullscreen: false,
                   onZoomedGrab: onZoomedGrab,
-                  onToggleFullscreen: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      fullscreenDialog: true,
-                      builder: (_) => FullScreenPhotoScreen(
-                        imageUrl: photo.imageUrl,
-                        semanticLabel: label,
+                  onZoomed: onZoomed,
+                  onToggleFullscreen: () {
+                    onZoomed?.call();
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        fullscreenDialog: true,
+                        builder: (_) => FullScreenPhotoScreen(
+                          imageUrl: photo.imageUrl,
+                          semanticLabel: label,
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -82,7 +94,11 @@ class PhotoPanel extends StatelessWidget {
           padding: const EdgeInsets.only(top: AppSpacing.space3),
           child: Text(caption, style: Theme.of(context).textTheme.titleLarge),
         ),
-        AttributionLine(attribution: photo.attribution, settled: settled),
+        AttributionLine(
+          attribution: photo.attribution,
+          settled: settled,
+          onOpened: onAttributionOpened,
+        ),
       ],
     );
   }

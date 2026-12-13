@@ -1,6 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { FakeTelemetry } from '../../core/telemetry/fake-telemetry';
+import { Telemetry } from '../../core/telemetry/telemetry';
 import { DailyRoundPage } from './daily-round';
 
 function photo(n: number) {
@@ -28,9 +30,16 @@ const response = {
 };
 
 describe('DailyRoundPage', () => {
+  let telemetry: FakeTelemetry;
+  beforeEach(() => (telemetry = new FakeTelemetry()));
+
   function setup() {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: Telemetry, useValue: telemetry },
+      ],
     });
     const fixture = TestBed.createComponent(DailyRoundPage);
     fixture.detectChanges();
@@ -67,6 +76,33 @@ describe('DailyRoundPage', () => {
       .flush('nope', { status: 500, statusText: 'x' });
     await fixture.whenStable();
     expect(el.querySelector('[role=alert]')).not.toBeNull();
+    expect(telemetry.events).toEqual([{ name: 'round_load_failed', props: { reason: 'server' } }]);
+
+    click(el, 'Try again');
+    await new Promise((resolve) => setTimeout(resolve));
+    http.expectOne('http://localhost:8080/rounds/daily').flush(response);
+    await fixture.whenStable();
+    expect(telemetry.events.map((e) => e.name)).toEqual([
+      'round_load_failed',
+      'round_load_retried',
+      'round_started',
+    ]);
+  });
+
+  it('reports an unparseable round as invalid_response', async () => {
+    const { fixture, http } = setup();
+    http.expectOne('http://localhost:8080/rounds/daily').flush({ nope: true });
+    await fixture.whenStable();
+    expect(telemetry.events).toEqual([
+      { name: 'round_load_failed', props: { reason: 'invalid_response' } },
+    ]);
+  });
+
+  it('reports a dropped connection as network', async () => {
+    const { fixture, http } = setup();
+    http.expectOne('http://localhost:8080/rounds/daily').error(new ProgressEvent('error'));
+    await fixture.whenStable();
+    expect(telemetry.events).toEqual([{ name: 'round_load_failed', props: { reason: 'network' } }]);
   });
 
   it('shows the error state when a photo date is not a real day', async () => {
@@ -102,6 +138,24 @@ describe('DailyRoundPage', () => {
     expect(el.textContent).not.toContain('Secret title 2');
   });
 
+  it('reports opening the photo source, and only once it is a link', async () => {
+    const { fixture, http, el } = setup();
+    http.expectOne('http://localhost:8080/rounds/daily').flush(response);
+    await fixture.whenStable();
+    el.querySelector('figure a')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(telemetry.events.map((e) => e.name)).toEqual(['round_started']);
+
+    dropPin(el);
+    await fixture.whenStable();
+    click(el, 'Lock in guess');
+    await fixture.whenStable();
+    el.querySelector('figure a')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(telemetry.events.at(-1)).toEqual({
+      name: 'attribution_opened',
+      props: { round_date: '2026-12-12', photo_index: 0 },
+    });
+  });
+
   it('ends on full time after the tenth photo', async () => {
     const { fixture, http, el } = setup();
     http.expectOne('http://localhost:8080/rounds/daily').flush(response);
@@ -115,6 +169,17 @@ describe('DailyRoundPage', () => {
       await fixture.whenStable();
     }
     expect(el.querySelector('h2')!.textContent).toContain('Full time');
+    expect(telemetry.events[0]).toEqual({
+      name: 'round_started',
+      props: { round_date: '2026-12-12', photo_count: 10 },
+    });
+    const locked = telemetry.events.filter((e) => e.name === 'guess_locked_in');
+    expect(locked.map((e) => e.props.photo_index)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(locked[0].props).toMatchObject({ round_date: '2026-12-12', seconds_left: 40 });
+    expect(telemetry.events.at(-1)).toEqual({
+      name: 'round_completed',
+      props: { round_date: '2026-12-12', locked_in_count: 10, timed_out_count: 0 },
+    });
   });
 
   describe('the 40-second timer', () => {
@@ -151,6 +216,12 @@ describe('DailyRoundPage', () => {
       expect(timer(el)).toBeNull();
       expect(button(el, 'Lock in guess')).toBeUndefined();
       expect(el.querySelector<HTMLAnchorElement>('a[href]')!.href).toBe('https://commons.test/1');
+      expect(telemetry.events.slice(1)).toEqual([
+        {
+          name: 'guess_timed_out',
+          props: { round_date: '2026-12-12', photo_index: 0, had_pin: true },
+        },
+      ]);
 
       await elapse(60_000);
       expect(el.textContent).toContain('Photo 1 of 10');
@@ -159,6 +230,38 @@ describe('DailyRoundPage', () => {
       await elapse(0);
       expect(el.textContent).toContain('Photo 2 of 10');
       expect(timer(el)?.getAttribute('aria-label')).toBe('40 seconds left');
+    });
+
+    it('counts timeouts and lock-ins in round_completed, and had_pin is false without a pin', async () => {
+      const { el } = await loaded();
+      await elapse(40_000);
+      expect(telemetry.events[1].props).toMatchObject({ photo_index: 0, had_pin: false });
+      for (let i = 0; i < 10; i++) {
+        if (i > 0) {
+          dropPin(el);
+          await elapse(0);
+          click(el, 'Lock in guess');
+          await elapse(0);
+        }
+        click(el, i === 9 ? 'Blow the final whistle' : 'Next photo');
+        await elapse(0);
+      }
+      expect(telemetry.events.at(-1)).toEqual({
+        name: 'round_completed',
+        props: { round_date: '2026-12-12', locked_in_count: 9, timed_out_count: 1 },
+      });
+    });
+
+    it('reports the seconds left when the player locks in', async () => {
+      const { el } = await loaded();
+      dropPin(el);
+      await elapse(15_000);
+      click(el, 'Lock in guess');
+      await elapse(0);
+      expect(telemetry.events[1]).toEqual({
+        name: 'guess_locked_in',
+        props: { round_date: '2026-12-12', photo_index: 0, seconds_left: 25 },
+      });
     });
 
     it('stops the clock once the guess is locked in', async () => {

@@ -19,6 +19,7 @@ void main() {
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((request) {
       request.response
+        ..headers.set('X-Request-Id', 'req-123')
         ..statusCode = request.uri.path == '/rounds/daily'
             ? statusCode
             : HttpStatus.notFound
@@ -50,10 +51,33 @@ void main() {
     expect(repository.fetchDaily(), throwsA(isA<InvalidDataFailure>()));
   });
 
-  test('turns a server error into NetworkFailure', () async {
+  test('turns a server error into ServerFailure with its request id', () async {
     statusCode = HttpStatus.internalServerError;
 
-    expect(repository.fetchDaily(), throwsA(isA<NetworkFailure>()));
+    final failure = await repository
+        .fetchDaily()
+        .then<Failure?>((_) => null)
+        .onError<Failure>((f, _) => f);
+
+    expect(failure, isA<ServerFailure>());
+    expect(failure!.request!.method, 'GET');
+    expect(failure.request!.path, '/rounds/daily');
+    expect(failure.request!.status, 500);
+    expect(failure.request!.requestId, 'req-123');
+  });
+
+  test('an unreachable server leaves the failure without status', () async {
+    await server.close(force: true);
+
+    final failure = await repository
+        .fetchDaily()
+        .then<Failure?>((_) => null)
+        .onError<Failure>((f, _) => f);
+
+    expect(failure, isA<NetworkFailure>());
+    expect(failure!.request!.path, '/rounds/daily');
+    expect(failure.request!.status, isNull);
+    expect(failure.request!.requestId, isNull);
   });
 
   test('turns an unreachable server into NetworkFailure', () async {

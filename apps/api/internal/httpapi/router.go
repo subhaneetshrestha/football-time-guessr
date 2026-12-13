@@ -25,7 +25,7 @@ func NewRouter(c rounds.Catalog, now func() time.Time, db Pinger) http.Handler {
 	mux.HandleFunc("GET /healthz", health)
 	mux.HandleFunc("GET /readyz", ready(db))
 	mux.HandleFunc("GET /rounds/daily", dailyRound(c, now))
-	return mux
+	return withLogging(mux)
 }
 
 // health reports only that the process is serving. Koyeb probes it every 60 s, so it must

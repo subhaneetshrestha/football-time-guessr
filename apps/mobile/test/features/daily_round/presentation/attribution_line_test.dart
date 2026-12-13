@@ -15,6 +15,7 @@ Future<List<Uri>> _pumpCredit(
   bool hasSource = true,
   bool opens = true,
   bool settled = true,
+  VoidCallback? onOpened,
 }) async {
   final opened = <Uri>[];
   await tester.pumpWidget(
@@ -29,6 +30,7 @@ Future<List<Uri>> _pumpCredit(
             sourceUrl: hasSource ? _source : null,
           ),
           settled: settled,
+          onOpened: onOpened,
           openUrl: (url) async {
             opened.add(url);
             return opens;
@@ -41,6 +43,17 @@ Future<List<Uri>> _pumpCredit(
 }
 
 void main() {
+  testWidgets('tapping the licence reports the source page opened', (
+    tester,
+  ) async {
+    var reported = 0;
+    await _pumpCredit(tester, onOpened: () => reported++);
+
+    await tester.tapOnText(find.textRange.ofSubstring('BY-SA'));
+
+    expect(reported, 1);
+  });
+
   testWidgets('tapping the licence opens the source page', (tester) async {
     final opened = await _pumpCredit(tester);
 
