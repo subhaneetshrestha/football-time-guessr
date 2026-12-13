@@ -25,7 +25,7 @@ Koyeb's Go buildpack reads the Go version from `go.mod`, but its docs don't conf
 - `distroless/static:nonroot` runs it as a non-root user with no shell.
 - `PORT=8000` matches the exposed port. Koyeb also sets `PORT` itself.
 
-When you change the `go` line in `go.mod`, change the `FROM golang:` tag too. CI builds the image on every API pull request, so a broken Dockerfile fails there before Koyeb sees it.
+When you change the `go` line in `go.mod`, change the `FROM golang:` tag too. CI builds and smoke-tests the image on every API pull request, so a broken Dockerfile fails there before Koyeb sees it.
 
 ## Create the database
 
@@ -36,42 +36,50 @@ When you change the `go` line in `go.mod`, change the `FROM golang:` tag too. CI
 5. Open the database's **Connection Details** tab and copy the connection string. It looks like `postgres://<role>:<password>@<host>.<region>.pg.koyeb.app/koyebdb`.
 6. Go to **Secrets** > **Create Secret**. Name it `database-url` and paste the connection string with `?sslmode=require` added to the end.
 
-## Create the web service
+To work against a local database instead, see [Local development](local-dev.md).
 
-1. Go to **Create Web Service** > **GitHub** and pick this repository, branch `main`.
-2. **Builder:** Dockerfile.
-   - **Work directory:** override it to `apps/api`. Only that directory is in the build, and it's the Docker build context.
-   - **Dockerfile location:** `Dockerfile` (relative to the work directory).
-3. **Instance:** Free. **Region:** the database's region.
-4. **Environment variables:**
-   - `DATABASE_URL` = `{{ secret.database-url }}`. Without it the API still starts, logs a warning, and `/readyz` returns 503 `not configured`.
-5. **Exposed ports:** `8000`, protocol HTTP, path `/`.
-6. **Health checks:** change the port 8000 check from TCP to HTTP with path `/healthz`. Keep the defaults for grace period (5 s), interval (60 s), and restart limit (3).
-7. Deploy. When it's healthy, check these:
-   - `https://<app>-<org>.koyeb.app/healthz` returns `{"status":"ok"}`.
-   - `/rounds/daily` returns a round.
-   - `/readyz` returns `{"database":"ok","status":"ok"}`. The first call can take a few seconds while the database wakes up. A 503 `unreachable` means the connection failed; the service logs show why.
+## Set up GitHub (once)
 
-The CLI equivalent:
+GitHub Actions deploys the API, not Koyeb's push-to-deploy. The `deploy` job in `.github/workflows/api.yml` runs on a push to `main` that touches `apps/api/**`, after the `check` and `image` jobs pass. It deploys that exact commit. You can also run it by hand from the **Actions** tab (**api** > **Run workflow** on `main`).
 
-```sh
-koyeb app init football-time-guessr-api \
-  --git github.com/<owner>/football-time-guessr \
-  --git-branch main \
-  --git-workdir apps/api \
-  --git-builder docker \
-  --git-docker-dockerfile Dockerfile \
-  --instance-type free \
-  --regions fra \
-  --ports 8000:http \
-  --routes /:8000 \
-  --checks 8000:http:/healthz \
-  --env 'DATABASE_URL={{ secret.database-url }}'
-```
+The job creates the Koyeb app `football-time-guessr` and the service `api` on its first run, and updates them after that. The workflow holds the service settings, so change them there, not in the Koyeb control panel: the next deploy overwrites panel edits.
 
-## Autodeploy
+| Setting | Value |
+| --- | --- |
+| Source | `github.com/<owner>/football-time-guessr`, the commit that triggered the run. Koyeb's push-to-deploy is off. |
+| Builder | Dockerfile, work directory `apps/api` |
+| Instance, region | `free`, `fra` (Frankfurt) |
+| Port, route | `8000:http`, `/` |
+| Health check | HTTP `GET /healthz` on port 8000 |
+| Environment | `DATABASE_URL` from the Koyeb secret `database-url` |
 
-Koyeb redeploys on every push to `main`. It has no path allowlist, only `.koyebignore` at the repo root: a push redeploys unless every changed file matches a pattern there. That file lists everything outside the API's runtime code, so web, mobile, and docs changes don't rebuild the API. Add new top-level folders to it.
+What's already set up in GitHub:
+
+- **Environment `production`.** The deploy job runs in it. Only `main` can deploy to it (**Settings** > **Environments** > **production** > **Deployment branches**).
+
+What you add:
+
+1. **Create a Koyeb API token.** In the Koyeb control panel, go to **Settings** > **API** and create a token. Copy it.
+2. **Store it in GitHub as `KOYEB_API_TOKEN`,** as an environment secret on `production`, not a repository secret:
+
+   ```sh
+   gh secret set KOYEB_API_TOKEN --env production
+   ```
+
+   `gh` prompts for the value, so the token stays out of your shell history. Or use **Settings** > **Environments** > **production** > **Add environment secret**.
+3. **Create the Koyeb secret `database-url`** (see [Create the database](#create-the-database)). The service reads `DATABASE_URL` from it, so the connection string never goes through GitHub.
+4. **Merge the PR, or run the workflow by hand.** The deploy step builds on Koyeb, waits until the service is healthy, then calls `/healthz` and `/rounds/daily` on the public URL. The run summary links to it.
+
+After the first deploy, check `/readyz` once. It should return `{"database":"ok","status":"ok"}`. The first call can take a few seconds while the database wakes up. A 503 `unreachable` means the connection failed; the service logs in Koyeb show why.
+
+The repo is public, so Koyeb clones it without the Koyeb GitHub App. If the build fails because Koyeb can't access the repository, install the app from the Koyeb control panel (**Settings** > **GitHub**).
+
+### How the deploy job works
+
+- It installs a pinned Koyeb CLI release (`KOYEB_CLI_VERSION`) and checks its SHA-256 against the release's `checksums.txt`. Koyeb's own install action, `koyeb-community/koyeb-actions`, was archived in September 2026.
+- It writes the token to `~/.koyeb.yaml`, which the CLI reads.
+- It runs `koyeb/action-git-deploy`, pinned to the commit behind its `v1` tag. The action creates or updates the service, passes `--git-no-deploy-on-push`, streams the build logs, and fails the job if the service isn't healthy within 15 minutes.
+- Deploys share the `koyeb-production` concurrency group, so two merges deploy one after the other, not at the same time.
 
 ## Health and readiness
 

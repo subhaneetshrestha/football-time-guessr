@@ -6,6 +6,8 @@ on:
     paths: ['apps/api/**', '.github/workflows/api.yml']
   pull_request:
     paths: ['apps/api/**', '.github/workflows/api.yml']
+  # Redeploy main by hand, for example after changing the Koyeb secret.
+  workflow_dispatch:
 
 defaults:
   run:
@@ -14,6 +16,20 @@ defaults:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      # Same major version as the Koyeb database. Runs TestNewPoolConnects.
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ftg
+          POSTGRES_PASSWORD: ftg
+          POSTGRES_DB: ftg
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ftg -d ftg"
+          --health-interval 2s --health-timeout 3s --health-retries 15
+    env:
+      TEST_DATABASE_URL: postgres://ftg:ftg@localhost:5432/ftg?sslmode=disable
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -47,3 +63,68 @@ jobs:
           curl -fsS http://localhost:8000/healthz
           curl -fsS http://localhost:8000/rounds/daily > /dev/null
           docker stop ftg-api
+
+  # Deploys the tested commit to Koyeb's free tier. Only main, only after both checks pass.
+  # Setup (GitHub environment, token, Koyeb secret): docs/deploy-koyeb.md.
+  deploy:
+    needs: [check, image]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.url.outputs.url }}
+    concurrency:
+      group: koyeb-production
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: .
+    env:
+      KOYEB_CLI_VERSION: 5.13.0
+    steps:
+      # koyeb/action-git-deploy needs the Koyeb CLI on PATH and configured. Koyeb's own
+      # install action (koyeb-community/koyeb-actions) is archived, so install a pinned,
+      # checksum-verified release here instead.
+      - name: Install Koyeb CLI
+        run: |
+          base="https://github.com/koyeb/koyeb-cli/releases/download/v${KOYEB_CLI_VERSION}"
+          tarball="koyeb-cli_${KOYEB_CLI_VERSION}_linux_amd64.tar.gz"
+          mkdir -p "$RUNNER_TEMP/koyeb" && cd "$RUNNER_TEMP/koyeb"
+          curl -fsSLO "$base/$tarball"
+          curl -fsSLO "$base/checksums.txt"
+          grep " $tarball\$" checksums.txt | sha256sum -c -
+          tar -xzf "$tarball" koyeb
+          echo "$RUNNER_TEMP/koyeb" >> "$GITHUB_PATH"
+      - name: Configure Koyeb CLI
+        env:
+          KOYEB_API_TOKEN: ${{ secrets.KOYEB_API_TOKEN }}
+        run: |
+          test -n "$KOYEB_API_TOKEN" || { echo "::error::KOYEB_API_TOKEN is not set in the production environment"; exit 1; }
+          umask 077
+          printf 'token: %s\nurl: https://app.koyeb.com\n' "$KOYEB_API_TOKEN" > ~/.koyeb.yaml
+      - name: Build and deploy on Koyeb
+        uses: koyeb/action-git-deploy@e40b6fc5ae0707b7fff3a940d4b357b5c7d9dbae # v1
+        with:
+          app-name: football-time-guessr
+          service-name: api
+          git-url: github.com/${{ github.repository }}
+          git-branch: main
+          git-sha: ${{ github.sha }}
+          git-workdir: apps/api
+          git-builder: docker
+          git-docker-dockerfile: Dockerfile
+          service-instance-type: free
+          service-regions: fra
+          service-ports: '8000:http'
+          service-routes: '/:8000'
+          service-checks: '8000:http:/healthz'
+          # @database-url references the Koyeb secret holding the database connection string.
+          service-env: 'DATABASE_URL=@database-url'
+      - name: Smoke test
+        id: url
+        run: |
+          domain=$(koyeb apps get football-time-guessr -o json | jq -r '.domains[0].name')
+          url="https://$domain"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          curl -fsS --retry 5 --retry-delay 3 --max-time 15 "$url/healthz"
+          curl -fsS --retry 5 --retry-delay 3 --max-time 15 "$url/rounds/daily" > /dev/null
