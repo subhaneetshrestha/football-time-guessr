@@ -64,7 +64,7 @@ Standalone-component Angular app without zone.js. Global providers live in `src/
 ### Mobile
 Flutter conventions (feature-first layout, layering, sealed UI states, verification commands) are in `apps/mobile/CLAUDE.md`. Follow them for any change under `apps/mobile`.
 
-Still the default `flutter create` template. All app code is in `lib/`, with the entry point at `lib/main.dart`. The `android/` and `ios/` folders are generated platform shells.
+Feature-first app with the entry point at `lib/main.dart`. `lib/features/daily_round` plays the daily round against the API. `lib/features/reminders` schedules local notifications for the next round at a time the player picks. There is no push server, which keeps the app F-Droid compatible. The `android/` and `ios/` folders are generated platform shells.
 
 ## Checks
 
@@ -74,7 +74,7 @@ Still the default `flutter create` template. All app code is in `lib/`, with the
 - **CI:**
   - `.github/workflows/web.yml` runs lint, the Prettier check, unit tests, and the production build for changes under `apps/web` (Node 26).
   - `.github/workflows/api.yml` runs golangci-lint, `go vet`, `go test -race` (with a Postgres 18 service container), and `go build`, then builds and smoke-tests the Docker image, for changes under `apps/api`. On `main` it then deploys to Koyeb through the `production` environment (secret `FTG_KOYEB_API_TOKEN`); see `apps/api/docs/deploy-koyeb.md`.
-  - The mobile app has no CI yet.
+  - `.github/workflows/mobile.yml` runs format, analyze and tests on pull requests, and builds the release APK on `main` (see `apps/mobile/CLAUDE.md`).
 
 ## Conventions
 
