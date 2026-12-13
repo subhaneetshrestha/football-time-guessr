@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/clock.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/l10n_context.dart';
+import '../../../reminders/presentation/controllers/reminder_controller.dart';
+import '../../domain/daily_round.dart';
 import '../../domain/daily_round_repository.dart';
 import '../controllers/daily_round_controller.dart';
 import '../controllers/daily_round_state.dart';
@@ -17,10 +19,12 @@ class DailyRoundScreen extends StatefulWidget {
   const DailyRoundScreen({
     super.key,
     required this.repository,
+    required this.reminders,
     this.clock = DateTime.now,
   });
 
   final DailyRoundRepository repository;
+  final ReminderController reminders;
   final Clock clock;
 
   @override
@@ -31,7 +35,17 @@ class _DailyRoundScreenState extends State<DailyRoundScreen> {
   late final DailyRoundController _controller = DailyRoundController(
     widget.repository,
     clock: widget.clock,
+    onRoundFinished: _recordFinished,
   )..load();
+
+  /// A round's date is a UTC date. One that doesn't parse can't be skipped.
+  void _recordFinished(DailyRound round) {
+    final date = DateTime.tryParse(round.date);
+    if (date == null) return;
+    widget.reminders.roundFinished(
+      DateTime.utc(date.year, date.month, date.day),
+    );
+  }
 
   @override
   void dispose() {
@@ -80,7 +94,10 @@ class _DailyRoundScreenState extends State<DailyRoundScreen> {
               onLockIn: _controller.lockIn,
               onNext: _controller.next,
             ),
-            DailyRoundFinished(:final round) => FullTimeView(round: round),
+            DailyRoundFinished(:final round) => FullTimeView(
+              round: round,
+              reminders: widget.reminders,
+            ),
           },
         ),
       ),

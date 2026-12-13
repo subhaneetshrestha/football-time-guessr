@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/clock.dart';
+import '../../domain/daily_round.dart';
 import '../../domain/daily_round_repository.dart';
 import '../../domain/failure.dart';
 import '../../domain/geo_point.dart';
@@ -15,12 +16,19 @@ import 'round_phase.dart';
 /// timer fired. [state] is derived from the clock when read, and every action
 /// applies the clock before it acts. [tick] only asks listeners to repaint.
 class DailyRoundController extends ChangeNotifier {
-  DailyRoundController(this._repository, {this.clock = DateTime.now});
+  DailyRoundController(
+    this._repository, {
+    this.clock = DateTime.now,
+    this.onRoundFinished,
+  });
 
   final DailyRoundRepository _repository;
 
   /// The time source every deadline is measured against.
   final Clock clock;
+
+  /// Called once each time the player plays the last photo.
+  final void Function(DailyRound round)? onRoundFinished;
 
   DailyRoundState _progress = const DailyRoundLoading();
   bool _disposed = false;
@@ -69,6 +77,9 @@ class DailyRoundController extends ChangeNotifier {
       _store(current);
     } else {
       _emit(next);
+      if (next case DailyRoundFinished(:final round)) {
+        onRoundFinished?.call(round);
+      }
     }
   }
 

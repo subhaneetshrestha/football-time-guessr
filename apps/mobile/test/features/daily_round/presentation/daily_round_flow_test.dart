@@ -4,6 +4,7 @@ import 'package:football_time_guessr/app.dart';
 import 'package:football_time_guessr/features/daily_round/domain/daily_round_repository.dart';
 import 'package:football_time_guessr/features/daily_round/domain/failure.dart';
 
+import '../../../support/fake_reminders.dart';
 import '../../../support/fake_round.dart';
 
 const _mapLabel = 'World map. Tap to drop your pin.';
@@ -15,7 +16,12 @@ Future<void> _pumpApp(
   tester.view.physicalSize = const Size(400, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(FootballTimeGuessrApp(repository: repository));
+  await tester.pumpWidget(
+    FootballTimeGuessrApp(
+      repository: repository,
+      reminders: fakeReminderController(),
+    ),
+  );
   await tester.pump();
 }
 

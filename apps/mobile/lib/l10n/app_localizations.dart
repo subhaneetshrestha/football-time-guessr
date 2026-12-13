@@ -324,6 +324,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That\'s all {count} photos for {date}. Come back tomorrow for a fresh round.'**
   String fullTimeBody(int count, String date);
+
+  /// Name of the Android notification channel for daily round reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Daily round'**
+  String get reminderChannelName;
+
+  /// Title of the daily round reminder notification
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s round is ready'**
+  String get reminderTitle;
+
+  /// Body of the daily round reminder notification
+  ///
+  /// In en, this message translates to:
+  /// **'10 new photos. When and where were they taken?'**
+  String get reminderBody;
+
+  /// No description provided for @reminderOptInPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me when the next round is ready'**
+  String get reminderOptInPrompt;
+
+  /// No description provided for @reminderEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me at {time}'**
+  String reminderEnable(String time);
+
+  /// No description provided for @reminderSwitchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder at {time}'**
+  String reminderSwitchLabel(String time);
+
+  /// No description provided for @reminderChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change time'**
+  String get reminderChange;
+
+  /// No description provided for @reminderPickerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time'**
+  String get reminderPickerHelp;
+
+  /// No description provided for @reminderPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are blocked, so no reminder was set. You can allow them in your system settings.'**
+  String get reminderPermissionDenied;
+
+  /// No description provided for @reminderScheduleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This device wouldn\'t set the reminder. Try again in a moment.'**
+  String get reminderScheduleFailed;
 }
 
 class _AppLocalizationsDelegate

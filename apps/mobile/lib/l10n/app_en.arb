@@ -132,5 +132,38 @@
         "type": "String"
       }
     }
-  }
+  },
+  "reminderChannelName": "Daily round",
+  "@reminderChannelName": {
+    "description": "Name of the Android notification channel for daily round reminders"
+  },
+  "reminderTitle": "Today's round is ready",
+  "@reminderTitle": {
+    "description": "Title of the daily round reminder notification"
+  },
+  "reminderBody": "10 new photos. When and where were they taken?",
+  "@reminderBody": {
+    "description": "Body of the daily round reminder notification"
+  },
+  "reminderOptInPrompt": "Remind me when the next round is ready",
+  "reminderEnable": "Remind me at {time}",
+  "@reminderEnable": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSwitchLabel": "Daily reminder at {time}",
+  "@reminderSwitchLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChange": "Change time",
+  "reminderPickerHelp": "Reminder time",
+  "reminderPermissionDenied": "Notifications are blocked, so no reminder was set. You can allow them in your system settings.",
+  "reminderScheduleFailed": "This device wouldn't set the reminder. Try again in a moment."
 }

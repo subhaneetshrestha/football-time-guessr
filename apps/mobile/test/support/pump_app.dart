@@ -2,7 +2,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:football_time_guessr/app.dart';
 import 'package:football_time_guessr/core/clock.dart';
+import 'package:football_time_guessr/features/reminders/presentation/controllers/reminder_controller.dart';
 
+import 'fake_reminders.dart';
 import 'fake_round.dart';
 
 const mapLabel = 'World map. Tap to drop your pin.';
@@ -18,13 +20,18 @@ class TestClock {
 
 /// Opens the app on [fakeRound] at a phone-sized screen. A test with a [clock]
 /// moves time by advancing it and then pumping, which lets the ticker notice.
-Future<void> pumpRound(WidgetTester tester, {Clock? clock}) async {
+Future<void> pumpRound(
+  WidgetTester tester, {
+  Clock? clock,
+  ReminderController? reminders,
+}) async {
   tester.view.physicalSize = const Size(400, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     FootballTimeGuessrApp(
       repository: FakeRepository([fakeRound]),
+      reminders: reminders ?? fakeReminderController(),
       clock: clock ?? DateTime.now,
     ),
   );
