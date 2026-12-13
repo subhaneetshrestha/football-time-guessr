@@ -111,7 +111,7 @@ The job fails early with an `::error::` message if a secret or variable is empty
 
 ### Pin and verify rclone
 
-The job installs rclone `1.76.1` (`RCLONE_RELEASE`; the name avoids `RCLONE_*` flag mapping) and checks the zip's SHA-256 against the release's `SHA256SUMS` before using it, the way the deploy job installs the Koyeb CLI. To upgrade, change the version and check that the job still passes.
+The job installs rclone `1.76.1` (`FTG_RCLONE_VERSION`; rclone reads every `RCLONE_*` variable as a flag, so the name must not start with `RCLONE_`) and checks the zip's SHA-256 against the release's `SHA256SUMS` before using it, the way the deploy job installs the Koyeb CLI. To upgrade, change the version and check that the job still passes.
 
 ## Downloads and caps
 

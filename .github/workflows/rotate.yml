@@ -22,7 +22,7 @@ jobs:
       run:
         working-directory: apps/api
     env:
-      RCLONE_RELEASE: 1.76.1
+      FTG_RCLONE_VERSION: 1.76.1
       RCLONE_CONFIG_B2_TYPE: b2
       RCLONE_CONFIG_B2_ACCOUNT: ${{ secrets.FTG_B2_KEY_ID }}
       RCLONE_CONFIG_B2_KEY: ${{ secrets.FTG_B2_APPLICATION_KEY }}
@@ -40,13 +40,13 @@ jobs:
           cache-dependency-path: apps/api/go.sum
       - name: Install rclone
         run: |
-          base="https://github.com/rclone/rclone/releases/download/v${RCLONE_RELEASE}"
-          zip="rclone-v${RCLONE_RELEASE}-linux-amd64.zip"
+          base="https://github.com/rclone/rclone/releases/download/v${FTG_RCLONE_VERSION}"
+          zip="rclone-v${FTG_RCLONE_VERSION}-linux-amd64.zip"
           mkdir -p "$RUNNER_TEMP/rclone" && cd "$RUNNER_TEMP/rclone"
           curl -fsSLO "$base/$zip"
           curl -fsSLO "$base/SHA256SUMS"
           grep " $zip\$" SHA256SUMS | sha256sum -c -
-          unzip -q -j "$zip" "rclone-v${RCLONE_RELEASE}-linux-amd64/rclone"
+          unzip -q -j "$zip" "rclone-v${FTG_RCLONE_VERSION}-linux-amd64/rclone"
           echo "$RUNNER_TEMP/rclone" >> "$GITHUB_PATH"
       - name: List the bucket
         run: rclone lsf -R "b2:$BUCKET" > existing.txt
