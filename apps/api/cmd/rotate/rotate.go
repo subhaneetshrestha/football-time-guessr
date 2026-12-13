@@ -16,7 +16,7 @@ import (
 type rotator struct {
 	catalog  rounds.Catalog
 	out      string
-	existing map[string]bool
+	inBucket map[string]bool
 	dl       *downloader
 
 	roundsWritten    int
@@ -27,7 +27,7 @@ func roundKey(n rounds.Number) string { return fmt.Sprintf("rounds/%d.json", n) 
 
 func (r *rotator) run(ctx context.Context, through rounds.Number) error {
 	for n := rounds.Number(1); n <= through; n++ {
-		if r.existing[roundKey(n)] {
+		if r.inBucket[roundKey(n)] {
 			continue
 		}
 		if err := r.freeze(ctx, n); err != nil {
@@ -61,7 +61,7 @@ func (r *rotator) freeze(ctx context.Context, n rounds.Number) error {
 }
 
 func (r *rotator) ensureImage(ctx context.Context, p rounds.Photo, key string) error {
-	if r.existing[key] {
+	if r.inBucket[key] {
 		return nil
 	}
 	dst := filepath.Join(r.out, filepath.FromSlash(key))

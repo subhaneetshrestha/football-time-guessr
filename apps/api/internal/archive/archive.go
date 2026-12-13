@@ -282,8 +282,8 @@ func (c *Client) authorize(ctx context.Context) (session, error) {
 				DownloadURL string `json:"downloadUrl"`
 				Allowed     struct {
 					Buckets []struct {
-						ID   string  `json:"id"`
-						Name *string `json:"name"`
+						ID   string `json:"id"`
+						Name string `json:"name"`
 					} `json:"buckets"`
 				} `json:"allowed"`
 			} `json:"storageApi"`
@@ -296,10 +296,9 @@ func (c *Client) authorize(ctx context.Context) (session, error) {
 	if out.AuthorizationToken == "" || api.APIURL == "" || api.DownloadURL == "" {
 		return session{}, errors.New("authorize response is missing the token or URLs")
 	}
-	// A key scoped to one bucket lists it, and its name may be null.
 	var bucketID string
 	for _, b := range api.Allowed.Buckets {
-		if (b.Name != nil && *b.Name == c.cfg.Bucket) || (b.Name == nil && len(api.Allowed.Buckets) == 1) {
+		if b.Name == c.cfg.Bucket {
 			bucketID = b.ID
 		}
 	}

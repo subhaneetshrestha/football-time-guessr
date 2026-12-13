@@ -173,12 +173,12 @@ func TestAuthorizeFailureNamesNoSecret(t *testing.T) {
 	}
 }
 
-func TestSingleNullNamedBucketIsAccepted(t *testing.T) {
+func TestBucketWithoutNameIsRejected(t *testing.T) {
 	f := newFakeB2(t)
 	f.buckets = `[{"id":"bucket123","name":null}]`
 	f.putRound(t, 3, 3)
-	if _, found, err := newClient(t, f).Round(t.Context(), 3); err != nil || !found {
-		t.Errorf("found = %v, err = %v", found, err)
+	if _, _, err := newClient(t, f).Round(t.Context(), 3); err == nil || !strings.Contains(err.Error(), "not scoped to bucket") {
+		t.Errorf("err = %v, want the key to be rejected", err)
 	}
 }
 

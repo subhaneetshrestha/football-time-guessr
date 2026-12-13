@@ -67,7 +67,7 @@ func testCatalog(t *testing.T, base string) rounds.Catalog {
 func newRotator(c rounds.Catalog, out string, existing map[string]bool) *rotator {
 	dl := newDownloader(0)
 	dl.backoff = time.Millisecond
-	return &rotator{catalog: c, out: out, existing: existing, dl: dl}
+	return &rotator{catalog: c, out: out, inBucket: existing, dl: dl}
 }
 
 func listFiles(t *testing.T, dir string) []string {

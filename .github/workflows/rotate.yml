@@ -52,12 +52,11 @@ jobs:
         run: rclone lsf -R "b2:$BUCKET" > existing.txt
       - name: Freeze rounds
         run: go run ./cmd/rotate -out out -existing existing.txt
-      - name: Upload images
+      - name: Upload images, then the rounds that point at them
         run: |
           mkdir -p out/images out/rounds
           rclone copy out/images "b2:$BUCKET/images" --ignore-existing
-      - name: Upload rounds
-        run: rclone copy out/rounds "b2:$BUCKET/rounds" --ignore-existing
+          rclone copy out/rounds "b2:$BUCKET/rounds" --ignore-existing
       - name: Check the uploads
         run: |
           rclone check out/images "b2:$BUCKET/images" --one-way --size-only

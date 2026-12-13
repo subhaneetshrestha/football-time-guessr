@@ -55,7 +55,7 @@ func runMain(ctx context.Context, out, existingPath string, through rounds.Numbe
 	if through == 0 {
 		through = rounds.NumberOn(time.Now()) + 1
 	}
-	r := &rotator{catalog: catalog, out: out, existing: have, dl: newDownloader(requestInterval)}
+	r := &rotator{catalog: catalog, out: out, inBucket: have, dl: newDownloader(requestInterval)}
 	return r.run(ctx, through)
 }
 

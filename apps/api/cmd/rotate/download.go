@@ -40,7 +40,7 @@ func (d *downloader) fetch(ctx context.Context, url string) ([]byte, error) {
 		if err := sleep(ctx, time.Until(d.last.Add(d.interval))); err != nil {
 			return nil, err
 		}
-		body, wait, err := d.once(ctx, url)
+		body, retryAfter, err := d.once(ctx, url)
 		d.last = time.Now()
 		if err == nil {
 			return body, nil
@@ -50,12 +50,12 @@ func (d *downloader) fetch(ctx context.Context, url string) ([]byte, error) {
 			return nil, err
 		}
 		lastErr = err
-		if wait == 0 {
-			wait = d.backoff << attempt
+		if retryAfter == 0 {
+			retryAfter = d.backoff << attempt
 		}
-		wait = min(wait, 2*time.Minute)
-		slog.Warn("download failed, retrying", "wait", wait, "err", err)
-		if err := sleep(ctx, wait); err != nil {
+		retryAfter = min(retryAfter, 2*time.Minute)
+		slog.Warn("download failed, retrying", "retryAfter", retryAfter, "err", err)
+		if err := sleep(ctx, retryAfter); err != nil {
 			return nil, err
 		}
 	}
@@ -67,7 +67,7 @@ type retryableError struct{ err error }
 func (e retryableError) Error() string { return e.err.Error() }
 func (e retryableError) Unwrap() error { return e.err }
 
-func (d *downloader) once(ctx context.Context, url string) (body []byte, wait time.Duration, err error) {
+func (d *downloader) once(ctx context.Context, url string) (body []byte, retryAfter time.Duration, err error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, 0, fmt.Errorf("building request: %w", err)
@@ -87,9 +87,9 @@ func (d *downloader) once(ctx context.Context, url string) (body []byte, wait ti
 		err := fmt.Errorf("unexpected HTTP status %d", resp.StatusCode)
 		if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
 			if secs, perr := strconv.Atoi(resp.Header.Get("Retry-After")); perr == nil {
-				wait = time.Duration(secs) * time.Second
+				retryAfter = time.Duration(secs) * time.Second
 			}
-			return nil, wait, retryableError{err}
+			return nil, retryAfter, retryableError{err}
 		}
 		return nil, 0, err
 	}
