@@ -39,6 +39,11 @@ import {
   startPhoto,
 } from './round-state';
 
+type RequestedRound =
+  | { readonly kind: 'today' }
+  | { readonly kind: 'past'; readonly number: number }
+  | { readonly kind: 'invalid' };
+
 type View =
   | { readonly kind: 'loading' }
   | { readonly kind: 'error' }
@@ -95,28 +100,34 @@ export class DailyRoundPage {
 
   readonly number = input<string>();
 
-  private readonly requested = computed(() => {
+  private readonly requested = computed((): RequestedRound => {
     const raw = this.number();
-    if (raw === undefined) return null;
-    return /^[1-9]\d*$/.test(raw) ? Number(raw) : NaN;
+    if (raw === undefined) return { kind: 'today' };
+    return /^[1-9]\d*$/.test(raw) ? { kind: 'past', number: Number(raw) } : { kind: 'invalid' };
   });
 
   private readonly url = computed(() => {
     const requested = this.requested();
-    if (requested === null) return `${this.baseUrl}/rounds/daily`;
-    return Number.isNaN(requested) ? undefined : `${this.baseUrl}/rounds/${requested}`;
+    switch (requested.kind) {
+      case 'today':
+        return `${this.baseUrl}/rounds/daily`;
+      case 'past':
+        return `${this.baseUrl}/rounds/${requested.number}`;
+      case 'invalid':
+        return undefined;
+    }
   });
 
   protected readonly rounds = httpResource(this.url, { parse: parseDailyRound });
 
   private readonly notFound = computed(() => {
-    if (Number.isNaN(this.requested())) return true;
+    if (this.requested().kind === 'invalid') return true;
     const error = this.rounds.error();
     const cause = error?.cause ?? error;
     return cause instanceof HttpErrorResponse && cause.status === 404;
   });
 
-  protected readonly archived = computed(() => this.requested() !== null);
+  protected readonly archived = computed(() => this.requested().kind !== 'today');
 
   protected readonly heading = computed(() => {
     const round = this.round();
