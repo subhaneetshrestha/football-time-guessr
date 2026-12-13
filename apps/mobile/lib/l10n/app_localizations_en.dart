@@ -151,4 +151,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String fullTimeBody(int count, String date) {
     return 'That\'s all $count photos for $date. Come back tomorrow for a fresh round.';
   }
+
+  @override
+  String get reminderChannelName => 'Daily round';
+
+  @override
+  String get reminderTitle => 'Today\'s round is ready';
+
+  @override
+  String get reminderBody => '10 new photos. When and where were they taken?';
+
+  @override
+  String get reminderOptInPrompt => 'Remind me when the next round is ready';
+
+  @override
+  String reminderEnable(String time) {
+    return 'Remind me at $time';
+  }
+
+  @override
+  String reminderSwitchLabel(String time) {
+    return 'Daily reminder at $time';
+  }
+
+  @override
+  String get reminderChange => 'Change time';
+
+  @override
+  String get reminderPickerHelp => 'Reminder time';
+
+  @override
+  String get reminderPermissionDenied =>
+      'Notifications are blocked, so no reminder was set. You can allow them in your system settings.';
+
+  @override
+  String get reminderScheduleFailed =>
+      'This device wouldn\'t set the reminder. Try again in a moment.';
 }

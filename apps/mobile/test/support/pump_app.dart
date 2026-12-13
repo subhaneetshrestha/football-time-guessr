@@ -2,8 +2,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:football_time_guessr/app.dart';
 import 'package:football_time_guessr/core/clock.dart';
+import 'package:football_time_guessr/features/reminders/presentation/controllers/reminder_controller.dart';
 import 'package:football_time_guessr/core/telemetry/telemetry.dart';
 
+import 'fake_reminders.dart';
 import 'fake_round.dart';
 
 const mapLabel = 'World map. Tap to drop your pin.';
@@ -22,6 +24,7 @@ class TestClock {
 Future<void> pumpRound(
   WidgetTester tester, {
   Clock? clock,
+  ReminderController? reminders,
   Telemetry telemetry = const NoopTelemetry(),
 }) async {
   tester.view.physicalSize = const Size(400, 1600);
@@ -30,6 +33,7 @@ Future<void> pumpRound(
   await tester.pumpWidget(
     FootballTimeGuessrApp(
       repository: FakeRepository([fakeRound]),
+      reminders: reminders ?? fakeReminderController(),
       clock: clock ?? DateTime.now,
       telemetry: telemetry,
     ),

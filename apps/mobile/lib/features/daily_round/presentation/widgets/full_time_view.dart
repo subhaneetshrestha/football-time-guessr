@@ -2,13 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/l10n_context.dart';
+import '../../../reminders/presentation/controllers/reminder_controller.dart';
+import '../../../reminders/presentation/widgets/reminder_row.dart';
 import '../../domain/daily_round.dart';
 
 /// Shown after the last photo.
 class FullTimeView extends StatelessWidget {
-  const FullTimeView({super.key, required this.round});
+  const FullTimeView({super.key, required this.round, required this.reminders});
 
   final DailyRound round;
+  final ReminderController reminders;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +33,7 @@ class FullTimeView extends StatelessWidget {
               style: text.bodyLarge,
               textAlign: TextAlign.center,
             ),
+            ReminderRow(controller: reminders),
           ],
         ),
       ),

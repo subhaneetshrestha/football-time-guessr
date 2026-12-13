@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/clock.dart';
+import '../../domain/daily_round.dart';
 import '../../../../core/telemetry/error_source.dart';
 import '../../../../core/telemetry/telemetry.dart';
 import '../../../../core/telemetry/telemetry_event.dart';
@@ -21,6 +22,7 @@ class DailyRoundController extends ChangeNotifier {
   DailyRoundController(
     this._repository, {
     this.clock = DateTime.now,
+    this.onRoundFinished,
     this.telemetry = const NoopTelemetry(),
   });
 
@@ -29,6 +31,7 @@ class DailyRoundController extends ChangeNotifier {
   /// The time source every deadline is measured against.
   final Clock clock;
 
+  final void Function(DailyRound round)? onRoundFinished;
   final Telemetry telemetry;
 
   DailyRoundState _progress = const DailyRoundLoading();
@@ -156,6 +159,7 @@ class DailyRoundController extends ChangeNotifier {
           );
         }
       case (DailyRoundPlaying(), DailyRoundFinished(:final round)):
+        onRoundFinished?.call(round);
         telemetry.track(
           RoundCompleted(
             roundDate: round.date,

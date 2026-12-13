@@ -5,6 +5,7 @@ import 'core/telemetry/telemetry.dart';
 import 'core/theme/app_theme.dart';
 import 'features/daily_round/domain/daily_round_repository.dart';
 import 'features/daily_round/presentation/screens/daily_round_screen.dart';
+import 'features/reminders/presentation/controllers/reminder_controller.dart';
 import 'l10n/app_localizations.dart';
 
 /// Root widget. Opens straight onto the daily round loaded from [repository].
@@ -12,11 +13,14 @@ class FootballTimeGuessrApp extends StatelessWidget {
   const FootballTimeGuessrApp({
     super.key,
     required this.repository,
+    required this.reminders,
     this.clock = DateTime.now,
     this.telemetry = const NoopTelemetry(),
   });
 
   final DailyRoundRepository repository;
+
+  final ReminderController reminders;
 
   /// The time source guesses are timed against. Tests inject their own.
   final Clock clock;
@@ -35,6 +39,7 @@ class FootballTimeGuessrApp extends StatelessWidget {
       darkTheme: buildAppTheme(Brightness.dark),
       home: DailyRoundScreen(
         repository: repository,
+        reminders: reminders,
         clock: clock,
         telemetry: telemetry,
       ),

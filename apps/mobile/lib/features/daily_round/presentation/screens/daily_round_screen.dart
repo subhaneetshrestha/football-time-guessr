@@ -4,6 +4,8 @@ import '../../../../core/clock.dart';
 import '../../../../core/telemetry/telemetry.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/l10n_context.dart';
+import '../../../reminders/presentation/controllers/reminder_controller.dart';
+import '../../domain/daily_round.dart';
 import '../../domain/daily_round_repository.dart';
 import '../controllers/daily_round_controller.dart';
 import '../controllers/daily_round_state.dart';
@@ -18,11 +20,13 @@ class DailyRoundScreen extends StatefulWidget {
   const DailyRoundScreen({
     super.key,
     required this.repository,
+    required this.reminders,
     this.clock = DateTime.now,
     this.telemetry = const NoopTelemetry(),
   });
 
   final DailyRoundRepository repository;
+  final ReminderController reminders;
   final Clock clock;
   final Telemetry telemetry;
 
@@ -34,8 +38,17 @@ class _DailyRoundScreenState extends State<DailyRoundScreen> {
   late final DailyRoundController _controller = DailyRoundController(
     widget.repository,
     clock: widget.clock,
+    onRoundFinished: _recordFinished,
     telemetry: widget.telemetry,
   )..load();
+
+  void _recordFinished(DailyRound round) {
+    final date = DateTime.tryParse(round.date);
+    if (date == null) return;
+    widget.reminders.roundFinished(
+      DateTime.utc(date.year, date.month, date.day),
+    );
+  }
 
   @override
   void dispose() {
@@ -86,7 +99,10 @@ class _DailyRoundScreenState extends State<DailyRoundScreen> {
               onPhotoZoomed: _controller.photoZoomed,
               onAttributionOpened: _controller.attributionOpened,
             ),
-            DailyRoundFinished(:final round) => FullTimeView(round: round),
+            DailyRoundFinished(:final round) => FullTimeView(
+              round: round,
+              reminders: widget.reminders,
+            ),
           },
         ),
       ),
