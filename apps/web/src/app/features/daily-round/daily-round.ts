@@ -18,7 +18,7 @@ import { Button } from '../../shared/ui/button';
 import { Countdown } from '../../shared/ui/countdown';
 import { LatLng } from '../../shared/geo';
 import { formatRoundDate } from '../../shared/round-date';
-import { PitchMap } from '../../shared/ui/pitch-map';
+import { WorldMap } from '../../shared/ui/world-map';
 import { PhotoFrame } from '../../shared/ui/photo-frame';
 import { RoundTracker } from '../../shared/ui/round-tracker';
 import { YearSlider } from '../../shared/ui/year-slider';
@@ -28,6 +28,7 @@ import { LightsOut } from './lights-out';
 import { LoadError } from './load-error';
 import { RevealPanel } from './reveal-panel';
 import { RoundNotFound } from './round-not-found';
+import { PhotoScore, scoreGuess } from './score';
 import {
   GUESS_MS,
   RoundState,
@@ -48,7 +49,13 @@ type View =
   | { readonly kind: 'loading' }
   | { readonly kind: 'error' }
   | { readonly kind: 'notFound' }
-  | { readonly kind: 'fullTime'; readonly round: DailyRound }
+  | {
+      readonly kind: 'fullTime';
+      readonly round: DailyRound;
+      /** Points per photo, in order, and their sum. */
+      readonly points: readonly number[];
+      readonly totalPoints: number;
+    }
   | {
       readonly kind: 'photo';
       readonly round: DailyRound;
@@ -68,7 +75,13 @@ type View =
       /** Present only while the guess is open. */
       readonly guessing: { readonly awaitingPin: boolean } | null;
       /** Present only once the guess is over. */
-      readonly settled: { readonly timedOut: boolean; readonly nextLabel: string } | null;
+      readonly settled: {
+        readonly timedOut: boolean;
+        readonly nextLabel: string;
+        readonly score: PhotoScore;
+        /** Points so far in the round, this photo included. */
+        readonly roundPoints: number;
+      } | null;
     };
 
 /** How often the clock re-reads the time; also the countdown ring's animation step. */
@@ -84,7 +97,7 @@ const TICK_MS = 250;
     LightsOut,
     LoadError,
     PhotoFrame,
-    PitchMap,
+    WorldMap,
     RevealPanel,
     RoundNotFound,
     RoundTracker,
@@ -174,6 +187,18 @@ export class DailyRoundPage {
     return state?.kind === 'guessing' ? Math.min(GUESS_MS, state.deadline - this.now()) : 0;
   });
 
+  /** The score of every photo guessed so far, derived from the guesses and the photos. */
+  private readonly scores = computed<readonly PhotoScore[]>(() => {
+    const round = this.round();
+    const state = this.state();
+    if (round === null || state === null) return [];
+    const guesses =
+      state.kind === 'settled'
+        ? [...state.results, { pin: state.pin, year: state.year, timedOut: state.timedOut }]
+        : state.results;
+    return guesses.map((guess, i) => scoreGuess(round.photos[i], guess));
+  });
+
   /** Everything the template shows, narrowed once: the page is in exactly one of these views. */
   protected readonly view = computed<View>(() => {
     const round = this.round();
@@ -181,7 +206,16 @@ export class DailyRoundPage {
     if (this.notFound()) return { kind: 'notFound' };
     if (this.rounds.error()) return { kind: 'error' };
     if (round === null || state === null) return { kind: 'loading' };
-    if (state.kind === 'fullTime') return { kind: 'fullTime', round };
+    const scores = this.scores();
+    const sum = scores.reduce((total, score) => total + score.points, 0);
+    if (state.kind === 'fullTime') {
+      return {
+        kind: 'fullTime',
+        round,
+        points: scores.map((score) => score.points),
+        totalPoints: sum,
+      };
+    }
     const photo = round.photos[state.index];
     const isLast = state.index === round.photos.length - 1;
     const settled = state.kind === 'settled';
@@ -205,6 +239,8 @@ export class DailyRoundPage {
         state.kind === 'settled'
           ? {
               timedOut: state.timedOut,
+              score: scores[state.index],
+              roundPoints: sum,
               nextLabel: isLast
                 ? $localize`:button|Finish the round after the last photo@@finishButton:Blow the final whistle`
                 : $localize`:button|Go to the next photo@@nextPhotoButton:Next photo`,

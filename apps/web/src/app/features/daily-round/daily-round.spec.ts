@@ -144,6 +144,35 @@ describe('DailyRoundPage', () => {
     expect(el.textContent).not.toContain('Secret title 2');
   });
 
+  it('scores each photo, shows the running total, and sums them at full time', async () => {
+    const { fixture, http, el } = setup();
+    http.expectOne('http://localhost:8080/rounds/daily').flush(response);
+    await fixture.whenStable();
+
+    // Pin at 0,0 and the untouched slider (1949) against Kharkiv in 2001: nothing scores.
+    dropPin(el);
+    await fixture.whenStable();
+    click(el, 'Lock in guess');
+    await fixture.whenStable();
+    expect(el.textContent).toContain('Location points0');
+    expect(el.textContent).toContain('Year points0');
+    expect(el.textContent).toContain('0 points');
+    expect(el.textContent).toContain('Round total: 0');
+
+    for (let i = 1; i < 10; i++) {
+      click(el, 'Next photo');
+      await fixture.whenStable();
+      dropPin(el);
+      await fixture.whenStable();
+      click(el, 'Lock in guess');
+      await fixture.whenStable();
+    }
+    click(el, 'Blow the final whistle');
+    await fixture.whenStable();
+    expect(el.textContent).toContain('0 / 10000');
+    expect(el.querySelectorAll('app-full-time li')).toHaveLength(10);
+  });
+
   it('reports opening the photo source, and only once it is a link', async () => {
     const { fixture, http, el } = setup();
     http.expectOne('http://localhost:8080/rounds/daily').flush(response);

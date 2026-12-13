@@ -46,6 +46,8 @@
         [total]="v.round.photos.length"
         [date]="v.round.date"
         [archived]="archived()"
+        [points]="v.points"
+        [totalPoints]="v.totalPoints"
       />
     }
     @case ('photo') {
@@ -76,7 +78,7 @@
               <app-countdown [remaining]="remainingMs()" [total]="guessMs" />
             }
           </div>
-          <app-pitch-map
+          <app-world-map
             [guess]="v.pin"
             [answer]="v.answerLocation"
             [locked]="v.locked"
@@ -108,7 +110,7 @@
                 class="font-sans text-body-s text-ink-muted"
                 i18n="hint|Shown while no map pin is placed@@noPinHint"
               >
-                No pin yet. Tap the pitch to drop one, then lock in.
+                No pin yet. Tap the map to drop one, then lock in.
               </p>
             }
           }
@@ -118,6 +120,8 @@
         <app-reveal-panel
           [photo]="v.photo"
           [timedOut]="settled.timedOut"
+          [score]="settled.score"
+          [roundPoints]="settled.roundPoints"
           [nextLabel]="settled.nextLabel"
           (next)="next()"
         />
