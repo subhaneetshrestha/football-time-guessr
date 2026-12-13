@@ -1,7 +1,9 @@
 package httpapi
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -38,7 +40,7 @@ func testCatalog(t *testing.T) rounds.Catalog {
 func newTestRouter(t *testing.T) http.Handler {
 	t.Helper()
 	now := func() time.Time { return time.Date(2026, 12, 12, 9, 0, 0, 0, time.UTC) }
-	return NewRouter(testCatalog(t), now)
+	return NewRouter(testCatalog(t), now, nil)
 }
 
 func TestHealth(t *testing.T) {
@@ -51,6 +53,52 @@ func TestHealth(t *testing.T) {
 	}
 	if body := strings.TrimSpace(rec.Body.String()); body != `{"status":"ok"}` {
 		t.Fatalf("body = %s", body)
+	}
+}
+
+type fakePinger struct{ err error }
+
+func (f fakePinger) Ping(context.Context) error { return f.err }
+
+func TestReady(t *testing.T) {
+	now := func() time.Time { return time.Date(2026, 12, 12, 9, 0, 0, 0, time.UTC) }
+	tests := []struct {
+		name       string
+		db         Pinger
+		wantStatus int
+		wantBody   string
+	}{
+		{"database reachable", fakePinger{}, http.StatusOK, `{"database":"ok","status":"ok"}`},
+		{"database unreachable", fakePinger{err: errors.New("dial tcp: refused")}, http.StatusServiceUnavailable, `{"database":"unreachable","status":"unavailable"}`},
+		{"no database configured", nil, http.StatusServiceUnavailable, `{"database":"not configured","status":"unavailable"}`},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			rec := httptest.NewRecorder()
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/readyz", nil)
+			NewRouter(testCatalog(t), now, tc.db).ServeHTTP(rec, req)
+
+			if rec.Code != tc.wantStatus {
+				t.Errorf("status = %d, want %d", rec.Code, tc.wantStatus)
+			}
+			if got := rec.Header().Get("Content-Type"); got != "application/json" {
+				t.Errorf("Content-Type = %q", got)
+			}
+			if body := strings.TrimSpace(rec.Body.String()); body != tc.wantBody {
+				t.Errorf("body = %s, want %s", body, tc.wantBody)
+			}
+		})
+	}
+}
+
+func TestHealthDoesNotPingDatabase(t *testing.T) {
+	now := func() time.Time { return time.Date(2026, 12, 12, 9, 0, 0, 0, time.UTC) }
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/healthz", nil)
+	NewRouter(testCatalog(t), now, fakePinger{err: errors.New("down")}).ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d: /healthz must not depend on the database", rec.Code, http.StatusOK)
 	}
 }
 

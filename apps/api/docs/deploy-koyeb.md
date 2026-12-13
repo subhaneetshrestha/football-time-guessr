@@ -2,7 +2,7 @@
 
 The API runs as one Koyeb web service built from `apps/api/Dockerfile`. A Koyeb managed Postgres database sits next to it. Both use the free tier.
 
-The API doesn't use the database yet. This page covers how to create and wire it so the first feature that needs storage can use it.
+`cmd/api` connects to the database through `DATABASE_URL` with a `pgxpool` pool. No endpoint stores data yet. `GET /readyz` pings the database so you can check the connection.
 
 ## Free-tier limits that shape the setup
 
@@ -44,10 +44,13 @@ When you change the `go` line in `go.mod`, change the `FROM golang:` tag too. CI
    - **Dockerfile location:** `Dockerfile` (relative to the work directory).
 3. **Instance:** Free. **Region:** the database's region.
 4. **Environment variables:**
-   - `DATABASE_URL` = `{{ secret.database-url }}`. The app ignores it until a feature uses the database.
+   - `DATABASE_URL` = `{{ secret.database-url }}`. Without it the API still starts, logs a warning, and `/readyz` returns 503 `not configured`.
 5. **Exposed ports:** `8000`, protocol HTTP, path `/`.
 6. **Health checks:** change the port 8000 check from TCP to HTTP with path `/healthz`. Keep the defaults for grace period (5 s), interval (60 s), and restart limit (3).
-7. Deploy. When it's healthy, check `https://<app>-<org>.koyeb.app/healthz` returns `{"status":"ok"}`, and `/rounds/daily` returns a round.
+7. Deploy. When it's healthy, check these:
+   - `https://<app>-<org>.koyeb.app/healthz` returns `{"status":"ok"}`.
+   - `/rounds/daily` returns a round.
+   - `/readyz` returns `{"database":"ok","status":"ok"}`. The first call can take a few seconds while the database wakes up. A 503 `unreachable` means the connection failed; the service logs show why.
 
 The CLI equivalent:
 
@@ -70,14 +73,21 @@ koyeb app init football-time-guessr-api \
 
 Koyeb redeploys on every push to `main`. It has no path allowlist, only `.koyebignore` at the repo root: a push redeploys unless every changed file matches a pattern there. That file lists everything outside the API's runtime code, so web, mobile, and docs changes don't rebuild the API. Add new top-level folders to it.
 
+## Health and readiness
+
+| Endpoint | Checks | Who calls it |
+| --- | --- | --- |
+| `GET /healthz` | The process is serving. Never touches the database. | Koyeb's health check, every 60 s. |
+| `GET /readyz` | Pings Postgres with a 10 s timeout. 200 if reachable, 503 if not or if `DATABASE_URL` is unset. | You, on demand. |
+
+Don't point Koyeb's health check, or an uptime monitor that polls every few minutes, at `/readyz`. Each call wakes the database for at least 5 minutes, so polling it uses up the 5 free hours within days.
+
 ## Keep the database asleep
 
-The free database has 5 compute hours a month. When the API starts using it:
+The free database has 5 compute hours a month. `cmd/api` already follows the first three rules; keep them when adding queries:
 
 - **Don't touch the database in `/healthz`.** Koyeb calls it every 60 s, which would keep the database awake and use up the month in about 5 hours.
 - **Don't ping the database at startup or on a timer.** Connect lazily, on the first request that needs it.
-- **Let idle connections close.** Set the pool's maximum idle time below 5 minutes. With `pgxpool`, set `MaxConnIdleTime` and `MinConns = 0`. An idle open connection doesn't wake the database by itself, but a pool health check does.
-- **Keep the pool small.** 0.1 vCPU can't use many connections. 2 to 4 is plenty.
+- **Let idle connections close.** The pool uses `MinConns = 0` and `MaxConnIdleTime = 1m`. Its background check only closes expired connections and sends no queries, so it never wakes the database.
+- **Keep the pool small.** 0.1 vCPU can't use many connections. The pool allows 4.
 - **Cache reads that change once a day,** like the daily round, in memory so most requests never reach Postgres.
-
-Adding a Postgres driver such as `github.com/jackc/pgx/v5` is a new dependency in `go.mod`, which needs approval (see `apps/api/CLAUDE.md`).

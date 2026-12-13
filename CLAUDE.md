@@ -10,7 +10,7 @@ Monorepo with three independent apps under `apps/`. There is no root package man
 | ------------- | ------------------------------------------------------------ |
 | `apps/web`    | Angular 22, pnpm, Tailwind CSS v4 + SCSS, standalone + zoneless + OnPush, no SSR, Vitest, angular-eslint |
 | `apps/mobile` | Flutter 3.50 (Android + iOS only), Dart package `football_time_guessr` |
-| `apps/api`    | Go 1.27, standard library `net/http` only, module `football-time-guessr/api` |
+| `apps/api`    | Go 1.27, standard library `net/http`, `pgx` for Postgres, module `football-time-guessr/api` |
 
 The apps don't share code yet. When the web or mobile app starts calling the API, the HTTP contract in `apps/api` is the only coupling point.
 
@@ -52,8 +52,8 @@ Flutter is installed via scoop (`~/scoop/apps/flutter/current/bin`). A shell sta
 ### API
 Go conventions (idiomatic style, error handling, context, testing, verification commands) are in `apps/api/CLAUDE.md`. Follow them for any change under `apps/api`.
 
-- `cmd/api/main.go`: process entry. It reads `HOST` and `PORT`, builds the `http.Server`, and shuts down gracefully on SIGINT/SIGTERM.
-- `internal/httpapi`: all routing. `NewRouter()` returns a `http.ServeMux` using Go 1.22+ method patterns (`"GET /healthz"`). Register new endpoints there. Tests drive `NewRouter()` through `httptest` without starting a server.
+- `cmd/api/main.go`: process entry. It reads `HOST`, `PORT`, and optional `DATABASE_URL` (a lazy `pgxpool` pool), builds the `http.Server`, and shuts down gracefully on SIGINT/SIGTERM.
+- `internal/httpapi`: all routing. `NewRouter()` returns a `http.ServeMux` using Go 1.22+ method patterns (`"GET /healthz"`). `/healthz` never touches the database; `/readyz` pings it. Register new endpoints there. Tests drive `NewRouter()` through `httptest` without starting a server.
 
 ### Web
 Angular conventions (declarative style, signals, OnPush, folder layout) are in `apps/web/CLAUDE.md`. Follow them for any change under `apps/web`.
