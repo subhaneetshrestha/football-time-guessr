@@ -33,8 +33,8 @@ Tool notes:
 
 Current layout:
 
-- `cmd/api/main.go` is the process entry. It reads `HOST`, `PORT`, and optional `DATABASE_URL`, and shuts down gracefully. The Postgres pool is lazy and tuned for Koyeb's free database; see `docs/deploy-koyeb.md`. Local Postgres runs from `compose.yaml` (`docs/local-dev.md`); set `TEST_DATABASE_URL` to run `TestNewPoolConnects`.
-- `internal/httpapi` owns routing. `NewRouter()` registers handlers with Go 1.22+ method patterns (`"GET /healthz"`). Keep the database out of `/healthz`: Koyeb probes it every 60 s and the free database has 5 compute hours a month. `/readyz` is the on-demand database check.
+- `cmd/api/main.go` is the process entry. It reads `HOST`, `PORT`, and optional `DATABASE_URL`, and shuts down gracefully. It also installs the `slog` default: JSON lines with `source` on stdout, or text with `LOG_FORMAT=text`, at `LOG_LEVEL` (`debug|info|warn|error`, default `info`). The Postgres pool is lazy and tuned for Koyeb's free database; see `docs/deploy-koyeb.md`. Local Postgres runs from `compose.yaml` (`docs/local-dev.md`); set `TEST_DATABASE_URL` to run `TestNewPoolConnects`.
+- `internal/httpapi` owns routing. `NewRouter()` registers handlers with Go 1.22+ method patterns (`"GET /healthz"`). `internal/httpapi/logging.go` wraps the mux: it sets `X-Request-Id`, logs one `request` line per request (`/healthz` at DEBUG), and recovers panics into a logged 500. Log in handlers with `slog.*Context(r.Context(), ...)` so lines carry `request_id`. Keep the database out of `/healthz`: Koyeb probes it every 60 s and the free database has 5 compute hours a month. `/readyz` is the on-demand database check.
 - Add domain packages under `internal/<domain>` (for example `internal/rounds`), not new technical layers.
 
 ## Error Handling

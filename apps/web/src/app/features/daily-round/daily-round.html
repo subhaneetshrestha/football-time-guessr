@@ -48,6 +48,8 @@
           [caption]="v.caption"
           [credit]="v.photo.attribution"
           [linked]="v.locked"
+          (zoomOpened)="photoEvent('photo_zoomed', v.round.date, v.number - 1)"
+          (sourceOpened)="photoEvent('attribution_opened', v.round.date, v.number - 1)"
         />
         <div class="flex flex-col gap-6">
           <div class="flex items-center justify-between gap-4">
