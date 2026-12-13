@@ -4,8 +4,6 @@ import { Guess } from './round-state';
 /** Points available for the location and for the year of one photo. */
 export const MAX_PART_POINTS = 500;
 export const MAX_PHOTO_POINTS = 2 * MAX_PART_POINTS;
-export const PHOTOS_PER_ROUND = 10;
-export const MAX_ROUND_POINTS = PHOTOS_PER_ROUND * MAX_PHOTO_POINTS;
 /** A pin this close to the venue (km) counts as inside it. */
 export const VENUE_RADIUS_KM = 0.5;
 /** Distance (km) over which the location points halve. */
