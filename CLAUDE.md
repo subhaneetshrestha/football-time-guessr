@@ -31,7 +31,7 @@ Pass `--watch=false` to tests in non-interactive shells.
 
 ### API (`apps/api`)
 ```sh
-docker compose up -d --wait                  # local Postgres 16 (see apps/api/docs/local-dev.md)
+docker compose up -d --wait                  # local Postgres 18 (see apps/api/docs/local-dev.md)
 go run ./cmd/api                             # listens on :8080; env PORT, HOST (default all interfaces)
 go test ./...
 go test ./internal/httpapi -run TestHealth   # single test
@@ -73,7 +73,7 @@ Still the default `flutter create` template. All app code is in `lib/`, with the
 - **Pre-commit hook:** `.githooks/pre-commit` runs `apps/web` lint and the Prettier check when a commit touches `apps/web`. Enable it once per clone with `git config core.hooksPath .githooks`. Don't bypass it with `--no-verify`; fix the failure.
 - **CI:**
   - `.github/workflows/web.yml` runs lint, the Prettier check, unit tests, and the production build for changes under `apps/web` (Node 26).
-  - `.github/workflows/api.yml` runs golangci-lint, `go vet`, `go test -race` (with a Postgres 16 service container), and `go build`, then builds and smoke-tests the Docker image, for changes under `apps/api`. On `main` it then deploys to Koyeb through the `production` environment (secret `KOYEB_API_TOKEN`); see `apps/api/docs/deploy-koyeb.md`.
+  - `.github/workflows/api.yml` runs golangci-lint, `go vet`, `go test -race` (with a Postgres 18 service container), and `go build`, then builds and smoke-tests the Docker image, for changes under `apps/api`. On `main` it then deploys to Koyeb through the `production` environment (secret `KOYEB_API_TOKEN`); see `apps/api/docs/deploy-koyeb.md`.
   - The mobile app has no CI yet.
 
 ## Conventions

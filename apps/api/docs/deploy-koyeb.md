@@ -31,7 +31,7 @@ When you change the `go` line in `go.mod`, change the `FROM golang:` tag too. CI
 
 1. In the Koyeb control panel, go to **Databases** > **Create Database Service**.
 2. Pick the **Free** instance and the region you'll use for the service (Frankfurt).
-3. Pick Postgres version 16. The docs list 14 to 17 on the create form, but their limitations section only lists 14 to 16.
+3. Pick Postgres version 18, the version local development and CI use. Koyeb announced 18 in its [October 2025 changelog](https://www.koyeb.com/changelog), though the [Databases page](https://www.koyeb.com/docs/databases) still lists 14 to 17. If 18 isn't in the dropdown, pick the highest version offered and change `postgres:18-alpine` in `compose.yaml` and `.github/workflows/api.yml` to match.
 4. Keep the default database name (`koyebdb`) and role, or rename them.
 5. Open the database's **Connection Details** tab and copy the connection string. It looks like `postgres://<role>:<password>@<host>.<region>.pg.koyeb.app/koyebdb`.
 6. Go to **Secrets** > **Create Secret**. Name it `database-url` and paste the connection string with `?sslmode=require` added to the end.

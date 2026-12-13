@@ -1,6 +1,6 @@
 # Local development
 
-Run the API against a local Postgres 16 in Docker, the same major version as the Koyeb database. Run every command from `apps/api`.
+Run the API against a local Postgres 18 in Docker, the same major version as the Koyeb database. Run every command from `apps/api`.
 
 ## Prerequisites
 
@@ -13,7 +13,7 @@ Run the API against a local Postgres 16 in Docker, the same major version as the
 docker compose up -d --wait
 ```
 
-`compose.yaml` starts `postgres:16-alpine` on `127.0.0.1:5432` with user, password, and database all set to `ftg`. Data persists in the `db-data` volume.
+`compose.yaml` starts `postgres:18-alpine` on `127.0.0.1:5432` with user, password, and database all set to `ftg`. Data persists in the `pg18-data` volume.
 
 | Task | Command |
 | --- | --- |
