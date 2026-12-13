@@ -8,7 +8,7 @@ Telemetry is off until a PostHog project key is configured. Without a key, both 
 
 | App    | Key                                   | Host                                  |
 | ------ | ------------------------------------- | ------------------------------------- |
-| Web    | `POSTHOG_CONFIG` token in `src/app/core/telemetry/` | same token                  |
+| Web    | `apiKey` in `apps/web/src/app/core/telemetry/posthog-config.ts` | `apiHost` in the same file |
 | Mobile | `--dart-define=POSTHOG_KEY=phc_...`   | `--dart-define=POSTHOG_HOST=https://eu.i.posthog.com` |
 
 The project key (`phc_...`) is public by design. It can only write events, so it is safe in client code and in the repository.
@@ -36,9 +36,9 @@ Event names are `snake_case`, written as `object_verb`. The emitter is the page 
 
 | Event                | When                                                       | Properties                                                     |
 | -------------------- | ---------------------------------------------------------- | -------------------------------------------------------------- |
-| `$pageview` / `$screen` | A route or screen is shown                              | automatic                                                      |
+| `$pageview` / `$screen` | A route or screen is shown                              | automatic. The mobile home screen is named `root ('/')`        |
 | `round_started`      | The daily round loaded and the first photo is on screen    | `round_date` (YYYY-MM-DD), `photo_count`                       |
-| `round_load_failed`  | Loading the daily round failed                             | `reason`: `network`, `server`, or `invalid_response`           |
+| `round_load_failed`  | Loading the daily round failed                             | `reason`: `network` (no response), `server` (any HTTP error status), or `invalid_response` (the body failed to parse) |
 | `round_load_retried` | The player tapped retry after a failed load                | none                                                           |
 | `guess_locked_in`    | The player locked in a guess                               | `round_date`, `photo_index` (0-based), `seconds_left` (integer) |
 | `guess_timed_out`    | The timer ran out before the player locked in              | `round_date`, `photo_index`, `had_pin` (boolean)               |
@@ -57,7 +57,7 @@ Both clients report errors as PostHog `$exception` events through the SDK's exce
 | `source`              | App    | Caught by                                                      |
 | --------------------- | ------ | -------------------------------------------------------------- |
 | `angular`             | Web    | the app's `ErrorHandler` (uncaught errors and promise rejections) |
-| `http`                | Both   | a failed API call; adds `method`, `path`, `status`, `request_id` |
+| `http`                | Both   | a failed API call; adds `method`, `path`, `status`, `request_id`. `status` and `request_id` are missing when the server never answered |
 | `flutter_framework`   | Mobile | `FlutterError.onError` (build, layout, and paint errors)       |
 | `platform_dispatcher` | Mobile | `PlatformDispatcher.instance.onError` (uncaught async errors)  |
 
@@ -102,6 +102,8 @@ PostHog stores the data and draws the charts, so the dashboard lives in PostHog,
 | Timeouts per photo          | Trends | `guess_timed_out`, broken down by `photo_index`                          |
 | Load failures               | Trends | `round_load_failed`, broken down by `reason`                             |
 | Errors                      | Error tracking | the built-in Error tracking view, filtered by `source`           |
+
+Opening `/` redirects to `/daily-round`, so a web visit that starts at `/` records two `$pageview`s. Count unique users, not pageviews, or filter on the `/daily-round` path.
 
 PostHog's built-in **Web analytics** page already shows visitors, top pages, referrers, UTM sources, countries, and devices for the web app, with no setup.
 
