@@ -66,6 +66,10 @@ Describe what the UI is in terms of state, not the steps to update it.
 - **Forms:** Prefer strongly typed Reactive Forms (`FormGroup`, `FormControl`).
 - **Zoneless:** The app runs without zone.js. Signals and the async primitives above drive change detection, so don't rely on zone-triggered updates such as mutating fields inside `setTimeout`.
 
+## Telemetry
+
+The app reports anonymous analytics and errors to PostHog through the `Telemetry` service in `src/app/core/telemetry/`. Emit events from page components, never from pure round logic, and add a row to `docs/telemetry.md` before adding an event to `TelemetryEvent`. The event names, properties, error sources and privacy rules are in that file. Telemetry is off while `POSTHOG_CONFIG.apiKey` is empty.
+
 ## Verifying changes
 
 Prove UI changes in a real browser with the `verify` skill in `.claude/skills/verify/`. Unit tests alone don't count as proof.
