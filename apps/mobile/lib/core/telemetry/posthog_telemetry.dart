@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 
@@ -13,7 +14,7 @@ final class PostHogTelemetry implements Telemetry {
   final Posthog _posthog;
   final _observer = PosthogObserver();
 
-  /// Sets PostHog up and registers `platform` as a super property, so every
+  /// Sets PostHog up (with SDK logging in debug builds) and registers `platform` as a super property, so every
   /// event carries it. The SDK's own error autocapture stays off: the app's
   /// error hooks report through [captureError] so each report has a `source`.
   static Future<PostHogTelemetry> start({
@@ -21,7 +22,9 @@ final class PostHogTelemetry implements Telemetry {
     required String host,
     required String platform,
   }) async {
-    final config = PostHogConfig(key)..host = host;
+    final config = PostHogConfig(key)
+      ..host = host
+      ..debug = kDebugMode;
     final posthog = Posthog();
     await posthog.setup(config);
     await posthog.register('platform', platform);
