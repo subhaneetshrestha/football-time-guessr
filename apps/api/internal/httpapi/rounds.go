@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"net/http"
+	"strconv"
 	"time"
 
 	"football-time-guessr/api/internal/rounds"
@@ -74,5 +75,44 @@ func roundBody(r rounds.Round) roundResponse {
 func dailyRound(c rounds.Catalog, now func() time.Time) http.HandlerFunc {
 	return func(w http.ResponseWriter, _ *http.Request) {
 		writePublicJSON(w, http.StatusOK, roundBody(rounds.Pick(c, rounds.NumberOn(now()))))
+	}
+}
+
+type archiveEntryJSON struct {
+	Number int    `json:"number"`
+	Date   string `json:"date"`
+}
+
+type archiveResponse struct {
+	Rounds []archiveEntryJSON `json:"rounds"`
+}
+
+// archive lists the past rounds, newest first. Today's round is not past, so it is left out.
+func archive(now func() time.Time) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		today := rounds.NumberOn(now())
+		resp := archiveResponse{Rounds: []archiveEntryJSON{}}
+		for n := today - 1; n >= 1; n-- {
+			resp.Rounds = append(resp.Rounds, archiveEntryJSON{Number: int(n), Date: n.Day().Format(time.DateOnly)})
+		}
+		writePublicJSON(w, http.StatusOK, resp)
+	}
+}
+
+// pastRound serves one past round. Today's round comes only from /rounds/daily and a future
+// round is never served.
+func pastRound(c rounds.Catalog, now func() time.Time) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		v, err := strconv.Atoi(r.PathValue("number"))
+		if err != nil {
+			writePublicJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid round number"})
+			return
+		}
+		n := rounds.Number(v)
+		if n < 1 || n >= rounds.NumberOn(now()) {
+			writePublicJSON(w, http.StatusNotFound, map[string]string{"error": "round not found"})
+			return
+		}
+		writePublicJSON(w, http.StatusOK, roundBody(rounds.Pick(c, n)))
 	}
 }
