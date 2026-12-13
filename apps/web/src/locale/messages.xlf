@@ -5,26 +5,101 @@
       <trans-unit id="appName" datatype="html">
         <source>Football Time Guessr</source>
         <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/archive/archive.ts</context>
+          <context context-type="linenumber">20,22</context>
+        </context-group>
+        <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/daily-round/daily-round.html</context>
-          <context context-type="linenumber">6,8</context>
+          <context context-type="linenumber">6,9</context>
         </context-group>
         <note priority="1" from="description">Game name in the page header</note>
         <note priority="1" from="meaning">app name</note>
       </trans-unit>
-      <trans-unit id="dailyRoundBadge" datatype="html">
-        <source> Daily round </source>
+      <trans-unit id="archiveBadge" datatype="html">
+        <source> Past rounds </source>
         <context-group purpose="location">
-          <context context-type="sourcefile">src/app/features/daily-round/daily-round.html</context>
-          <context context-type="linenumber">11,15</context>
+          <context context-type="sourcefile">src/app/features/archive/archive.ts</context>
+          <context context-type="linenumber">25,30</context>
         </context-group>
-        <note priority="1" from="description">Sticker next to the game name</note>
+        <note priority="1" from="description">Sticker next to the game name on the archive page</note>
         <note priority="1" from="meaning">badge</note>
+      </trans-unit>
+      <trans-unit id="todaysRoundLink" datatype="html">
+        <source> Today&apos;s round </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/archive/archive.ts</context>
+          <context context-type="linenumber">34,39</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/archive/archive.ts</context>
+          <context context-type="linenumber">84,87</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/full-time.ts</context>
+          <context context-type="linenumber">48,52</context>
+        </context-group>
+        <note priority="1" from="description">Go to today&apos;s round</note>
+        <note priority="1" from="meaning">link</note>
+      </trans-unit>
+      <trans-unit id="archiveErrorTitle" datatype="html">
+        <source> Off the post </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/archive/archive.ts</context>
+          <context context-type="linenumber">49,52</context>
+        </context-group>
+        <note priority="1" from="description">Archive load failure title</note>
+        <note priority="1" from="meaning">heading</note>
+      </trans-unit>
+      <trans-unit id="archiveErrorMessage" datatype="html">
+        <source> We couldn&apos;t fetch the past rounds. Check the connection and have another go. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/archive/archive.ts</context>
+          <context context-type="linenumber">55,59</context>
+        </context-group>
+        <note priority="1" from="description">Archive load failure explanation</note>
+        <note priority="1" from="meaning">message</note>
+      </trans-unit>
+      <trans-unit id="archiveRetryButton" datatype="html">
+        <source> Try again </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/archive/archive.ts</context>
+          <context context-type="linenumber">65,68</context>
+        </context-group>
+        <note priority="1" from="description">Retry loading the archive</note>
+        <note priority="1" from="meaning">button</note>
+      </trans-unit>
+      <trans-unit id="archiveEmpty" datatype="html">
+        <source> No past rounds yet. The archive starts once round #1 is over. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/archive/archive.ts</context>
+          <context context-type="linenumber">75,78</context>
+        </context-group>
+        <note priority="1" from="description">Shown when no round is over yet</note>
+        <note priority="1" from="meaning">message</note>
+      </trans-unit>
+      <trans-unit id="playedMarker" datatype="html">
+        <source> ✓ Played </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/archive/archive.ts</context>
+          <context context-type="linenumber">101,103</context>
+        </context-group>
+        <note priority="1" from="description">Round already finished</note>
+        <note priority="1" from="meaning">marker</note>
+      </trans-unit>
+      <trans-unit id="archiveLoadingStatus" datatype="html">
+        <source> Fetching the fixtures… </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/archive/archive.ts</context>
+          <context context-type="linenumber">115,121</context>
+        </context-group>
+        <note priority="1" from="description">Shown while the archive loads</note>
+        <note priority="1" from="meaning">status</note>
       </trans-unit>
       <trans-unit id="loadingStatus" datatype="html">
         <source> Warming up the pitch… </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/daily-round/daily-round.html</context>
-          <context context-type="linenumber">32,36</context>
+          <context context-type="linenumber">41,45</context>
         </context-group>
         <note priority="1" from="description">Shown while the daily round loads</note>
         <note priority="1" from="meaning">status</note>
@@ -33,7 +108,7 @@
         <source> Photo <x id="INTERPOLATION" equiv-text="{{ v.number }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ v.total }}"/> </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/daily-round/daily-round.html</context>
-          <context context-type="linenumber">65,67</context>
+          <context context-type="linenumber">75,77</context>
         </context-group>
         <note priority="1" from="description">Position of the current photo</note>
         <note priority="1" from="meaning">heading</note>
@@ -42,7 +117,7 @@
         <source> Lock in guess </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/daily-round/daily-round.html</context>
-          <context context-type="linenumber">96,98</context>
+          <context context-type="linenumber">106,108</context>
         </context-group>
         <note priority="1" from="description">Confirm the guess for this photo</note>
         <note priority="1" from="meaning">button</note>
@@ -51,16 +126,25 @@
         <source> No pin yet. Tap the map to drop one, then lock in. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/daily-round/daily-round.html</context>
-          <context context-type="linenumber">103,107</context>
+          <context context-type="linenumber">113,117</context>
         </context-group>
         <note priority="1" from="description">Shown while no map pin is placed</note>
         <note priority="1" from="meaning">hint</note>
+      </trans-unit>
+      <trans-unit id="roundBadge" datatype="html">
+        <source>Round #<x id="number" equiv-text="round.number"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/daily-round.ts</context>
+          <context context-type="linenumber">149</context>
+        </context-group>
+        <note priority="1" from="description">Sticker with the round&apos;s number</note>
+        <note priority="1" from="meaning">badge</note>
       </trans-unit>
       <trans-unit id="photoAlt" datatype="html">
         <source>Photo <x id="index" equiv-text="state.index + 1"/> of <x id="total" equiv-text="round.photos.length"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/daily-round/daily-round.ts</context>
-          <context context-type="linenumber">180</context>
+          <context context-type="linenumber">230</context>
         </context-group>
         <note priority="1" from="description">Alt text for the photo, which must not name the answer</note>
         <note priority="1" from="meaning">photo alt</note>
@@ -69,7 +153,7 @@
         <source>Where and when was this taken?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/daily-round/daily-round.ts</context>
-          <context context-type="linenumber">183</context>
+          <context context-type="linenumber">233</context>
         </context-group>
         <note priority="1" from="description">Prompt under the photo while guessing</note>
         <note priority="1" from="meaning">caption</note>
@@ -78,7 +162,7 @@
         <source>Blow the final whistle</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/daily-round/daily-round.ts</context>
-          <context context-type="linenumber">195</context>
+          <context context-type="linenumber">245</context>
         </context-group>
         <note priority="1" from="description">Finish the round after the last photo</note>
         <note priority="1" from="meaning">button</note>
@@ -87,7 +171,7 @@
         <source>Next photo</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/daily-round/daily-round.ts</context>
-          <context context-type="linenumber">196</context>
+          <context context-type="linenumber">246</context>
         </context-group>
         <note priority="1" from="description">Go to the next photo</note>
         <note priority="1" from="meaning">button</note>
@@ -96,7 +180,7 @@
         <source> Full time </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/daily-round/full-time.ts</context>
-          <context context-type="linenumber">13,16</context>
+          <context context-type="linenumber">16,19</context>
         </context-group>
         <note priority="1" from="description">End of the round</note>
         <note priority="1" from="meaning">heading</note>
@@ -105,7 +189,7 @@
         <source> <x id="INTERPOLATION" equiv-text="{{ totalPoints() }}"/> / <x id="INTERPOLATION_1" equiv-text="{{ maxPoints() }}"/> </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/daily-round/full-time.ts</context>
-          <context context-type="linenumber">19,21</context>
+          <context context-type="linenumber">22,24</context>
         </context-group>
         <note priority="1" from="description">Round total out of the maximum</note>
         <note priority="1" from="meaning">score</note>
@@ -114,7 +198,7 @@
         <source> That&apos;s all <x id="INTERPOLATION" equiv-text="{{ total() }}"/> photos for <x id="INTERPOLATION_1" equiv-text="{{ date() }}"/>. Come back tomorrow for a fresh round. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/daily-round/full-time.ts</context>
-          <context context-type="linenumber">22,24</context>
+          <context context-type="linenumber">25,27</context>
         </context-group>
         <note priority="1" from="description">End of the round summary</note>
         <note priority="1" from="meaning">message</note>
@@ -123,10 +207,19 @@
         <source> Photo <x id="INTERPOLATION" equiv-text="{{ $index + 1 }}"/>: <x id="INTERPOLATION_1" equiv-text="{{ photoPoints }}"/> </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/daily-round/full-time.ts</context>
-          <context context-type="linenumber">30,32</context>
+          <context context-type="linenumber">33,35</context>
         </context-group>
         <note priority="1" from="description">Points for one photo in the end-of-round list</note>
         <note priority="1" from="meaning">score</note>
+      </trans-unit>
+      <trans-unit id="playPastRoundsLink" datatype="html">
+        <source> Play past rounds </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/full-time.ts</context>
+          <context context-type="linenumber">44,47</context>
+        </context-group>
+        <note priority="1" from="description">Go to the list of past rounds</note>
+        <note priority="1" from="meaning">link</note>
       </trans-unit>
       <trans-unit id="loadErrorTitle" datatype="html">
         <source> Off the post </source>
@@ -279,6 +372,33 @@
         <note priority="1" from="description">Points so far in the round</note>
         <note priority="1" from="meaning">score</note>
       </trans-unit>
+      <trans-unit id="roundNotFoundTitle" datatype="html">
+        <source> Round not found </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/round-not-found.ts</context>
+          <context context-type="linenumber">15,18</context>
+        </context-group>
+        <note priority="1" from="description">Round not found title</note>
+        <note priority="1" from="meaning">heading</note>
+      </trans-unit>
+      <trans-unit id="roundNotFoundMessage" datatype="html">
+        <source> There&apos;s no past round with that number. Pick one from the archive. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/round-not-found.ts</context>
+          <context context-type="linenumber">21,25</context>
+        </context-group>
+        <note priority="1" from="description">Round not found explanation</note>
+        <note priority="1" from="meaning">message</note>
+      </trans-unit>
+      <trans-unit id="roundNotFoundLink" datatype="html">
+        <source> Browse past rounds </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/daily-round/round-not-found.ts</context>
+          <context context-type="linenumber">30,35</context>
+        </context-group>
+        <note priority="1" from="description">Go to the list of past rounds</note>
+        <note priority="1" from="meaning">link</note>
+      </trans-unit>
       <trans-unit id="timerLabel" datatype="html">
         <source><x id="seconds" equiv-text="this.seconds()"/> seconds left</source>
         <context-group purpose="location">
@@ -388,7 +508,7 @@
         <source> Globe view </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/ui/world-map.ts</context>
-          <context context-type="linenumber">110,114</context>
+          <context context-type="linenumber">112,117</context>
         </context-group>
         <note priority="1" from="description">Toggle between the 3D globe and the flat map</note>
         <note priority="1" from="meaning">button</note>
@@ -397,7 +517,7 @@
         <source>Tap the map to drop your pin</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/ui/world-map.ts</context>
-          <context context-type="linenumber">128</context>
+          <context context-type="linenumber">132</context>
         </context-group>
         <note priority="1" from="description">Sticker on the map</note>
         <note priority="1" from="meaning">map hint</note>
@@ -406,7 +526,7 @@
         <source>The map could not load. You can still move your pin with the arrow keys.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/ui/world-map.ts</context>
-          <context context-type="linenumber">129</context>
+          <context context-type="linenumber">133</context>
         </context-group>
         <note priority="1" from="description">Shown when the map cannot load</note>
         <note priority="1" from="meaning">map fallback</note>
@@ -415,7 +535,7 @@
         <source>Map showing your pin and the answer</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/ui/world-map.ts</context>
-          <context context-type="linenumber">135</context>
+          <context context-type="linenumber">139</context>
         </context-group>
         <note priority="1" from="description">Accessible name of the locked map</note>
         <note priority="1" from="meaning">map label</note>
@@ -424,7 +544,7 @@
         <source>Map. Click or tap to drop your pin, or use the arrow keys to move it and plus and minus to zoom.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/ui/world-map.ts</context>
-          <context context-type="linenumber">136</context>
+          <context context-type="linenumber">140</context>
         </context-group>
         <note priority="1" from="description">Accessible name of the interactive map</note>
         <note priority="1" from="meaning">map label</note>
