@@ -5,22 +5,30 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../l10n/l10n_context.dart';
 import '../../domain/round_photo.dart';
+import '../../domain/score.dart';
 import 'red_card_drop.dart';
+import 'score_breakdown.dart';
 
 /// The answer for a photo whose guess is over, with the button that moves on.
 /// Only built after the guess ends, because the title and description name the
-/// match. When [timedOut], a red "Time's up" heading and a red card replace
+/// match. It also shows how the guess scored. When [timedOut], a red "Time's up" heading and a red card replace
 /// "The answer" and the player must tap [nextLabel] themselves.
 class RevealCard extends StatelessWidget {
   const RevealCard({
     super.key,
     required this.photo,
+    required this.score,
+    required this.pointsBefore,
     required this.timedOut,
     required this.nextLabel,
     required this.onNext,
   });
 
   final RoundPhoto photo;
+  final PhotoScore score;
+
+  /// Points the round had earned before this photo.
+  final int pointsBefore;
   final bool timedOut;
   final String nextLabel;
   final VoidCallback onNext;
@@ -80,6 +88,11 @@ class RevealCard extends StatelessWidget {
                 Text(
                   photo.description,
                   style: text.bodySmall?.copyWith(color: colors.inkMuted),
+                ),
+                const SizedBox(height: AppSpacing.space2),
+                ScoreBreakdown(
+                  score: score,
+                  roundTotal: pointsBefore + score.points,
                 ),
                 const SizedBox(height: AppSpacing.space3),
                 AppButton(label: nextLabel, onPressed: onNext),

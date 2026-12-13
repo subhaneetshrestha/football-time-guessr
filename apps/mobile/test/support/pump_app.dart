@@ -5,6 +5,7 @@ import 'package:football_time_guessr/core/clock.dart';
 import 'package:football_time_guessr/features/reminders/presentation/controllers/reminder_controller.dart';
 import 'package:football_time_guessr/core/telemetry/telemetry.dart';
 
+import 'fake_map_surface.dart';
 import 'fake_reminders.dart';
 import 'fake_round.dart';
 
@@ -24,6 +25,7 @@ class TestClock {
 Future<void> pumpRound(
   WidgetTester tester, {
   Clock? clock,
+  FakeMapSurface? map,
   ReminderController? reminders,
   Telemetry telemetry = const NoopTelemetry(),
 }) async {
@@ -34,6 +36,7 @@ Future<void> pumpRound(
     FootballTimeGuessrApp(
       repository: FakeRepository([fakeRound]),
       reminders: reminders ?? fakeReminderController(),
+      mapSurfaceBuilder: (map ?? FakeMapSurface()).build,
       clock: clock ?? DateTime.now,
       telemetry: telemetry,
     ),

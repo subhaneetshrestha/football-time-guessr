@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:football_time_guessr/features/daily_round/presentation/widgets/photo_viewer.dart';
 
+import '../../../support/fake_map_surface.dart';
 import '../../../support/pump_app.dart';
 
 Finder get _viewer => find.byType(PhotoViewer);
@@ -99,13 +100,13 @@ void main() {
   });
 
   testWidgets('a new photo starts unzoomed', (tester) async {
-    await pumpRound(tester);
+    final map = FakeMapSurface();
+    await pumpRound(tester, map: map);
     await _doubleTap(tester);
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('250%'), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel(mapLabel));
-    await tester.pump();
+    await map.tap(tester);
     await tester.tap(find.text('Lock in guess'));
     await tester.pump();
     await tester.tap(find.text('Next photo'));

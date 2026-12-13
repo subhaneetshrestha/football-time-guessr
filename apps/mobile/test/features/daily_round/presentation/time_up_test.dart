@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:football_time_guessr/features/daily_round/domain/guess_duration.dart';
 
+import '../../../support/fake_map_surface.dart';
 import '../../../support/pump_app.dart';
 
 const _tick = Duration(milliseconds: 250);
@@ -27,9 +28,9 @@ void main() {
     tester,
   ) async {
     final clock = TestClock();
-    await pumpRound(tester, clock: clock.call);
-    await tester.tap(find.bySemanticsLabel(mapLabel));
-    await tester.pump();
+    final map = FakeMapSurface();
+    await pumpRound(tester, clock: clock.call, map: map);
+    await map.tap(tester);
 
     await _runOut(tester, clock);
 
@@ -78,9 +79,9 @@ void main() {
     tester,
   ) async {
     final clock = TestClock();
-    await pumpRound(tester, clock: clock.call);
-    await tester.tap(find.bySemanticsLabel(mapLabel));
-    await tester.pump();
+    final map = FakeMapSurface();
+    await pumpRound(tester, clock: clock.call, map: map);
+    await map.tap(tester);
     await tester.tap(find.text('Lock in guess'));
     await tester.pump();
 

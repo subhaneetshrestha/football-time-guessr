@@ -7,11 +7,13 @@ import '../../domain/guess_duration.dart';
 import '../../domain/round_photo.dart';
 import '../controllers/daily_round_state.dart';
 import '../controllers/round_phase.dart';
+import '../controllers/round_scoring.dart';
 import 'gloom_backdrop.dart';
 import 'guess_actions.dart';
 import 'photo_heading.dart';
 import 'photo_panel.dart';
-import 'pitch_map.dart';
+import 'map/map_surface.dart';
+import 'map/world_map.dart';
 import 'reveal_card.dart';
 import 'round_ticker.dart';
 import 'round_tracker.dart';
@@ -23,6 +25,7 @@ class PlayingView extends StatefulWidget {
   const PlayingView({
     super.key,
     required this.state,
+    required this.mapSurfaceBuilder,
     required this.onTick,
     required this.onPin,
     required this.onYear,
@@ -33,6 +36,7 @@ class PlayingView extends StatefulWidget {
   });
 
   final DailyRoundPlaying state;
+  final MapSurfaceBuilder mapSurfaceBuilder;
   final VoidCallback onTick;
   final ValueChanged<GeoPoint> onPin;
   final ValueChanged<int> onYear;
@@ -104,7 +108,7 @@ class _PlayingViewState extends State<PlayingView> {
         onYear: widget.onYear,
         actions: GuessActions(hasPin: pin != null, onLockIn: widget.onLockIn),
       ),
-      Settled(:final timedOut) => (
+      Settled(:final timedOut) && final Settled settled => (
         caption: photo.title,
         remaining: null,
         answer: photo,
@@ -112,6 +116,8 @@ class _PlayingViewState extends State<PlayingView> {
         onYear: null,
         actions: RevealCard(
           photo: photo,
+          score: scoreSettled(photo, settled),
+          pointsBefore: totalPoints(scoreResults(round, state.results)),
           timedOut: timedOut,
           nextLabel: nextLabel,
           onNext: widget.onNext,
@@ -152,7 +158,8 @@ class _PlayingViewState extends State<PlayingView> {
                 guessTime: guessDuration,
               ),
               const SizedBox(height: AppSpacing.space4),
-              PitchMap(
+              WorldMap(
+                surfaceBuilder: widget.mapSurfaceBuilder,
                 pin: phase.pin,
                 answer: answer?.location,
                 onPinPlaced: onPin,

@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:football_time_guessr/features/daily_round/presentation/widgets/photo_viewer.dart';
 
+import '../../../support/fake_map_surface.dart';
 import '../../../support/fake_telemetry.dart';
 import '../../../support/pump_app.dart';
 
@@ -44,10 +45,10 @@ void main() {
 
   testWidgets('tapping Lock in reports guess_locked_in', (tester) async {
     final telemetry = FakeTelemetry();
-    await pumpRound(tester, telemetry: telemetry);
+    final map = FakeMapSurface();
+    await pumpRound(tester, telemetry: telemetry, map: map);
 
-    await tester.tap(find.bySemanticsLabel(mapLabel));
-    await tester.pump();
+    await map.tap(tester);
     await tester.tap(find.text('Lock in guess'));
     await tester.pump();
 
