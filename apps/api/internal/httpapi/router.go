@@ -25,6 +25,8 @@ func NewRouter(c rounds.Catalog, now func() time.Time, db Pinger) http.Handler {
 	mux.HandleFunc("GET /healthz", health)
 	mux.HandleFunc("GET /readyz", ready(db))
 	mux.HandleFunc("GET /rounds/daily", dailyRound(c, now))
+	mux.HandleFunc("GET /rounds/archive", archive(now))
+	mux.HandleFunc("GET /rounds/{number}", pastRound(c, now))
 	return withLogging(mux)
 }
 
@@ -57,4 +59,9 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.WriteHeader(status)
 	// The status line is already sent, so a write error only means the client went away.
 	_ = json.NewEncoder(w).Encode(v)
+}
+
+func writePublicJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	writeJSON(w, status, v)
 }
