@@ -2,6 +2,7 @@ package rounds
 
 import (
 	"encoding/json"
+	"errors"
 	"reflect"
 	"strings"
 	"testing"
@@ -48,7 +49,7 @@ func TestFrozenRoundTrip(t *testing.T) {
 		if err := json.Unmarshal(raw, &back); err != nil {
 			t.Fatal(err)
 		}
-		got, err := back.Round("https://bucket.test")
+		got, err := back.Round(func(p FrozenPhoto) (string, error) { return "https://bucket.test/" + p.Image, nil })
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -59,6 +60,26 @@ func TestFrozenRoundTrip(t *testing.T) {
 		if !reflect.DeepEqual(got, want) {
 			t.Errorf("round %d did not survive freezing\n got %+v\nwant %+v", n, got, want)
 		}
+	}
+}
+
+func TestFrozenRoundPropagatesImageError(t *testing.T) {
+	f, err := Freeze(Pick(testCatalog(t), 3))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.Round(func(FrozenPhoto) (string, error) { return "", errors.New("no signing") }); err == nil {
+		t.Error("Round succeeded although an image URL failed")
+	}
+}
+
+func TestCatalogPhoto(t *testing.T) {
+	c := testCatalog(t)
+	if p, ok := c.Photo("Q007"); !ok || p.ID != "Q007" {
+		t.Errorf("Photo(Q007) = %+v, %v", p, ok)
+	}
+	if _, ok := c.Photo("nope"); ok {
+		t.Error("found a photo that is not in the catalog")
 	}
 }
 
@@ -81,7 +102,7 @@ func TestFrozenRoundRejects(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			f := good
 			tc.mutate(&f)
-			if _, err := f.Round("https://bucket.test"); err == nil || !strings.Contains(err.Error(), tc.want) {
+			if _, err := f.Round(func(p FrozenPhoto) (string, error) { return "u", nil }); err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Errorf("err = %v, want it to mention %q", err, tc.want)
 			}
 		})

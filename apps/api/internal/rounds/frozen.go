@@ -74,26 +74,40 @@ func Freeze(r Round) (Frozen, error) {
 	return f, nil
 }
 
-// Round turns f back into a Round, serving each image from imageBase (no trailing slash).
-// It rejects a manifest from a format this code doesn't know.
-func (f Frozen) Round(imageBase string) (Round, error) {
+// Validate rejects a manifest from a format this code doesn't know or one that can't
+// make a round.
+func (f Frozen) Validate() error {
 	if f.Version != FrozenVersion {
-		return Round{}, fmt.Errorf("unsupported frozen round version %d", f.Version)
+		return fmt.Errorf("unsupported frozen round version %d", f.Version)
 	}
 	if f.Number < 1 || len(f.Photos) == 0 {
-		return Round{}, errors.New("frozen round has no number or no photos")
+		return errors.New("frozen round has no number or no photos")
+	}
+	for _, p := range f.Photos {
+		if p.Image == "" {
+			return fmt.Errorf("frozen photo %s has no image", p.ID)
+		}
+	}
+	return nil
+}
+
+// Round turns f back into a Round. imageURL gives the URL that serves a photo's image.
+func (f Frozen) Round(imageURL func(FrozenPhoto) (string, error)) (Round, error) {
+	if err := f.Validate(); err != nil {
+		return Round{}, err
 	}
 	r := Round{Number: f.Number, Date: f.Number.Day(), Timeline: f.Timeline, Photos: make([]RoundPhoto, len(f.Photos))}
 	for i, p := range f.Photos {
-		if p.Image == "" {
-			return Round{}, fmt.Errorf("frozen photo %s has no image", p.ID)
+		u, err := imageURL(p)
+		if err != nil {
+			return Round{}, fmt.Errorf("image of %s: %w", p.ID, err)
 		}
 		r.Photos[i] = RoundPhoto{
 			Photo: Photo{
 				ID:            p.ID,
 				Title:         p.Title,
 				Description:   p.Description,
-				ImageURL:      imageBase + "/" + p.Image,
+				ImageURL:      u,
 				TakenAt:       p.TakenAt,
 				DatePrecision: p.DatePrecision,
 				Location:      p.Location,

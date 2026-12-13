@@ -15,7 +15,7 @@ import (
 func routerOn(t *testing.T, n rounds.Number) http.Handler {
 	t.Helper()
 	now := func() time.Time { return n.Day().Add(9 * time.Hour) }
-	return NewRouter(testCatalog(t), now, nil)
+	return NewRouter(testCatalog(t), now, nil, nil)
 }
 
 func get(t *testing.T, h http.Handler, path string) *httptest.ResponseRecorder {
