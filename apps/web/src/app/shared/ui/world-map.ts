@@ -49,7 +49,8 @@ const GUESS_PIN_SVG = `<svg viewBox="-17 -44 34 46" width="41" height="55" aria-
 </svg>`;
 const ANSWER_FLAG_SVG = `<svg viewBox="-26 -42 52 46" width="73" height="64" aria-hidden="true">
   <ellipse rx="6" ry="2.5" fill="var(--scoreboard)" opacity="0.5" />
-  <path d="M0 0V-38" stroke="var(--chalk)" stroke-width="3" stroke-linecap="round" />
+  <path d="M0 0V-38" stroke="var(--scoreboard)" stroke-width="5" stroke-linecap="round" />
+  <path d="M0 0V-38" stroke="var(--chalk)" stroke-width="2.5" stroke-linecap="round" />
   <path d="M1.5 -38H24L17 -30.5L24 -23H1.5Z" fill="var(--corner-flag)" stroke="var(--scoreboard)" stroke-width="1.8" stroke-linejoin="round" />
 </svg>`;
 
@@ -102,7 +103,8 @@ function syncMarker(
       } @else {
         <button
           type="button"
-          class="font-rounded text-label bg-chalk text-ink border-line absolute top-3 right-3 cursor-pointer rounded-sm border-2 px-2 py-1 shadow-card"
+          class="font-rounded text-label border-line absolute top-3 right-3 cursor-pointer rounded-sm border-2 px-2 py-1 shadow-card"
+          [class]="isGlobe() ? 'bg-yellow-card text-on-yellow' : 'bg-chalk text-ink'"
           [attr.aria-pressed]="isGlobe()"
           i18n="button|Toggle between the 3D globe and the flat map@@mapGlobeToggle"
           (click)="toggleProjection()"
@@ -110,11 +112,13 @@ function syncMarker(
           Globe view
         </button>
       }
-      <p
-        class="font-rounded text-label bg-yellow-card text-on-yellow pointer-events-none absolute top-3 left-3 -rotate-2 rounded-sm px-2 py-1"
-      >
-        {{ hint }}
-      </p>
+      @if (!locked()) {
+        <p
+          class="font-rounded text-label bg-yellow-card text-on-yellow pointer-events-none absolute top-3 left-3 -rotate-2 rounded-sm px-2 py-1"
+        >
+          {{ hint }}
+        </p>
+      }
     </div>
   `,
 })
