@@ -7,6 +7,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/daily-round/daily-round').then((m) => m.DailyRoundPage),
   },
   {
+    path: 'archive',
+    loadComponent: () => import('./features/archive/archive').then((m) => m.ArchivePage),
+  },
+  {
     path: 'archive/:number',
     loadComponent: () => import('./features/daily-round/daily-round').then((m) => m.DailyRoundPage),
   },
