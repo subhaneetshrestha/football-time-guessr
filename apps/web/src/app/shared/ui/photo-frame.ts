@@ -7,6 +7,7 @@ import {
   inject,
   input,
   linkedSignal,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -134,6 +135,7 @@ function zoomAround(lens: Lens, zoom: number, u: number, v: number): Lens {
           [attr.href]="link().href"
           [attr.target]="link().target"
           [attr.rel]="link().rel"
+          (click)="openSource()"
         >
           {{ credit().license }}
         </a>
@@ -151,6 +153,10 @@ export class PhotoFrame {
    * link stays plain text until the answer is out.
    */
   readonly linked = input(false);
+  /** The player zoomed the photo in, or opened it full screen. */
+  readonly zoomOpened = output();
+  /** The player followed the licence link to the photo's source. */
+  readonly sourceOpened = output();
 
   private readonly document = inject(DOCUMENT);
   private readonly viewer = viewChild.required<ElementRef<HTMLElement>>('viewer');
@@ -189,9 +195,15 @@ export class PhotoFrame {
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
     const u = (event.clientX - box.left) / box.width - 0.5;
     const v = (event.clientY - box.top) / box.height - 0.5;
+    const wasZoomed = this.zoomed();
     this.lens.update((lens) =>
       zoomAround(lens, lens.zoom * Math.exp(-event.deltaY * ZOOM_PER_PIXEL), u, v),
     );
+    if (!wasZoomed && this.zoomed()) this.zoomOpened.emit();
+  }
+
+  protected openSource(): void {
+    if (this.linked()) this.sourceOpened.emit();
   }
 
   protected grab(event: PointerEvent): void {
@@ -230,7 +242,9 @@ export class PhotoFrame {
 
   /** Entering or leaving full screen starts from the whole photo, not the old zoom. */
   protected syncFullscreen(): void {
+    const wasFullscreen = this.fullscreen();
     this.fullscreen.set(this.document.fullscreenElement === this.viewer().nativeElement);
     this.lens.set(RESTING);
+    if (!wasFullscreen && this.fullscreen()) this.zoomOpened.emit();
   }
 }
