@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/clock.dart';
+import '../../../../core/telemetry/telemetry.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/l10n_context.dart';
 import '../../domain/daily_round_repository.dart';
@@ -18,10 +19,12 @@ class DailyRoundScreen extends StatefulWidget {
     super.key,
     required this.repository,
     this.clock = DateTime.now,
+    this.telemetry = const NoopTelemetry(),
   });
 
   final DailyRoundRepository repository;
   final Clock clock;
+  final Telemetry telemetry;
 
   @override
   State<DailyRoundScreen> createState() => _DailyRoundScreenState();
@@ -31,6 +34,7 @@ class _DailyRoundScreenState extends State<DailyRoundScreen> {
   late final DailyRoundController _controller = DailyRoundController(
     widget.repository,
     clock: widget.clock,
+    telemetry: widget.telemetry,
   )..load();
 
   @override
@@ -70,7 +74,7 @@ class _DailyRoundScreenState extends State<DailyRoundScreen> {
             ),
             DailyRoundFailed(:final failure) => FailureView(
               failure: failure,
-              onRetry: _controller.load,
+              onRetry: _controller.retry,
             ),
             final DailyRoundPlaying playing => PlayingView(
               state: playing,
@@ -79,6 +83,8 @@ class _DailyRoundScreenState extends State<DailyRoundScreen> {
               onYear: _controller.setYear,
               onLockIn: _controller.lockIn,
               onNext: _controller.next,
+              onPhotoZoomed: _controller.photoZoomed,
+              onAttributionOpened: _controller.attributionOpened,
             ),
             DailyRoundFinished(:final round) => FullTimeView(round: round),
           },

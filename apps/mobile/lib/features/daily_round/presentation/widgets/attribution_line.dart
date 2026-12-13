@@ -16,6 +16,7 @@ class AttributionLine extends StatefulWidget {
     required this.attribution,
     required this.settled,
     this.openUrl = openExternalUrl,
+    this.onOpened,
   });
 
   final Attribution attribution;
@@ -25,6 +26,9 @@ class AttributionLine extends StatefulWidget {
 
   /// Opens the source page. Tests pass a fake.
   final UrlOpener openUrl;
+
+  /// Called when the player taps the source link.
+  final VoidCallback? onOpened;
 
   @override
   State<AttributionLine> createState() => _AttributionLineState();
@@ -42,6 +46,7 @@ class _AttributionLineState extends State<AttributionLine> {
   Future<void> _openSource() async {
     final url = widget.attribution.sourceUrl;
     if (url == null) return;
+    widget.onOpened?.call();
     final opened = await widget.openUrl(url);
     if (opened || !mounted) return;
     ScaffoldMessenger.maybeOf(context)

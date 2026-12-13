@@ -28,6 +28,8 @@ class PlayingView extends StatefulWidget {
     required this.onYear,
     required this.onLockIn,
     required this.onNext,
+    required this.onPhotoZoomed,
+    required this.onAttributionOpened,
   });
 
   final DailyRoundPlaying state;
@@ -36,6 +38,8 @@ class PlayingView extends StatefulWidget {
   final ValueChanged<int> onYear;
   final VoidCallback onLockIn;
   final VoidCallback onNext;
+  final VoidCallback onPhotoZoomed;
+  final VoidCallback onAttributionOpened;
 
   @override
   State<PlayingView> createState() => _PlayingViewState();
@@ -135,6 +139,8 @@ class _PlayingViewState extends State<PlayingView> {
                 number: state.index + 1,
                 caption: caption,
                 settled: answer != null,
+                onZoomed: widget.onPhotoZoomed,
+                onAttributionOpened: widget.onAttributionOpened,
                 onZoomedGrab: (grabbed) =>
                     setState(() => _photoGrabbed = grabbed),
               ),
