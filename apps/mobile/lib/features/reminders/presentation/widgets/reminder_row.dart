@@ -8,8 +8,6 @@ import '../../domain/reminder_time.dart';
 import '../controllers/reminder_controller.dart';
 import '../controllers/reminder_notice.dart';
 
-/// Offers the daily-round reminder, then lets the player move it or switch it
-/// off and on. Shown once a round is finished.
 class ReminderRow extends StatelessWidget {
   const ReminderRow({super.key, required this.controller});
 

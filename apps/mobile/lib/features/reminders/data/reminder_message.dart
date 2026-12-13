@@ -1,4 +1,3 @@
-/// The localized words on a reminder notification.
 class ReminderMessage {
   const ReminderMessage({
     required this.channelName,

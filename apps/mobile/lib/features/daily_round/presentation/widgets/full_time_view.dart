@@ -6,7 +6,7 @@ import '../../../reminders/presentation/controllers/reminder_controller.dart';
 import '../../../reminders/presentation/widgets/reminder_row.dart';
 import '../../domain/daily_round.dart';
 
-/// Shown after the last photo, with the offer to be reminded of the next round.
+/// Shown after the last photo.
 class FullTimeView extends StatelessWidget {
   const FullTimeView({super.key, required this.round, required this.reminders});
 

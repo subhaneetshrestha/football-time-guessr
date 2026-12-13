@@ -9,7 +9,6 @@ class ReminderTime {
     return ReminderTime._(hour, minute);
   }
 
-  /// 09:00, the time offered before the player picks one.
   static const defaultTime = ReminderTime._(9, 0);
 
   /// The time stored as [hour] * 60 + [minute], or null when [minutes] is not

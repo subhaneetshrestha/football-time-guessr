@@ -6,7 +6,6 @@ import 'package:football_time_guessr/features/reminders/domain/reminder_time.dar
 
 import '../../../support/tz_zone.dart';
 
-/// Every case plans in a named zone, so none depends on the machine's zone.
 void main() {
   setUpAll(TzZone.initialize);
 
@@ -98,8 +97,6 @@ void main() {
         zone: TzZone('Asia/Tokyo'),
       );
 
-      // 08:00 JST on the 13th is 23:00 UTC on the 12th, the round just
-      // finished, so it is skipped and the next one is 23:00 UTC on the 13th.
       expect(plan.first.fireAtUtc, DateTime.utc(2026, 12, 13, 23));
       expect(plan, hasLength(6));
     });
@@ -194,8 +191,7 @@ void main() {
 
       expect(morning.map((r) => r.id).toSet(), hasLength(morning.length));
       expect(plan(DateTime.utc(2026, 12, 12, 7)), morning);
-      expect(morning.first.id, 20799); // 2026-12-12, days since 1970-01-01
-      // Tomorrow's plan reuses the ids of the days it shares with today's.
+      expect(morning.first.id, 20799);
       expect(
         later.map((r) => r.id),
         morning.map((r) => r.id).skip(1).followedBy([morning.last.id + 1]),

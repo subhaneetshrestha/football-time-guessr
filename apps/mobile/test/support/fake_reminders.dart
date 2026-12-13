@@ -7,7 +7,6 @@ import 'package:football_time_guessr/features/reminders/presentation/controllers
 
 import 'tz_zone.dart';
 
-/// Records what would be scheduled. Permission answers [grantPermission].
 class FakeScheduler implements ReminderScheduler {
   FakeScheduler({this.grantPermission = true});
 
@@ -15,10 +14,8 @@ class FakeScheduler implements ReminderScheduler {
   bool failToSchedule = false;
   int permissionRequests = 0;
 
-  /// Every `replaceAll` call, oldest first.
   final List<List<PlannedReminder>> replacements = [];
 
-  /// What is scheduled now.
   List<PlannedReminder> get scheduled =>
       replacements.isEmpty ? const [] : replacements.last;
 
@@ -59,8 +56,6 @@ class FakeReminderStore implements ReminderStore {
       lastFinished = utcDate;
 }
 
-/// A controller on fakes, planning in UTC at 2026-12-12 07:00 UTC unless told
-/// otherwise.
 ReminderController fakeReminderController({
   FakeScheduler? scheduler,
   FakeReminderStore? store,

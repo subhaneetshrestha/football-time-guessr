@@ -38,11 +38,8 @@ class ReminderController extends ChangeNotifier {
 
   ReminderNotice get notice => _notice;
 
-  /// Loads the choice and the last finished round, plans, and replaces the
-  /// scheduled reminders. Call on app start.
   Future<void> sync() => _enqueue(() async {});
 
-  /// Records [roundDate] (a UTC date) as finished, so its reminder is skipped.
   Future<void> roundFinished(DateTime roundDate) =>
       _enqueue(() => _store.saveLastFinishedRound(roundDate));
 
@@ -78,7 +75,6 @@ class ReminderController extends ChangeNotifier {
       await change();
       await _replan();
     });
-    // A failed change reaches its caller through the returned future; the next one still runs.
     _queue = run.then((_) {}, onError: (_) {});
     return run;
   }

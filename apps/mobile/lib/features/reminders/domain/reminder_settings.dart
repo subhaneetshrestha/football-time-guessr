@@ -1,10 +1,8 @@
 import 'reminder_time.dart';
 
-/// What the player chose about reminders.
 sealed class ReminderSettings {
   const ReminderSettings();
 
-  /// The time reminders fire at, or would once turned on.
   ReminderTime get time;
 }
 
@@ -26,7 +24,6 @@ final class RemindersOff extends ReminderSettings {
   final ReminderTime time;
 }
 
-/// A reminder fires every day at [time].
 final class RemindersOn extends ReminderSettings {
   const RemindersOn(this.time);
 

@@ -36,8 +36,6 @@ Future<void> main() async {
   );
 }
 
-/// The reminder text in the device language, falling back to English. There
-/// is no widget tree to read it from when a reminder is scheduled.
 Future<ReminderMessage> _reminderMessage() async {
   final locale = basicLocaleListResolution([
     PlatformDispatcher.instance.locale,

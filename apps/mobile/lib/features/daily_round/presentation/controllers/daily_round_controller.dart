@@ -27,7 +27,6 @@ class DailyRoundController extends ChangeNotifier {
   /// The time source every deadline is measured against.
   final Clock clock;
 
-  /// Called once each time the player plays the last photo.
   final void Function(DailyRound round)? onRoundFinished;
 
   DailyRoundState _progress = const DailyRoundLoading();

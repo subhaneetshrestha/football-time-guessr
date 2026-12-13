@@ -2,7 +2,6 @@ import 'package:football_time_guessr/features/reminders/domain/local_zone.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-/// A named IANA zone, so planner tests give the same answer on every machine.
 final class TzZone implements LocalZone {
   TzZone(String name) : _location = tz.getLocation(name);
 

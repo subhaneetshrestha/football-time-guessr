@@ -8,8 +8,6 @@ import '../domain/reminder_failure.dart';
 import '../domain/reminder_scheduler.dart';
 import 'reminder_message.dart';
 
-/// Schedules reminders with `flutter_local_notifications`: local alarms, no
-/// server and no push. [messages] supplies the localized text when scheduling.
 class LocalNotificationsReminderScheduler implements ReminderScheduler {
   LocalNotificationsReminderScheduler({
     required this._plugin,
@@ -23,9 +21,6 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
   final Future<ReminderMessage> Function() _messages;
   Future<void>? _initialized;
 
-  /// Sets the plugin up on first use. No permission is requested here: on iOS
-  /// every `request*Permission` flag is off, so the prompt waits for
-  /// [requestPermission].
   Future<void> _ensureInitialized() => _initialized ??= _initialize();
 
   Future<void> _initialize() async {

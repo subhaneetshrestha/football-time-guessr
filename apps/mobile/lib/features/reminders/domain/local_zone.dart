@@ -1,6 +1,3 @@
-/// The player's time zone, as far as planning reminders needs it.
-///
-/// A seam so tests can plan in a fixed zone instead of the machine's.
 abstract interface class LocalZone {
   /// The calendar date at [instant] in this zone, as a UTC midnight.
   DateTime dateAt(DateTime instant);
@@ -15,7 +12,6 @@ abstract interface class LocalZone {
   });
 }
 
-/// The zone the device is set to.
 final class SystemZone implements LocalZone {
   const SystemZone();
 

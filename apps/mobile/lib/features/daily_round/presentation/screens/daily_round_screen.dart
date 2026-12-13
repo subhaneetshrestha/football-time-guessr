@@ -38,7 +38,6 @@ class _DailyRoundScreenState extends State<DailyRoundScreen> {
     onRoundFinished: _recordFinished,
   )..load();
 
-  /// A round's date is a UTC date. One that doesn't parse can't be skipped.
   void _recordFinished(DailyRound round) {
     final date = DateTime.tryParse(round.date);
     if (date == null) return;

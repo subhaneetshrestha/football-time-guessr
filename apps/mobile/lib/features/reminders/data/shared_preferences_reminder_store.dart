@@ -4,8 +4,6 @@ import '../domain/reminder_settings.dart';
 import '../domain/reminder_store.dart';
 import '../domain/reminder_time.dart';
 
-/// Keeps the reminder choice in the platform's key-value store. A value that
-/// is missing or unreadable reads as "never chosen".
 class SharedPreferencesReminderStore implements ReminderStore {
   SharedPreferencesReminderStore(this._prefs);
 

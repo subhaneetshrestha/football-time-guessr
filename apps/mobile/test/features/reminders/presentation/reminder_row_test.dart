@@ -7,7 +7,6 @@ import '../../../support/pump_app.dart';
 
 const _enable = 'Remind me at 9:00 AM';
 
-/// Plays both photos of the fake round to reach the full-time view.
 Future<void> _finishRound(WidgetTester tester) async {
   for (var photo = 0; photo < 2; photo++) {
     await tester.tap(find.bySemanticsLabel(mapLabel));
@@ -63,7 +62,6 @@ void main() {
 
     expect(scheduler.permissionRequests, 1);
     expect(store.settings, isA<RemindersOn>());
-    // Today's round is finished, so a week from now minus that one.
     expect(scheduler.scheduled, hasLength(6));
     expect(find.text(_enable), findsNothing);
     expect(find.text('9:00 AM'), findsOneWidget);

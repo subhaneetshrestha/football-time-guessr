@@ -18,7 +18,6 @@ class FootballTimeGuessrApp extends StatelessWidget {
 
   final DailyRoundRepository repository;
 
-  /// Schedules the daily round reminders the player opts into.
   final ReminderController reminders;
 
   /// The time source guesses are timed against. Tests inject their own.
