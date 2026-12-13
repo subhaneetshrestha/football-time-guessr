@@ -28,12 +28,12 @@ jobs:
       RCLONE_CONFIG_B2_KEY: ${{ secrets.FTG_B2_APPLICATION_KEY }}
       BUCKET: ${{ vars.FTG_B2_BUCKET }}
     steps:
+      - uses: actions/checkout@v7
       - name: Check configuration
         run: |
           test -n "$RCLONE_CONFIG_B2_ACCOUNT" || { echo "::error::FTG_B2_KEY_ID is not set in the production environment"; exit 1; }
           test -n "$RCLONE_CONFIG_B2_KEY" || { echo "::error::FTG_B2_APPLICATION_KEY is not set in the production environment"; exit 1; }
           test -n "$BUCKET" || { echo "::error::The FTG_B2_BUCKET variable is not set"; exit 1; }
-      - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
           go-version-file: apps/api/go.mod
