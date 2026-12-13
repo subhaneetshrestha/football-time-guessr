@@ -6,8 +6,6 @@ import (
 	"time"
 )
 
-// sizedCatalog has n photos whose views fall with the index, so the bands are the
-// consecutive quarters n*i/4 of the index range.
 func sizedCatalog(t *testing.T, n int) Catalog {
 	t.Helper()
 	photos := make([]Photo, n)
@@ -27,12 +25,10 @@ func sizedCatalog(t *testing.T, n int) Catalog {
 	return c
 }
 
-// cycleCatalogs are catalog sizes divisible and not divisible by 4 and by the draw counts.
 var cycleSizes = []int{40, 41, 43, 53, 100, 854}
 
 var drawCounts = [4]int{4, 2, 3, 1}
 
-// roundsPerCycle is how many rounds a band of the catalog's size deals before it reshuffles.
 func roundsPerCycle(total, band int) int {
 	size := (band+1)*total/4 - band*total/4
 	return size / drawCounts[band]
@@ -65,7 +61,6 @@ func TestPickShapeAcrossCatalogs(t *testing.T) {
 	}
 }
 
-// Within one cycle of a band, no photo may come back.
 func TestPickNoRepeatWithinBandCycle(t *testing.T) {
 	for _, size := range cycleSizes {
 		t.Run(fmt.Sprint(size), func(t *testing.T) {
@@ -95,10 +90,6 @@ func TestPickNoRepeatWithinBandCycle(t *testing.T) {
 	}
 }
 
-// No photo may appear on two consecutive days, including across a cycle boundary. The
-// span covers at least three cycles of the longest band, and a band reshuffles a
-// different number of rounds in, so this exercises boundaries where the played last
-// round differs from the freshly shuffled one.
 func TestPickNoSharedPhotoBetweenConsecutiveRounds(t *testing.T) {
 	for _, size := range cycleSizes {
 		t.Run(fmt.Sprint(size), func(t *testing.T) {
@@ -125,7 +116,6 @@ func TestPickNoSharedPhotoBetweenConsecutiveRounds(t *testing.T) {
 	}
 }
 
-// Rounds before round 1 are not served, but Pick must still answer for them.
 func TestPickBeforeFirstRound(t *testing.T) {
 	c := sizedCatalog(t, 854)
 	for _, n := range []Number{0, -1, -53, -1000, -100000} {
@@ -141,7 +131,6 @@ func TestPickEmbeddedCatalog(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// 854 photos: bands of 213 or 214, so easy cycles every 53 rounds.
 	prev := Pick(c, 1)
 	for n := Number(2); n <= 3*53+10; n++ {
 		cur := Pick(c, n)

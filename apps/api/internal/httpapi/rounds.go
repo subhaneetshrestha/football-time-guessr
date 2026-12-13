@@ -44,7 +44,6 @@ type attributionJSON struct {
 	SourceURL string `json:"sourceUrl"`
 }
 
-// roundBody maps a round to its response shape. Every endpoint that serves a round uses it.
 func roundBody(r rounds.Round) roundResponse {
 	resp := roundResponse{
 		Date:     r.Date.Format(time.DateOnly),
@@ -87,7 +86,6 @@ type archiveResponse struct {
 	Rounds []archiveEntryJSON `json:"rounds"`
 }
 
-// archive lists the past rounds, newest first. Today's round is not past, so it is left out.
 func archive(now func() time.Time) http.HandlerFunc {
 	return func(w http.ResponseWriter, _ *http.Request) {
 		today := rounds.NumberOn(now())
@@ -99,8 +97,6 @@ func archive(now func() time.Time) http.HandlerFunc {
 	}
 }
 
-// pastRound serves one past round. Today's round comes only from /rounds/daily and a future
-// round is never served.
 func pastRound(c rounds.Catalog, now func() time.Time) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		v, err := strconv.Atoi(r.PathValue("number"))

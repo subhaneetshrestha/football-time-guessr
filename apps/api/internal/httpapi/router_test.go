@@ -16,7 +16,6 @@ import (
 	"football-time-guessr/api/internal/rounds"
 )
 
-// update rewrites the golden file: go test ./internal/httpapi -run Golden -update
 var update = flag.Bool("update", false, "rewrite testdata golden files")
 
 func testCatalog(t *testing.T) rounds.Catalog {
@@ -41,7 +40,6 @@ func testCatalog(t *testing.T) rounds.Catalog {
 	return c
 }
 
-// dayNow is round 20 (2027-01-02).
 var dayNow = time.Date(2027, 1, 2, 9, 0, 0, 0, time.UTC)
 
 func newTestRouter(t *testing.T) http.Handler {

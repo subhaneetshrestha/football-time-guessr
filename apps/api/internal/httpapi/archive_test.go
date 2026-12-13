@@ -12,7 +12,6 @@ import (
 	"football-time-guessr/api/internal/rounds"
 )
 
-// routerOn serves the test catalog on the UTC day of round n.
 func routerOn(t *testing.T, n rounds.Number) http.Handler {
 	t.Helper()
 	now := func() time.Time { return n.Day().Add(9 * time.Hour) }
@@ -88,7 +87,6 @@ func TestRoundByNumber(t *testing.T) {
 			if got := rec.Header().Get("Access-Control-Allow-Origin"); got != "*" {
 				t.Errorf("Access-Control-Allow-Origin = %q", got)
 			}
-			// The same round served as that day's daily round must give identical bytes.
 			daily := get(t, routerOn(t, n), "/rounds/daily")
 			if rec.Body.String() != daily.Body.String() {
 				t.Errorf("round %d differs from its daily body:\n got: %s\nwant: %s", n, rec.Body, daily.Body)

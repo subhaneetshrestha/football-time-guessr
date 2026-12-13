@@ -61,7 +61,6 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-// writePublicJSON is writeJSON for the public, read-only round data, which any origin may read.
 func writePublicJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	writeJSON(w, status, v)
