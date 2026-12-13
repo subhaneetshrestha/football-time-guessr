@@ -9,9 +9,6 @@ import (
 // TestPickGolden pins the exact rounds the embedded catalog gives for fixed round numbers, so a
 // refactor of banding or ranking cannot change which photos players get. Regenerate the
 // expectations only when catalog.json or the picking rules change on purpose.
-//
-// These expectations were regenerated on purpose: the picking rule changed from a PCG
-// draw seeded by date to no-repeat cycles per band, keyed by round number.
 func TestPickGolden(t *testing.T) {
 	c, err := Embedded()
 	if err != nil {
