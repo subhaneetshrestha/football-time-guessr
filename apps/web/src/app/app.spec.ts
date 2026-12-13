@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { provideTelemetry } from './core/telemetry/provide-telemetry';
 import { routes } from './app.routes';
 import { Styleguide } from './features/styleguide/styleguide';
 import { provideHttpClient } from '@angular/common/http';
@@ -45,7 +46,12 @@ describe('Styleguide page', () => {
 describe('Routing', () => {
   it('lands on the daily round from the root URL', async () => {
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter(routes),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTelemetry(),
+      ],
     });
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/');

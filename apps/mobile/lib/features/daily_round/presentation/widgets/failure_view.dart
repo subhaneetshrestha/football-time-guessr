@@ -29,7 +29,7 @@ class FailureView extends StatelessWidget {
             ),
             Text(
               switch (failure) {
-                NetworkFailure() => l10n.failureNetwork,
+                NetworkFailure() || ServerFailure() => l10n.failureNetwork,
                 InvalidDataFailure() => l10n.failureInvalidData,
               },
               textAlign: TextAlign.center,
