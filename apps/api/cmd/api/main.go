@@ -13,6 +13,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"football-time-guessr/api/internal/archive"
 	"football-time-guessr/api/internal/httpapi"
 	"football-time-guessr/api/internal/rounds"
 )
@@ -39,10 +40,16 @@ func main() {
 		slog.Warn("DATABASE_URL not set; running without a database")
 	}
 
+	frozen, err := newArchive()
+	if err != nil {
+		slog.Error("configuring archive", "err", err)
+		os.Exit(1)
+	}
+
 	addr := envOr("HOST", "") + ":" + envOr("PORT", "8080")
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           httpapi.NewRouter(catalog, time.Now, db),
+		Handler:           httpapi.NewRouter(catalog, time.Now, db, frozen),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
@@ -107,4 +114,22 @@ func envOr(key, fallback string) string {
 		return v
 	}
 	return fallback
+}
+
+func newArchive() (httpapi.FrozenRounds, error) {
+	cfg := archive.Config{
+		KeyID:  os.Getenv("B2_KEY_ID"),
+		Key:    os.Getenv("B2_APPLICATION_KEY"),
+		Bucket: os.Getenv("B2_BUCKET"),
+		APIURL: os.Getenv("B2_API_URL"),
+	}
+	if cfg.KeyID == "" || cfg.Key == "" || cfg.Bucket == "" {
+		slog.Warn("B2_KEY_ID, B2_APPLICATION_KEY and B2_BUCKET are not all set; rounds always come from the catalog")
+		return nil, nil
+	}
+	client, err := archive.New(cfg)
+	if err != nil {
+		return nil, err
+	}
+	return client, nil
 }

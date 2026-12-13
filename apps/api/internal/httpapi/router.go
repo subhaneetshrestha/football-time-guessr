@@ -15,18 +15,28 @@ type Pinger interface {
 	Ping(ctx context.Context) error
 }
 
+// FrozenRounds serves rounds frozen in the archive. Round reports false, with a nil error,
+// when a round is not frozen. ImageURL turns an image key into a URL a browser can load.
+type FrozenRounds interface {
+	Round(ctx context.Context, n rounds.Number) (rounds.Frozen, bool, error)
+	ImageURL(ctx context.Context, key string) (string, error)
+}
+
 // readyTimeout covers waking the free Koyeb database from sleep.
 const readyTimeout = 10 * time.Second
 
 // NewRouter serves the API. now supplies the current time so tests control the date.
 // db may be nil when no database is configured; /readyz then reports it unavailable.
-func NewRouter(c rounds.Catalog, now func() time.Time, db Pinger) http.Handler {
+// frozen may be nil; rounds then always come from the catalog. When it is set, a frozen
+// round wins and the catalog is the fallback.
+func NewRouter(c rounds.Catalog, now func() time.Time, db Pinger, frozen FrozenRounds) http.Handler {
+	src := roundSource{catalog: c, frozen: frozen}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", health)
 	mux.HandleFunc("GET /readyz", ready(db))
-	mux.HandleFunc("GET /rounds/daily", dailyRound(c, now))
+	mux.HandleFunc("GET /rounds/daily", dailyRound(src, now))
 	mux.HandleFunc("GET /rounds/archive", archive(now))
-	mux.HandleFunc("GET /rounds/{number}", pastRound(c, now))
+	mux.HandleFunc("GET /rounds/{number}", pastRound(src, now))
 	return withLogging(mux)
 }
 

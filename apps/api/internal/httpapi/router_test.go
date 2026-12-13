@@ -45,7 +45,7 @@ var dayNow = rounds.Number(20).Day().Add(9 * time.Hour)
 func newTestRouter(t *testing.T) http.Handler {
 	t.Helper()
 	now := func() time.Time { return dayNow }
-	return NewRouter(testCatalog(t), now, nil)
+	return NewRouter(testCatalog(t), now, nil, nil)
 }
 
 func TestHealth(t *testing.T) {
@@ -81,7 +81,7 @@ func TestReady(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			rec := httptest.NewRecorder()
 			req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/readyz", nil)
-			NewRouter(testCatalog(t), now, tc.db).ServeHTTP(rec, req)
+			NewRouter(testCatalog(t), now, tc.db, nil).ServeHTTP(rec, req)
 
 			if rec.Code != tc.wantStatus {
 				t.Errorf("status = %d, want %d", rec.Code, tc.wantStatus)
@@ -100,7 +100,7 @@ func TestHealthDoesNotPingDatabase(t *testing.T) {
 	now := func() time.Time { return time.Date(2026, 12, 12, 9, 0, 0, 0, time.UTC) }
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/healthz", nil)
-	NewRouter(testCatalog(t), now, fakePinger{err: errors.New("down")}).ServeHTTP(rec, req)
+	NewRouter(testCatalog(t), now, fakePinger{err: errors.New("down")}, nil).ServeHTTP(rec, req)
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d: /healthz must not depend on the database", rec.Code, http.StatusOK)

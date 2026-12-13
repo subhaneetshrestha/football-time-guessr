@@ -1,0 +1,63 @@
+name: rotate
+
+on:
+  schedule:
+    # 12:17 UTC, off the top of the hour when scheduled runs queue up.
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: rotate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rotate:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      RCLONE_VERSION: 1.76.1
+      RCLONE_CONFIG_B2_TYPE: b2
+      RCLONE_CONFIG_B2_ACCOUNT: ${{ secrets.FTG_B2_KEY_ID }}
+      RCLONE_CONFIG_B2_KEY: ${{ secrets.FTG_B2_APPLICATION_KEY }}
+      BUCKET: ${{ vars.FTG_B2_BUCKET }}
+    steps:
+      - name: Check configuration
+        run: |
+          test -n "$RCLONE_CONFIG_B2_ACCOUNT" || { echo "::error::FTG_B2_KEY_ID is not set in the production environment"; exit 1; }
+          test -n "$RCLONE_CONFIG_B2_KEY" || { echo "::error::FTG_B2_APPLICATION_KEY is not set in the production environment"; exit 1; }
+          test -n "$BUCKET" || { echo "::error::The FTG_B2_BUCKET variable is not set"; exit 1; }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: apps/api/go.mod
+          cache-dependency-path: apps/api/go.sum
+      - name: Install rclone
+        run: |
+          base="https://github.com/rclone/rclone/releases/download/v${RCLONE_VERSION}"
+          zip="rclone-v${RCLONE_VERSION}-linux-amd64.zip"
+          mkdir -p "$RUNNER_TEMP/rclone" && cd "$RUNNER_TEMP/rclone"
+          curl -fsSLO "$base/$zip"
+          curl -fsSLO "$base/SHA256SUMS"
+          grep " $zip\$" SHA256SUMS | sha256sum -c -
+          unzip -q -j "$zip" "rclone-v${RCLONE_VERSION}-linux-amd64/rclone"
+          echo "$RUNNER_TEMP/rclone" >> "$GITHUB_PATH"
+      - name: List the bucket
+        run: rclone lsf -R "b2:$BUCKET" > existing.txt
+      - name: Freeze rounds
+        run: go run ./cmd/rotate -out out -existing existing.txt
+      - name: Upload images, then the rounds that point at them
+        run: |
+          mkdir -p out/images out/rounds
+          rclone copy out/images "b2:$BUCKET/images" --ignore-existing
+          rclone copy out/rounds "b2:$BUCKET/rounds" --ignore-existing
+      - name: Check the uploads
+        run: |
+          rclone check out/images "b2:$BUCKET/images" --one-way --size-only
+          rclone check out/rounds "b2:$BUCKET/rounds" --one-way --size-only

@@ -79,6 +79,12 @@ func Embedded() (Catalog, error) { return ParseCatalog(embeddedCatalog) }
 type Catalog struct {
 	bands        [len(difficulties)][]Photo // bands[i] holds difficulties[i], most popular first
 	earliestYear int
+	byID         map[string]Photo
+}
+
+func (c Catalog) Photo(id string) (Photo, bool) {
+	p, ok := c.byID[id]
+	return p, ok
 }
 
 // ViewsDataStart is when Wikimedia media-request data starts. Views before it were
@@ -123,7 +129,7 @@ func NewCatalog(f CatalogFile) (Catalog, error) {
 		return Catalog{}, fmt.Errorf("views end %s is not after view data starts", f.ViewsUntil.Format(time.DateOnly))
 	}
 	ranked := rank(f.Photos, f.ViewsUntil)
-	var c Catalog
+	c := Catalog{byID: make(map[string]Photo, len(ranked))}
 	n := len(ranked)
 	for i, d := range difficulties {
 		c.bands[i] = ranked[i*n/len(difficulties) : (i+1)*n/len(difficulties)]
@@ -133,6 +139,7 @@ func NewCatalog(f CatalogFile) (Catalog, error) {
 	}
 	c.earliestYear = ranked[0].TakenAt.Year()
 	for _, p := range ranked {
+		c.byID[p.ID] = p
 		c.earliestYear = min(c.earliestYear, p.TakenAt.Year())
 	}
 	return c, nil

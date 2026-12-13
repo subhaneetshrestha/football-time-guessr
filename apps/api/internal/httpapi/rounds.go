@@ -1,6 +1,8 @@
 package httpapi
 
 import (
+	"context"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"time"
@@ -71,9 +73,42 @@ func roundBody(r rounds.Round) roundResponse {
 	return resp
 }
 
-func dailyRound(c rounds.Catalog, now func() time.Time) http.HandlerFunc {
-	return func(w http.ResponseWriter, _ *http.Request) {
-		writePublicJSON(w, http.StatusOK, roundBody(rounds.Pick(c, rounds.NumberOn(now()))))
+type roundSource struct {
+	catalog rounds.Catalog
+	frozen  FrozenRounds
+}
+
+func (s roundSource) round(ctx context.Context, n rounds.Number) rounds.Round {
+	if s.frozen != nil {
+		f, ok, err := s.frozen.Round(ctx, n)
+		if err != nil {
+			slog.ErrorContext(ctx, "reading frozen round; picking from the catalog", "number", n, "err", err)
+		} else if ok {
+			r, err := f.Round(func(p rounds.FrozenPhoto) (string, error) { return s.imageURL(ctx, p) })
+			if err == nil {
+				return r
+			}
+			slog.ErrorContext(ctx, "resolving frozen round; picking from the catalog", "number", n, "err", err)
+		}
+	}
+	return rounds.Pick(s.catalog, n)
+}
+
+func (s roundSource) imageURL(ctx context.Context, p rounds.FrozenPhoto) (string, error) {
+	u, err := s.frozen.ImageURL(ctx, p.Image)
+	if err == nil {
+		return u, nil
+	}
+	slog.ErrorContext(ctx, "signing archive image; using the catalog's URL", "photo", p.ID, "err", err)
+	if photo, ok := s.catalog.Photo(p.ID); ok {
+		return photo.ImageURL, nil
+	}
+	return "", err
+}
+
+func dailyRound(src roundSource, now func() time.Time) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		writePublicJSON(w, http.StatusOK, roundBody(src.round(r.Context(), rounds.NumberOn(now()))))
 	}
 }
 
@@ -97,7 +132,7 @@ func archive(now func() time.Time) http.HandlerFunc {
 	}
 }
 
-func pastRound(c rounds.Catalog, now func() time.Time) http.HandlerFunc {
+func pastRound(src roundSource, now func() time.Time) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		v, err := strconv.Atoi(r.PathValue("number"))
 		if err != nil {
@@ -109,6 +144,6 @@ func pastRound(c rounds.Catalog, now func() time.Time) http.HandlerFunc {
 			writePublicJSON(w, http.StatusNotFound, map[string]string{"error": "round not found"})
 			return
 		}
-		writePublicJSON(w, http.StatusOK, roundBody(rounds.Pick(c, n)))
+		writePublicJSON(w, http.StatusOK, roundBody(src.round(r.Context(), n)))
 	}
 }
