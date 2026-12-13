@@ -1,0 +1,3 @@
+A real world map replaces the placeholder pitch. Zoom in to see streets, stadiums and landmarks, and tap to drop your pin.
+
+Each photo now scores up to 1,000 points: 500 for how close your pin is and 500 for how close your year is. See your points after every photo and your round total at full time.
