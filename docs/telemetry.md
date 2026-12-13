@@ -11,7 +11,18 @@ Telemetry is off until a PostHog project key is configured. Without a key, both 
 | Web    | `apiKey` in `apps/web/src/app/core/telemetry/posthog-config.ts` | `apiHost` in the same file |
 | Mobile | `--dart-define=POSTHOG_KEY=phc_...`   | `--dart-define=POSTHOG_HOST=https://eu.i.posthog.com` |
 
-The project key (`phc_...`) is public by design. It can only write events, so it is safe in client code and in the repository.
+The web key is committed. Dev mode (`ng serve`, tests) ignores it, so only production builds send events. CI builds the release APK with the `POSTHOG_KEY` repository variable (**Settings > Secrets and variables > Actions > Variables**). A local `flutter run` sends nothing unless you pass the dart-define.
+
+The project token (`phc_...`) is public by design. It can only send events, it can't read data, and every client ships it, so anyone can copy it from the live app. Never commit a personal API key (`phx_...`). That key can read and delete data.
+
+### Limiting fake events
+
+Since anyone can copy the token, filter bad events out in PostHog:
+
+- Under **Settings > Product analytics**, make **Filter out internal and test users** drop web events whose `$host` isn't the production domain. Turn that filter on by default for new insights.
+- Under **Settings > Web analytics**, keep bot filtering on.
+- If spam still gets in, add a **Data pipelines** transformation that drops events whose `platform` isn't `web`, `android`, or `ios`, or whose name isn't in the events table below.
+- If someone abuses the token, rotate it from the project settings and ship new builds.
 
 ## Privacy
 
