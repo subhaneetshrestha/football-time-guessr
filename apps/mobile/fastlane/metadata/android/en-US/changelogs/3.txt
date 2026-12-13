@@ -1,0 +1,1 @@
+Fixes "cannot reach game server" on real phones: the app now connects to the live game server.
