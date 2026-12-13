@@ -7,6 +7,11 @@ class GeoPoint {
   /// Mean Earth radius the great-circle distance is measured on.
   static const earthRadiusKm = 6371.0;
 
+  /// A point on the map at [lat], [lng], where [lng] may be past the
+  /// antimeridian after the world repeats: it is wrapped into -180 up to 180.
+  factory GeoPoint.wrapped({required double lat, required double lng}) =>
+      GeoPoint(lat: lat, lng: normalizeLongitude(lng));
+
   final double lat;
   final double lng;
 
@@ -35,3 +40,6 @@ class GeoPoint {
   @override
   String toString() => 'GeoPoint($lat, $lng)';
 }
+
+/// [lng] wrapped into the half-open range -180 up to 180.
+double normalizeLongitude(double lng) => ((lng + 180) % 360 + 360) % 360 - 180;
