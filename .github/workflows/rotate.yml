@@ -66,9 +66,8 @@ jobs:
           rclone copy out/images "b2:$BUCKET/images" --ignore-existing
       - name: Upload rounds
         run: rclone copy out/rounds "b2:$BUCKET/rounds" --ignore-existing
-      - name: Check tomorrow's round is in the bucket
+      # cmd/rotate writes only what the bucket lacked, so everything it wrote must now be there.
+      - name: Check the uploads
         run: |
-          # Round 1 is played on 2026-12-14 (rounds.FirstDay); tomorrow is today's number + 1.
-          today=$(( ($(date -u +%s) - $(date -u -d 2026-12-14 +%s)) / 86400 + 1 ))
-          file="$((today + 1)).json"
-          rclone lsf "b2:$BUCKET/rounds" | grep -qx "$file" || { echo "::error::rounds/$file is missing from the bucket"; exit 1; }
+          rclone check out/images "b2:$BUCKET/images" --one-way --size-only
+          rclone check out/rounds "b2:$BUCKET/rounds" --one-way --size-only
