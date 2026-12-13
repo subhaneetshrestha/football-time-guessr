@@ -97,9 +97,9 @@ jobs:
           echo "$RUNNER_TEMP/koyeb" >> "$GITHUB_PATH"
       - name: Configure Koyeb CLI
         env:
-          KOYEB_API_TOKEN: ${{ secrets.KOYEB_API_TOKEN }}
+          KOYEB_API_TOKEN: ${{ secrets.FTG_KOYEB_API_TOKEN }}
         run: |
-          test -n "$KOYEB_API_TOKEN" || { echo "::error::KOYEB_API_TOKEN is not set in the production environment"; exit 1; }
+          test -n "$KOYEB_API_TOKEN" || { echo "::error::FTG_KOYEB_API_TOKEN is not set in the production environment"; exit 1; }
           umask 077
           printf 'token: %s\nurl: https://app.koyeb.com\n' "$KOYEB_API_TOKEN" > ~/.koyeb.yaml
       - name: Build and deploy on Koyeb

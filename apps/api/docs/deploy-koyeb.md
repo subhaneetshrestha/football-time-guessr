@@ -60,10 +60,10 @@ What's already set up in GitHub:
 What you add:
 
 1. **Create a Koyeb API token.** In the Koyeb control panel, go to **Settings** > **API** and create a token. Copy it.
-2. **Store it in GitHub as `KOYEB_API_TOKEN`,** as an environment secret on `production`, not a repository secret:
+2. **Store it in GitHub as `FTG_KOYEB_API_TOKEN`,** as an environment secret on `production`, not a repository secret:
 
    ```sh
-   gh secret set KOYEB_API_TOKEN --env production
+   gh secret set FTG_KOYEB_API_TOKEN --env production
    ```
 
    `gh` prompts for the value, so the token stays out of your shell history. Or use **Settings** > **Environments** > **production** > **Add environment secret**.
