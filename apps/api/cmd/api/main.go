@@ -98,10 +98,6 @@ func envOr(key, fallback string) string {
 	return fallback
 }
 
-// newArchive reads the optional B2 settings. Unless all three of B2_KEY_ID,
-// B2_APPLICATION_KEY and B2_BUCKET are set there is no archive, and rounds come from the
-// catalog. B2_API_URL points authorization at another server and is for tests and local
-// verification only.
 func newArchive() (httpapi.FrozenRounds, error) {
 	cfg := archive.Config{
 		KeyID:  os.Getenv("B2_KEY_ID"),

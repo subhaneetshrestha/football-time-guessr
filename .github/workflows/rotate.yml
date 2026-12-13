@@ -1,14 +1,11 @@
 name: rotate
 
-# Freezes every daily round, with copies of its images, into the private B2 bucket
-# (apps/api/docs/archive.md). It freezes tomorrow's round about 12 hours before it goes live.
 on:
   schedule:
     # 12:17 UTC, off the top of the hour when scheduled runs queue up.
     - cron: '17 12 * * *'
   workflow_dispatch:
 
-# One run at a time: two runs would race on the same bucket keys.
 concurrency:
   group: rotate
   cancel-in-progress: false
@@ -19,8 +16,6 @@ permissions:
 jobs:
   rotate:
     runs-on: ubuntu-latest
-    # Scheduled and manual runs always use the default branch, and the production
-    # environment holds the B2 write key, so pull requests never reach the bucket.
     environment: production
     timeout-minutes: 30
     defaults:
@@ -43,8 +38,6 @@ jobs:
         with:
           go-version-file: apps/api/go.mod
           cache-dependency-path: apps/api/go.sum
-      # Install a pinned release and check it against the release's SHA256SUMS, the same
-      # way the deploy job in api.yml installs the Koyeb CLI.
       - name: Install rclone
         run: |
           base="https://github.com/rclone/rclone/releases/download/v${RCLONE_VERSION}"
@@ -59,14 +52,12 @@ jobs:
         run: rclone lsf -R "b2:$BUCKET" > existing.txt
       - name: Freeze rounds
         run: go run ./cmd/rotate -out out -existing existing.txt
-      # Images go first, so a round in the bucket never points at a missing image.
       - name: Upload images
         run: |
           mkdir -p out/images out/rounds
           rclone copy out/images "b2:$BUCKET/images" --ignore-existing
       - name: Upload rounds
         run: rclone copy out/rounds "b2:$BUCKET/rounds" --ignore-existing
-      # cmd/rotate writes only what the bucket lacked, so everything it wrote must now be there.
       - name: Check the uploads
         run: |
           rclone check out/images "b2:$BUCKET/images" --one-way --size-only

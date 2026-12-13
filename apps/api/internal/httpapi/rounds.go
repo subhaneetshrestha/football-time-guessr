@@ -73,8 +73,6 @@ func roundBody(r rounds.Round) roundResponse {
 	return resp
 }
 
-// roundSource prefers a frozen round and falls back to picking it from the catalog, so
-// the archive being down never fails a request.
 type roundSource struct {
 	catalog rounds.Catalog
 	frozen  FrozenRounds
@@ -96,8 +94,6 @@ func (s roundSource) round(ctx context.Context, n rounds.Number) rounds.Round {
 	return rounds.Pick(s.catalog, n)
 }
 
-// imageURL signs the archive copy of p's image. If that fails it falls back to the
-// Wikimedia URL in the catalog, so a photo still loads while the archive is unreachable.
 func (s roundSource) imageURL(ctx context.Context, p rounds.FrozenPhoto) (string, error) {
 	u, err := s.frozen.ImageURL(ctx, p.Image)
 	if err == nil {

@@ -82,7 +82,6 @@ type Catalog struct {
 	byID         map[string]Photo
 }
 
-// Photo returns the catalog photo with the given ID.
 func (c Catalog) Photo(id string) (Photo, bool) {
 	p, ok := c.byID[id]
 	return p, ok

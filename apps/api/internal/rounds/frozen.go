@@ -10,11 +10,8 @@ import (
 	"time"
 )
 
-// FrozenVersion is the manifest format that Freeze writes and Frozen.Round reads.
 const FrozenVersion = 1
 
-// Frozen is a round as stored in the archive bucket. It names each image by its
-// bucket-relative key, so the bucket's base URL can change without rewriting rounds.
 type Frozen struct {
 	Version  int           `json:"version"`
 	Number   Number        `json:"number"`
@@ -51,7 +48,6 @@ func ImageKey(p Photo) (string, error) {
 	return "images/" + p.ID + ext, nil
 }
 
-// Freeze converts r to its archive form.
 func Freeze(r Round) (Frozen, error) {
 	f := Frozen{Version: FrozenVersion, Number: r.Number, Timeline: r.Timeline, Photos: make([]FrozenPhoto, len(r.Photos))}
 	for i, p := range r.Photos {
@@ -74,8 +70,6 @@ func Freeze(r Round) (Frozen, error) {
 	return f, nil
 }
 
-// Validate rejects a manifest from a format this code doesn't know or one that can't
-// make a round.
 func (f Frozen) Validate() error {
 	if f.Version != FrozenVersion {
 		return fmt.Errorf("unsupported frozen round version %d", f.Version)

@@ -29,7 +29,6 @@ func (f *fakeFrozen) ImageURL(_ context.Context, key string) (string, error) {
 	return "https://bucket.test/" + key + "?Authorization=tok", f.imageErr
 }
 
-// frozenRound is recognizable: it is round n, but its only photo is not in the catalog.
 func frozenRound(n rounds.Number) rounds.Frozen {
 	return rounds.Frozen{
 		Version:  rounds.FrozenVersion,

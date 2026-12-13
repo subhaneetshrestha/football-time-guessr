@@ -20,8 +20,6 @@ const (
 	testBucket = "ftg-archive"
 )
 
-// fakeB2 stands in for the B2 API and the download host. Authorization tokens are numbered,
-// and revoke makes the current account token stop working, as B2 does when a token expires.
 type fakeB2 struct {
 	*httptest.Server
 	t *testing.T
@@ -30,8 +28,8 @@ type fakeB2 struct {
 	authCalls   int
 	dlAuthCalls int
 	fileCalls   int
-	account     string // the account token that works now
-	buckets     string // JSON for allowed.buckets
+	account     string
+	buckets     string
 	files       map[string][]byte
 	dlAuthBody  map[string]any
 	rejectFiles bool
@@ -262,7 +260,6 @@ func TestImageURL(t *testing.T) {
 		t.Errorf("download authorization request = %v", f.dlAuthBody)
 	}
 
-	// The token is reused for 6 days, then replaced while it still has a day left.
 	now = now.Add(5*24*time.Hour + 23*time.Hour)
 	if got, _ := c.ImageURL(t.Context(), "images/Q2.jpg"); !strings.Contains(got, "dl-token-1") {
 		t.Errorf("token was replaced early: %s", got)
@@ -283,7 +280,7 @@ func TestImageURLReauthorizes(t *testing.T) {
 		t.Fatal(err)
 	}
 	f.revoke()
-	c.dl = nil // ask for a download token again
+	c.dl = nil
 	if _, err := c.ImageURL(t.Context(), "images/Q1.jpg"); err != nil {
 		t.Fatal(err)
 	}
@@ -307,7 +304,7 @@ func TestCache(t *testing.T) {
 		t.Fatal("round not found once frozen")
 	}
 	_, _, before := f.counts()
-	f.revoke() // the bucket going away must not matter now
+	f.revoke()
 	if _, found, err := c.Round(t.Context(), 3); !found || err != nil {
 		t.Errorf("cached round: found = %v, err = %v", found, err)
 	}

@@ -1,5 +1,3 @@
-// Package archive reads frozen rounds from the private B2 archive bucket through
-// Backblaze's native API (docs/archive.md).
 package archive
 
 import (
@@ -21,12 +19,8 @@ import (
 const (
 	requestTimeout = 5 * time.Second
 	maxRoundBytes  = 1 << 20
-	// maxCached bounds the round cache. A frozen round is about 7 KB, so 4096 rounds is
-	// roughly 30 MB, enough for eleven years of daily rounds. When it is full, later rounds
-	// are still served but not cached.
-	maxCached = 4096
+	maxCached      = 4096
 
-	// DefaultAPIURL is where b2_authorize_account lives.
 	DefaultAPIURL = "https://api.backblazeb2.com"
 
 	// An account token is valid for at most 24 h, so re-authorize a little earlier.
@@ -47,7 +41,6 @@ type Config struct {
 	APIURL string
 }
 
-// session is the result of b2_authorize_account.
 type session struct {
 	token       string
 	apiURL      string
@@ -69,7 +62,7 @@ type Client struct {
 	http *http.Client
 	now  func() time.Time
 
-	authMu sync.Mutex // guards sess and dl; held across the requests that refresh them
+	authMu sync.Mutex
 	sess   *session
 	dl     *downloadToken
 
@@ -131,7 +124,7 @@ func (c *Client) fetchRound(ctx context.Context, n rounds.Number) (rounds.Frozen
 	if err != nil {
 		return rounds.Frozen{}, false, fmt.Errorf("fetching round %d: %w", n, err)
 	}
-	defer func() { _ = resp.Body.Close() }() // a close error after the body is read changes nothing
+	defer func() { _ = resp.Body.Close() }()
 
 	switch resp.StatusCode {
 	case http.StatusOK:
@@ -176,8 +169,6 @@ func (c *Client) fileURL(s session, key string) string {
 	return s.downloadURL + "/file/" + url.PathEscape(c.cfg.Bucket) + "/" + key
 }
 
-// downloadToken returns the cached download token, asking B2 for a new one when a day or
-// less of its validity is left.
 func (c *Client) downloadToken(ctx context.Context) (string, error) {
 	c.authMu.Lock()
 	if c.dl != nil && c.now().Before(c.dl.refreshAt) {
@@ -206,7 +197,7 @@ func (c *Client) downloadToken(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("getting download authorization: %w", err)
 	}
-	defer func() { _ = resp.Body.Close() }() // a close error after the body is read changes nothing
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("getting download authorization: %w", statusError(resp))
 	}
@@ -242,12 +233,11 @@ func (c *Client) do(ctx context.Context, build func(context.Context, session) (*
 			return resp, nil
 		}
 		_, _ = io.Copy(io.Discard, resp.Body)
-		_ = resp.Body.Close() // the 401 body is not needed
+		_ = resp.Body.Close()
 		c.forget(s)
 	}
 }
 
-// forget drops s if it is still the cached session, so the next call authorizes again.
 func (c *Client) forget(s session) {
 	c.authMu.Lock()
 	defer c.authMu.Unlock()
@@ -256,7 +246,6 @@ func (c *Client) forget(s session) {
 	}
 }
 
-// session returns the cached session, authorizing first if there is none or it is stale.
 func (c *Client) session(ctx context.Context) (session, error) {
 	c.authMu.Lock()
 	defer c.authMu.Unlock()
@@ -271,7 +260,6 @@ func (c *Client) session(ctx context.Context) (session, error) {
 	return s, nil
 }
 
-// authorize calls b2_authorize_account (API v4).
 func (c *Client) authorize(ctx context.Context) (session, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.cfg.APIURL+"/b2api/v4/b2_authorize_account", nil)
 	if err != nil {
@@ -282,7 +270,7 @@ func (c *Client) authorize(ctx context.Context) (session, error) {
 	if err != nil {
 		return session{}, fmt.Errorf("authorizing: %w", err)
 	}
-	defer func() { _ = resp.Body.Close() }() // a close error after the body is read changes nothing
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		return session{}, fmt.Errorf("authorizing: %w", statusError(resp))
 	}
@@ -332,7 +320,7 @@ func statusError(resp *http.Response) error {
 	var body struct {
 		Code string `json:"code"`
 	}
-	_ = json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&body) // the status alone is enough if the body isn't JSON
+	_ = json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&body)
 	if body.Code != "" {
 		return fmt.Errorf("unexpected HTTP status %d (%s)", resp.StatusCode, body.Code)
 	}

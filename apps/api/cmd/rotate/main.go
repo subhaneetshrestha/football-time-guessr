@@ -73,7 +73,7 @@ func readListing(path string) (map[string]bool, error) {
 	if err != nil {
 		return nil, fmt.Errorf("opening existing listing: %w", err)
 	}
-	defer func() { _ = f.Close() }() // read-only file, nothing to flush
+	defer func() { _ = f.Close() }()
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {
 		if line := strings.TrimSpace(sc.Text()); line != "" && !strings.HasSuffix(line, "/") {

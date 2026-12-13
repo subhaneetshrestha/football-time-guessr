@@ -19,11 +19,10 @@ import (
 
 var imageBytes = []byte("\xff\xd8\xff\xe0fake jpeg")
 
-// wikimedia stands in for upload.wikimedia.org. It counts requests and can fail chosen paths.
 type wikimedia struct {
 	*httptest.Server
 	requests atomic.Int32
-	failing  atomic.Value // path prefix that answers 404
+	failing  atomic.Value
 	seenUA   atomic.Value
 }
 
@@ -71,7 +70,6 @@ func newRotator(c rounds.Catalog, out string, existing map[string]bool) *rotator
 	return &rotator{catalog: c, out: out, existing: existing, dl: dl}
 }
 
-// listFiles returns every file under dir as a slash-separated key, like rclone lsf -R.
 func listFiles(t *testing.T, dir string) []string {
 	t.Helper()
 	var keys []string
@@ -217,7 +215,6 @@ func TestRotateFailedDownloadLeavesNoRound(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Round 2's last photo fails; round 1 stays fine unless it shares that photo.
 	bad := strings.TrimSuffix(strings.TrimPrefix(f.Photos[9].Image, "images/"), ".jpg")
 	w.failing.Store("/thumb/" + bad)
 

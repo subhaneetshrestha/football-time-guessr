@@ -17,7 +17,6 @@ type Pinger interface {
 
 // FrozenRounds serves rounds frozen in the archive. Round reports false, with a nil error,
 // when a round is not frozen. ImageURL turns an image key into a URL a browser can load.
-// *archive.Client satisfies it.
 type FrozenRounds interface {
 	Round(ctx context.Context, n rounds.Number) (rounds.Frozen, bool, error)
 	ImageURL(ctx context.Context, key string) (string, error)

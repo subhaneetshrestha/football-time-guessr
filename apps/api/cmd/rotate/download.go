@@ -18,18 +18,15 @@ import (
 const userAgent = "football-time-guessr-rotate/0.1 (https://github.com/subhaneetshrestha/football-time-guessr)"
 
 const (
-	// requestInterval is the pause between two image requests.
 	requestInterval = time.Second
 	maxAttempts     = 5
 	maxImageBytes   = 20 << 20
 )
 
-// downloader fetches images one at a time, pausing between requests and retrying
-// throttled or failing ones.
 type downloader struct {
 	client   *http.Client
 	interval time.Duration
-	backoff  time.Duration // first retry delay, doubled each attempt
+	backoff  time.Duration
 	last     time.Time
 }
 
@@ -65,13 +62,11 @@ func (d *downloader) fetch(ctx context.Context, url string) ([]byte, error) {
 	return nil, fmt.Errorf("giving up after %d attempts: %w", maxAttempts, lastErr)
 }
 
-// retryableError marks a failure that another attempt may fix.
 type retryableError struct{ err error }
 
 func (e retryableError) Error() string { return e.err.Error() }
 func (e retryableError) Unwrap() error { return e.err }
 
-// once makes one request. wait is the server's Retry-After hint, if any.
 func (d *downloader) once(ctx context.Context, url string) (body []byte, wait time.Duration, err error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
@@ -85,7 +80,7 @@ func (d *downloader) once(ctx context.Context, url string) (body []byte, wait ti
 		}
 		return nil, 0, retryableError{err}
 	}
-	defer func() { _ = resp.Body.Close() }() // a close error after the body is read changes nothing
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
 		_, _ = io.Copy(io.Discard, resp.Body) // drain so the connection can be reused
