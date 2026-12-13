@@ -40,7 +40,7 @@ func testCatalog(t *testing.T) rounds.Catalog {
 	return c
 }
 
-var dayNow = time.Date(2027, 1, 2, 9, 0, 0, 0, time.UTC)
+var dayNow = rounds.Number(20).Day().Add(9 * time.Hour)
 
 func newTestRouter(t *testing.T) http.Handler {
 	t.Helper()

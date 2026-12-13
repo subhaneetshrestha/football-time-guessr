@@ -42,8 +42,8 @@ func Pick(c Catalog, n Number) Round {
 	}
 	for i, d := range difficulties {
 		band := c.bands[i]
-		perLen := len(band) / d.count
-		cycle, slot := floorDivMod(int(n)-1, perLen)
+		cycleLen := len(band) / d.count
+		cycle, slot := floorDivMod(int(n)-1, cycleLen)
 		perm := bandPerm(i, len(band), d.count, cycle)
 		for _, j := range perm[slot*d.count : (slot+1)*d.count] {
 			round.Photos = append(round.Photos, RoundPhoto{Photo: band[j], Difficulty: d.level})
@@ -65,19 +65,26 @@ func rawPerm(band, size, cycle int) []int {
 }
 
 func bandPerm(band, size, k, cycle int) []int {
-	perLen := size / k
-	perm := rawPerm(band, size, min(cycle, 0))
+	if cycle <= 0 {
+		return rawPerm(band, size, cycle)
+	}
+	cycleLen := size / k
+	perm := rawPerm(band, size, 0)
 	for c := 1; c <= cycle; c++ {
-		last := perm[(perLen-1)*k : perLen*k]
-		var rest, moved []int
-		for _, p := range rawPerm(band, size, c) {
-			if slices.Contains(last, p) {
-				moved = append(moved, p)
-			} else {
-				rest = append(rest, p)
-			}
-		}
-		perm = append(rest, moved...)
+		lastRound := perm[(cycleLen-1)*k : cycleLen*k]
+		perm = moveToEnd(rawPerm(band, size, c), lastRound)
 	}
 	return perm
+}
+
+func moveToEnd(perm, photos []int) []int {
+	var rest, moved []int
+	for _, p := range perm {
+		if slices.Contains(photos, p) {
+			moved = append(moved, p)
+		} else {
+			rest = append(rest, p)
+		}
+	}
+	return append(rest, moved...)
 }

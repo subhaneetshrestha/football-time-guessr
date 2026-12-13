@@ -99,7 +99,8 @@ func TestPickNoSharedPhotoBetweenConsecutiveRounds(t *testing.T) {
 				longest = max(longest, roundsPerCycle(size, band))
 			}
 			prev := Pick(c, 1)
-			for n := Number(2); n <= Number(5*longest); n++ {
+			const cycles = 5
+			for n := Number(2); n <= Number(cycles*longest); n++ {
 				cur := Pick(c, n)
 				in := map[string]bool{}
 				for _, p := range prev.Photos {
@@ -131,8 +132,9 @@ func TestPickEmbeddedCatalog(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	easyCycle := Number(roundsPerCycle(854, 0))
 	prev := Pick(c, 1)
-	for n := Number(2); n <= 3*53+10; n++ {
+	for n := Number(2); n <= 3*easyCycle+10; n++ {
 		cur := Pick(c, n)
 		in := map[string]bool{}
 		for _, p := range prev.Photos {
@@ -146,13 +148,13 @@ func TestPickEmbeddedCatalog(t *testing.T) {
 		prev = cur
 	}
 	seen := map[string]bool{}
-	for n := Number(1); n <= 53; n++ {
+	for n := Number(1); n <= easyCycle; n++ {
 		for _, p := range Pick(c, n).Photos {
 			if p.Difficulty != Easy {
 				continue
 			}
 			if seen[p.ID] {
-				t.Fatalf("easy photo %s repeats within the first 53 rounds (round %d)", p.ID, n)
+				t.Fatalf("easy photo %s repeats within the first %d rounds (round %d)", p.ID, easyCycle, n)
 			}
 			seen[p.ID] = true
 		}
