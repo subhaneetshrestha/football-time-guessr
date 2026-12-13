@@ -12,6 +12,7 @@ import '../controllers/daily_round_state.dart';
 import '../widgets/daily_round_badge.dart';
 import '../widgets/failure_view.dart';
 import '../widgets/full_time_view.dart';
+import '../widgets/map/map_surface.dart';
 import '../widgets/playing_view.dart';
 
 /// The app's home: the daily round, one photo at a time. Owns the controller
@@ -21,12 +22,16 @@ class DailyRoundScreen extends StatefulWidget {
     super.key,
     required this.repository,
     required this.reminders,
+    required this.mapSurfaceBuilder,
     this.clock = DateTime.now,
     this.telemetry = const NoopTelemetry(),
   });
 
   final DailyRoundRepository repository;
   final ReminderController reminders;
+
+  /// Builds the map. Tests replace it, as a platform view cannot run there.
+  final MapSurfaceBuilder mapSurfaceBuilder;
   final Clock clock;
   final Telemetry telemetry;
 
@@ -91,6 +96,7 @@ class _DailyRoundScreenState extends State<DailyRoundScreen> {
             ),
             final DailyRoundPlaying playing => PlayingView(
               state: playing,
+              mapSurfaceBuilder: widget.mapSurfaceBuilder,
               onTick: _controller.tick,
               onPin: _controller.placePin,
               onYear: _controller.setYear,
@@ -99,8 +105,9 @@ class _DailyRoundScreenState extends State<DailyRoundScreen> {
               onPhotoZoomed: _controller.photoZoomed,
               onAttributionOpened: _controller.attributionOpened,
             ),
-            DailyRoundFinished(:final round) => FullTimeView(
+            DailyRoundFinished(:final round, :final results) => FullTimeView(
               round: round,
+              results: results,
               reminders: widget.reminders,
             ),
           },

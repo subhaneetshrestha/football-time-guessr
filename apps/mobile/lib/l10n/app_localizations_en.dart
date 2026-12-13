@@ -56,6 +56,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapHint => 'Tap the map to drop a pin';
 
   @override
+  String get mapLoadFailed => 'The map didn\'t load. Check your connection.';
+
+  @override
+  String get mapAttribution =>
+      'OpenFreeMap © OpenMapTiles Data from OpenStreetMap';
+
+  @override
   String get yearSliderLabel => 'Your year';
 
   @override
@@ -146,6 +153,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exitFullscreen => 'Exit full screen';
+
+  @override
+  String distanceOff(int km) {
+    final intl.NumberFormat kmNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String kmString = kmNumberFormat.format(km);
+
+    return '$kmString km off';
+  }
+
+  @override
+  String get noPinDistance => 'No pin';
+
+  @override
+  String get exactYear => 'Exact year';
+
+  @override
+  String yearsOff(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years off',
+      one: '1 year off',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String locationPoints(int points) {
+    return 'Location: $points';
+  }
+
+  @override
+  String yearPoints(int points) {
+    return 'Year: $points';
+  }
+
+  @override
+  String photoPoints(int points) {
+    return 'This photo: $points points';
+  }
+
+  @override
+  String roundTotalSoFar(int points) {
+    return 'Round total: $points';
+  }
+
+  @override
+  String fullTimeScore(int points, int max) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '$pointsString out of $maxString points';
+  }
+
+  @override
+  String fullTimePhotoScore(int number, int points) {
+    return 'Photo $number: $points';
+  }
 
   @override
   String fullTimeBody(int count, String date) {

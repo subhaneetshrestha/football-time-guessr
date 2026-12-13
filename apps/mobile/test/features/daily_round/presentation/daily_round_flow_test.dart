@@ -4,15 +4,15 @@ import 'package:football_time_guessr/app.dart';
 import 'package:football_time_guessr/features/daily_round/domain/daily_round_repository.dart';
 import 'package:football_time_guessr/features/daily_round/domain/failure.dart';
 
+import '../../../support/fake_map_surface.dart';
 import '../../../support/fake_reminders.dart';
 import '../../../support/fake_round.dart';
 
-const _mapLabel = 'World map. Tap to drop your pin.';
-
 Future<void> _pumpApp(
   WidgetTester tester,
-  DailyRoundRepository repository,
-) async {
+  DailyRoundRepository repository, {
+  FakeMapSurface? map,
+}) async {
   tester.view.physicalSize = const Size(400, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -20,6 +20,7 @@ Future<void> _pumpApp(
     FootballTimeGuessrApp(
       repository: repository,
       reminders: fakeReminderController(),
+      mapSurfaceBuilder: (map ?? FakeMapSurface()).build,
     ),
   );
   await tester.pump();
@@ -64,10 +65,10 @@ void main() {
   testWidgets('hides the answer until lock-in, then reveals it and advances', (
     tester,
   ) async {
-    await _pumpApp(tester, FakeRepository([fakeRound]));
+    final map = FakeMapSurface();
+    await _pumpApp(tester, FakeRepository([fakeRound]), map: map);
 
-    await tester.tap(find.bySemanticsLabel(_mapLabel));
-    await tester.pump();
+    await map.tap(tester);
     expect(find.text('Lock in guess'), findsOneWidget);
     expect(find.text('Secret match title 1'), findsNothing);
 
@@ -93,11 +94,11 @@ void main() {
   });
 
   testWidgets('ends on full time after the last photo', (tester) async {
-    await _pumpApp(tester, FakeRepository([fakeRound]));
+    final map = FakeMapSurface();
+    await _pumpApp(tester, FakeRepository([fakeRound]), map: map);
 
     for (var photo = 0; photo < 2; photo++) {
-      await tester.tap(find.bySemanticsLabel(_mapLabel));
-      await tester.pump();
+      await map.tap(tester);
       await tester.tap(find.text('Lock in guess'));
       await tester.pump();
       await tester.tap(

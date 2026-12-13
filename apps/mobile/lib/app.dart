@@ -5,6 +5,8 @@ import 'core/telemetry/telemetry.dart';
 import 'core/theme/app_theme.dart';
 import 'features/daily_round/domain/daily_round_repository.dart';
 import 'features/daily_round/presentation/screens/daily_round_screen.dart';
+import 'features/daily_round/presentation/widgets/map/map_surface.dart';
+import 'features/daily_round/presentation/widgets/map/maplibre_surface.dart';
 import 'features/reminders/presentation/controllers/reminder_controller.dart';
 import 'l10n/app_localizations.dart';
 
@@ -14,6 +16,7 @@ class FootballTimeGuessrApp extends StatelessWidget {
     super.key,
     required this.repository,
     required this.reminders,
+    this.mapSurfaceBuilder = buildMapLibreSurface,
     this.clock = DateTime.now,
     this.telemetry = const NoopTelemetry(),
   });
@@ -21,6 +24,9 @@ class FootballTimeGuessrApp extends StatelessWidget {
   final DailyRoundRepository repository;
 
   final ReminderController reminders;
+
+  /// Draws the map. Tests pass a stand-in, as a platform view cannot run there.
+  final MapSurfaceBuilder mapSurfaceBuilder;
 
   /// The time source guesses are timed against. Tests inject their own.
   final Clock clock;
@@ -40,6 +46,7 @@ class FootballTimeGuessrApp extends StatelessWidget {
       home: DailyRoundScreen(
         repository: repository,
         reminders: reminders,
+        mapSurfaceBuilder: mapSurfaceBuilder,
         clock: clock,
         telemetry: telemetry,
       ),

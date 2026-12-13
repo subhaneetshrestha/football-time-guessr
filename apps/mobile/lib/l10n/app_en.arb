@@ -58,6 +58,8 @@
   "mapLabel": "World map. Tap to drop your pin.",
   "mapLabelLocked": "World map with your pin and the answer.",
   "mapHint": "Tap the map to drop a pin",
+  "mapLoadFailed": "The map didn't load. Check your connection.",
+  "mapAttribution": "OpenFreeMap © OpenMapTiles Data from OpenStreetMap",
   "yearSliderLabel": "Your year",
   "previousYear": "One year earlier",
   "nextYear": "One year later",
@@ -122,6 +124,81 @@
   "zoomHint": "Pinch to zoom",
   "enterFullscreen": "Full screen",
   "exitFullscreen": "Exit full screen",
+  "distanceOff": "{km} km off",
+  "@distanceOff": {
+    "placeholders": {
+      "km": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noPinDistance": "No pin",
+  "exactYear": "Exact year",
+  "yearsOff": "{years, plural, one{1 year off} other{{years} years off}}",
+  "@yearsOff": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "locationPoints": "Location: {points}",
+  "@locationPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "yearPoints": "Year: {points}",
+  "@yearPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "photoPoints": "This photo: {points} points",
+  "@photoPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "roundTotalSoFar": "Round total: {points}",
+  "@roundTotalSoFar": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "fullTimeScore": "{points} out of {max} points",
+  "@fullTimeScore": {
+    "placeholders": {
+      "points": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "fullTimePhotoScore": "Photo {number}: {points}",
+  "@fullTimePhotoScore": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "fullTimeBody": "That's all {count} photos for {date}. Come back tomorrow for a fresh round.",
   "@fullTimeBody": {
     "placeholders": {

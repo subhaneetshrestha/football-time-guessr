@@ -163,6 +163,18 @@ abstract class AppLocalizations {
   /// **'Tap the map to drop a pin'**
   String get mapHint;
 
+  /// No description provided for @mapLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The map didn\'t load. Check your connection.'**
+  String get mapLoadFailed;
+
+  /// No description provided for @mapAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenFreeMap © OpenMapTiles Data from OpenStreetMap'**
+  String get mapAttribution;
+
   /// No description provided for @yearSliderLabel.
   ///
   /// In en, this message translates to:
@@ -318,6 +330,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exit full screen'**
   String get exitFullscreen;
+
+  /// No description provided for @distanceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km off'**
+  String distanceOff(int km);
+
+  /// No description provided for @noPinDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'No pin'**
+  String get noPinDistance;
+
+  /// No description provided for @exactYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact year'**
+  String get exactYear;
+
+  /// No description provided for @yearsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{years, plural, one{1 year off} other{{years} years off}}'**
+  String yearsOff(int years);
+
+  /// No description provided for @locationPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Location: {points}'**
+  String locationPoints(int points);
+
+  /// No description provided for @yearPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Year: {points}'**
+  String yearPoints(int points);
+
+  /// No description provided for @photoPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo: {points} points'**
+  String photoPoints(int points);
+
+  /// No description provided for @roundTotalSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Round total: {points}'**
+  String roundTotalSoFar(int points);
+
+  /// No description provided for @fullTimeScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} out of {max} points'**
+  String fullTimeScore(int points, int max);
+
+  /// No description provided for @fullTimePhotoScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {number}: {points}'**
+  String fullTimePhotoScore(int number, int points);
 
   /// No description provided for @fullTimeBody.
   ///

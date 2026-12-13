@@ -2,15 +2,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:football_time_guessr/features/reminders/domain/reminder_settings.dart';
 import 'package:football_time_guessr/features/reminders/domain/reminder_time.dart';
 
+import '../../../support/fake_map_surface.dart';
 import '../../../support/fake_reminders.dart';
 import '../../../support/pump_app.dart';
 
 const _enable = 'Remind me at 9:00 AM';
 
-Future<void> _finishRound(WidgetTester tester) async {
+Future<void> _finishRound(WidgetTester tester, FakeMapSurface map) async {
   for (var photo = 0; photo < 2; photo++) {
-    await tester.tap(find.bySemanticsLabel(mapLabel));
-    await tester.pump();
+    await map.tap(tester);
     await tester.tap(find.text('Lock in guess'));
     await tester.pump();
     await tester.tap(
@@ -32,11 +32,13 @@ void main() {
   }) async {
     scheduler = FakeScheduler(grantPermission: grant);
     store = FakeReminderStore(settings: settings);
+    final map = FakeMapSurface();
     await pumpRound(
       tester,
+      map: map,
       reminders: fakeReminderController(scheduler: scheduler, store: store),
     );
-    await _finishRound(tester);
+    await _finishRound(tester, map);
   }
 
   testWidgets('offers the reminder without asking for permission', (
