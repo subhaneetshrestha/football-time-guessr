@@ -1,15 +1,17 @@
-import { httpResource } from '@angular/common/http';
+import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
   Signal,
   computed,
+  effect,
   inject,
   linkedSignal,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { EMPTY, interval, map, startWith, switchMap } from 'rxjs';
 import { API_BASE_URL } from '../../core/api-base-url';
+import { Telemetry } from '../../core/telemetry/telemetry';
 import { Button } from '../../shared/ui/button';
 import { Countdown } from '../../shared/ui/countdown';
 import { LatLng } from '../../shared/geo';
@@ -81,6 +83,7 @@ const TICK_MS = 250;
 })
 export class DailyRoundPage {
   private readonly baseUrl = inject(API_BASE_URL);
+  private readonly telemetry = inject(Telemetry);
 
   protected readonly rounds = httpResource(() => `${this.baseUrl}/rounds/daily`, {
     parse: parseDailyRound,
@@ -197,6 +200,82 @@ export class DailyRoundPage {
   }
 
   protected reload(): void {
+    this.telemetry.track({ name: 'round_load_retried' });
     this.rounds.reload();
   }
+
+  protected photoEvent(
+    name: 'photo_zoomed' | 'attribution_opened',
+    roundDate: string,
+    photoIndex: number,
+  ): void {
+    this.telemetry.track({ name, props: { round_date: roundDate, photo_index: photoIndex } });
+  }
+
+  /** Photos locked in and timed out so far in this round, for `round_completed`. */
+  private tally = { lockedIn: 0, timedOut: 0 };
+  /** The state the report effect last saw, so it can tell which transition just happened. */
+  private reported: RoundState | null = null;
+
+  /** Reports the load outcome; leaves Angular, so it is an effect. */
+  private readonly reportLoadFailure = effect(() => {
+    const error = this.rounds.error();
+    if (!error) return;
+    const cause = error.cause ?? error;
+    const reason =
+      cause instanceof HttpErrorResponse
+        ? cause.status === 0
+          ? 'network'
+          : 'server'
+        : 'invalid_response';
+    this.telemetry.track({ name: 'round_load_failed', props: { reason } });
+  });
+
+  /** Reports each state transition: round start, lock-in, timeout, and full time. */
+  private readonly reportProgress = effect(() => {
+    const round = this.round();
+    const state = this.state();
+    const previous = this.reported;
+    this.reported = state;
+    if (round === null || state === null) return;
+    const roundDate = round.date;
+    if (state.kind === 'guessing' && state.index === 0 && previous?.kind !== 'guessing') {
+      this.tally = { lockedIn: 0, timedOut: 0 };
+      this.telemetry.track({
+        name: 'round_started',
+        props: { round_date: roundDate, photo_count: round.photos.length },
+      });
+    } else if (state.kind === 'settled' && previous?.kind === 'guessing') {
+      if (state.timedOut) {
+        this.tally.timedOut++;
+        this.telemetry.track({
+          name: 'guess_timed_out',
+          props: {
+            round_date: roundDate,
+            photo_index: state.index,
+            had_pin: previous.pin !== null,
+          },
+        });
+      } else {
+        this.tally.lockedIn++;
+        this.telemetry.track({
+          name: 'guess_locked_in',
+          props: {
+            round_date: roundDate,
+            photo_index: state.index,
+            seconds_left: Math.max(0, Math.ceil((previous.deadline - Date.now()) / 1000)),
+          },
+        });
+      }
+    } else if (state.kind === 'fullTime' && previous?.kind === 'settled') {
+      this.telemetry.track({
+        name: 'round_completed',
+        props: {
+          round_date: roundDate,
+          locked_in_count: this.tally.lockedIn,
+          timed_out_count: this.tally.timedOut,
+        },
+      });
+    }
+  });
 }

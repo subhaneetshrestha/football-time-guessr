@@ -53,8 +53,8 @@ Flutter is installed via scoop (`~/scoop/apps/flutter/current/bin`). A shell sta
 ### API
 Go conventions (idiomatic style, error handling, context, testing, verification commands) are in `apps/api/CLAUDE.md`. Follow them for any change under `apps/api`.
 
-- `cmd/api/main.go`: process entry. It reads `HOST`, `PORT`, and optional `DATABASE_URL` (a lazy `pgxpool` pool), builds the `http.Server`, and shuts down gracefully on SIGINT/SIGTERM.
-- `internal/httpapi`: all routing. `NewRouter()` returns a `http.ServeMux` using Go 1.22+ method patterns (`"GET /healthz"`). `/healthz` never touches the database; `/readyz` pings it. Register new endpoints there. Tests drive `NewRouter()` through `httptest` without starting a server.
+- `cmd/api/main.go`: process entry. It reads `HOST`, `PORT`, and optional `DATABASE_URL` (a lazy `pgxpool` pool), builds the `http.Server`, and shuts down gracefully on SIGINT/SIGTERM. It also sets up `slog` JSON logging (`LOG_LEVEL`, `LOG_FORMAT=text`).
+- `internal/httpapi`: all routing. `NewRouter()` returns a `http.ServeMux` using Go 1.22+ method patterns (`"GET /healthz"`). `/healthz` never touches the database; `/readyz` pings it. A logging middleware there adds `X-Request-Id`, one access-log line per request, and panic recovery (spec: `docs/telemetry.md`). Register new endpoints there. Tests drive `NewRouter()` through `httptest` without starting a server.
 
 ### Web
 Angular conventions (declarative style, signals, OnPush, folder layout) are in `apps/web/CLAUDE.md`. Follow them for any change under `apps/web`.

@@ -18,6 +18,8 @@ import (
 )
 
 func main() {
+	setupLogging()
+
 	catalog, err := rounds.Embedded()
 	if err != nil {
 		slog.Error("loading photo catalog", "err", err)
@@ -61,6 +63,22 @@ func main() {
 	if err := srv.Shutdown(shutdownCtx); err != nil {
 		slog.Error("shutdown failed", "err", err)
 	}
+}
+
+// setupLogging installs the default logger: JSON lines on stdout, or text when
+// LOG_FORMAT=text. LOG_LEVEL sets the minimum level (debug, info, warn, error).
+func setupLogging() {
+	var level slog.Level
+	if err := level.UnmarshalText([]byte(envOr("LOG_LEVEL", "info"))); err != nil {
+		level = slog.LevelInfo
+		defer slog.Warn("invalid LOG_LEVEL, using info", "value", os.Getenv("LOG_LEVEL"))
+	}
+	opts := &slog.HandlerOptions{AddSource: true, Level: level}
+	var h slog.Handler = slog.NewJSONHandler(os.Stdout, opts)
+	if os.Getenv("LOG_FORMAT") == "text" {
+		h = slog.NewTextHandler(os.Stdout, opts)
+	}
+	slog.SetDefault(slog.New(httpapi.NewRequestIDHandler(h)))
 }
 
 // newPool configures a lazy pool for the free Koyeb database, which has 5 compute hours a

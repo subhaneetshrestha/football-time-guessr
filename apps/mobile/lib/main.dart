@@ -3,11 +3,13 @@ import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/config/api_config.dart';
 import 'core/font_licenses.dart';
+import 'core/telemetry/start_telemetry.dart';
 import 'features/daily_round/data/http_daily_round_repository.dart';
 import 'features/reminders/data/local_notifications_reminder_scheduler.dart';
 import 'features/reminders/data/reminder_message.dart';
@@ -28,10 +30,12 @@ Future<void> main() async {
     ),
   );
   unawaited(reminders.sync());
+  final telemetry = await startTelemetry();
   runApp(
     FootballTimeGuessrApp(
       repository: HttpDailyRoundRepository(baseUrl: ApiConfig.baseUrl),
       reminders: reminders,
+      telemetry: telemetry,
     ),
   );
 }

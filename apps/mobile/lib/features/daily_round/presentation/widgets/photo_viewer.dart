@@ -17,6 +17,7 @@ class PhotoViewer extends StatefulWidget {
     required this.fullscreen,
     required this.onToggleFullscreen,
     this.onZoomedGrab,
+    this.onZoomed,
   });
 
   final String imageUrl;
@@ -27,6 +28,9 @@ class PhotoViewer extends StatefulWidget {
   /// True while a finger is down on a zoomed photo, so a parent scroll view can
   /// leave the drag to the photo instead of scrolling the page.
   final ValueChanged<bool>? onZoomedGrab;
+
+  /// Called the first time the player zooms this photo.
+  final VoidCallback? onZoomed;
 
   static const maxZoom = 4.0;
 
@@ -41,6 +45,7 @@ class _PhotoViewerState extends State<PhotoViewer> {
 
   final _transform = TransformationController();
   Offset _doubleTapAt = Offset.zero;
+  bool _zoomReported = false;
 
   double get _scale => _transform.value.getMaxScaleOnAxis();
   bool get _zoomed => _scale > _zoomedAbove;
@@ -48,7 +53,13 @@ class _PhotoViewerState extends State<PhotoViewer> {
   @override
   void initState() {
     super.initState();
-    _transform.addListener(() => setState(() {}));
+    _transform.addListener(() {
+      if (_zoomed && !_zoomReported) {
+        _zoomReported = true;
+        widget.onZoomed?.call();
+      }
+      setState(() {});
+    });
   }
 
   @override

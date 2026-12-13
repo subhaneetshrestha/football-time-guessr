@@ -82,7 +82,8 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > android/key.properties
 
-      - run: flutter build apk --release
+      # POSTHOG_KEY is a repository variable holding the public PostHog project token. Unset, the APK sends nothing.
+      - run: flutter build apk --release --dart-define=POSTHOG_KEY=${{ vars.POSTHOG_KEY }}
 
       - name: Name and checksum the APK
         id: apk
