@@ -1,0 +1,74 @@
+name: rotate
+
+# Freezes every daily round, with copies of its images, into the private B2 bucket
+# (apps/api/docs/archive.md). It freezes tomorrow's round about 12 hours before it goes live.
+on:
+  schedule:
+    # 12:17 UTC, off the top of the hour when scheduled runs queue up.
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+
+# One run at a time: two runs would race on the same bucket keys.
+concurrency:
+  group: rotate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rotate:
+    runs-on: ubuntu-latest
+    # Scheduled and manual runs always use the default branch, and the production
+    # environment holds the B2 write key, so pull requests never reach the bucket.
+    environment: production
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      RCLONE_VERSION: 1.76.1
+      RCLONE_CONFIG_B2_TYPE: b2
+      RCLONE_CONFIG_B2_ACCOUNT: ${{ secrets.FTG_B2_KEY_ID }}
+      RCLONE_CONFIG_B2_KEY: ${{ secrets.FTG_B2_APPLICATION_KEY }}
+      BUCKET: ${{ vars.FTG_B2_BUCKET }}
+    steps:
+      - name: Check configuration
+        run: |
+          test -n "$RCLONE_CONFIG_B2_ACCOUNT" || { echo "::error::FTG_B2_KEY_ID is not set in the production environment"; exit 1; }
+          test -n "$RCLONE_CONFIG_B2_KEY" || { echo "::error::FTG_B2_APPLICATION_KEY is not set in the production environment"; exit 1; }
+          test -n "$BUCKET" || { echo "::error::The FTG_B2_BUCKET variable is not set"; exit 1; }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: apps/api/go.mod
+          cache-dependency-path: apps/api/go.sum
+      # Install a pinned release and check it against the release's SHA256SUMS, the same
+      # way the deploy job in api.yml installs the Koyeb CLI.
+      - name: Install rclone
+        run: |
+          base="https://github.com/rclone/rclone/releases/download/v${RCLONE_VERSION}"
+          zip="rclone-v${RCLONE_VERSION}-linux-amd64.zip"
+          mkdir -p "$RUNNER_TEMP/rclone" && cd "$RUNNER_TEMP/rclone"
+          curl -fsSLO "$base/$zip"
+          curl -fsSLO "$base/SHA256SUMS"
+          grep " $zip\$" SHA256SUMS | sha256sum -c -
+          unzip -q -j "$zip" "rclone-v${RCLONE_VERSION}-linux-amd64/rclone"
+          echo "$RUNNER_TEMP/rclone" >> "$GITHUB_PATH"
+      - name: List the bucket
+        run: rclone lsf -R "b2:$BUCKET" > existing.txt
+      - name: Freeze rounds
+        run: go run ./cmd/rotate -out out -existing existing.txt
+      # Images go first, so a round in the bucket never points at a missing image.
+      - name: Upload images
+        run: |
+          mkdir -p out/images out/rounds
+          rclone copy out/images "b2:$BUCKET/images" --ignore-existing
+      - name: Upload rounds
+        run: rclone copy out/rounds "b2:$BUCKET/rounds" --ignore-existing
+      - name: Check tomorrow's round is in the bucket
+        run: |
+          # Round 1 is played on 2026-12-14 (rounds.FirstDay); tomorrow is today's number + 1.
+          today=$(( ($(date -u +%s) - $(date -u -d 2026-12-14 +%s)) / 86400 + 1 ))
+          file="$((today + 1)).json"
+          rclone lsf "b2:$BUCKET/rounds" | grep -qx "$file" || { echo "::error::rounds/$file is missing from the bucket"; exit 1; }

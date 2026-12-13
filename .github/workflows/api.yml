@@ -119,7 +119,9 @@ jobs:
           service-routes: '/:8000'
           service-checks: '8000:http:/healthz'
           # @database-url references the Koyeb secret holding the database connection string.
-          service-env: 'DATABASE_URL=@database-url'
+          # B2_* give read access to the private bucket of frozen rounds (docs/archive.md); the
+          # key ID and key are Koyeb secrets, like database-url.
+          service-env: 'DATABASE_URL=@database-url,B2_KEY_ID=@b2-key-id,B2_APPLICATION_KEY=@b2-application-key,B2_BUCKET=${{ vars.FTG_B2_BUCKET }}'
       - name: Smoke test
         id: url
         run: |
