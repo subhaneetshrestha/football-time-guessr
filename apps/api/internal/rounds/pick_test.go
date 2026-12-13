@@ -16,6 +16,7 @@ func testCatalog(t *testing.T) Catalog {
 	for i := range photos {
 		photos[i] = Photo{
 			ID:            fmt.Sprintf("Q%03d", i),
+			ImageURL:      fmt.Sprintf("https://upload.example.test/thumb/Q%03d.jpg?utm_source=test", i),
 			TakenAt:       time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC),
 			UploadedAt:    time.Date(2016, 1, 1, 0, 0, 0, 0, time.UTC),
 			DatePrecision: PrecisionDay,

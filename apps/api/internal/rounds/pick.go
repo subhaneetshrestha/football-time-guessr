@@ -17,8 +17,8 @@ const (
 )
 
 type Timeline struct {
-	StartYear int
-	EndYear   int
+	StartYear int `json:"startYear"`
+	EndYear   int `json:"endYear"`
 }
 
 type RoundPhoto struct {
