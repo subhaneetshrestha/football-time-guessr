@@ -62,7 +62,7 @@ Set `B2_KEY_ID`, `B2_APPLICATION_KEY` and `B2_BUCKET` to turn it on. If any of t
 1. `rclone lsf -R b2:$BUCKET > existing.txt` lists the bucket.
 2. `go run ./cmd/rotate -out out -existing existing.txt` writes what is missing into `out/`.
 3. `rclone copy out/images` uploads images, then `rclone copy out/rounds` uploads rounds. Images go first, so a round in the bucket never points at a missing image.
-4. `rclone lsf` checks that tomorrow's round is in the bucket.
+4. `rclone check --one-way` confirms that every file the run wrote is in the bucket.
 
 `cmd/rotate` flags:
 
