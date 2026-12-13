@@ -7,8 +7,9 @@ import (
 	"football-time-guessr/api/internal/rounds"
 )
 
-type dailyRoundResponse struct {
+type roundResponse struct {
 	Date     string           `json:"date"`
+	Number   int              `json:"number"`
 	Timeline timelineJSON     `json:"timeline"`
 	Photos   []roundPhotoJSON `json:"photos"`
 }
@@ -42,32 +43,36 @@ type attributionJSON struct {
 	SourceURL string `json:"sourceUrl"`
 }
 
+// roundBody maps a round to its response shape. Every endpoint that serves a round uses it.
+func roundBody(r rounds.Round) roundResponse {
+	resp := roundResponse{
+		Date:     r.Date.Format(time.DateOnly),
+		Number:   int(r.Number),
+		Timeline: timelineJSON{StartYear: r.Timeline.StartYear, EndYear: r.Timeline.EndYear},
+		Photos:   make([]roundPhotoJSON, len(r.Photos)),
+	}
+	for i, p := range r.Photos {
+		resp.Photos[i] = roundPhotoJSON{
+			ID:            p.ID,
+			ImageURL:      p.ImageURL,
+			TakenAt:       p.TakenAt.UTC().Format(time.DateOnly),
+			DatePrecision: p.DatePrecision,
+			Title:         p.Title,
+			Description:   p.Description,
+			Location:      locationJSON{Lat: p.Location.Lat, Lng: p.Location.Lng, Name: p.Location.Name},
+			Difficulty:    p.Difficulty,
+			Attribution: attributionJSON{
+				Artist:    p.Attribution.Artist,
+				License:   p.Attribution.License,
+				SourceURL: p.Attribution.SourceURL,
+			},
+		}
+	}
+	return resp
+}
+
 func dailyRound(c rounds.Catalog, now func() time.Time) http.HandlerFunc {
 	return func(w http.ResponseWriter, _ *http.Request) {
-		r := rounds.Daily(c, now())
-		resp := dailyRoundResponse{
-			Date:     r.Date.Format(time.DateOnly),
-			Timeline: timelineJSON{StartYear: r.Timeline.StartYear, EndYear: r.Timeline.EndYear},
-			Photos:   make([]roundPhotoJSON, len(r.Photos)),
-		}
-		for i, p := range r.Photos {
-			resp.Photos[i] = roundPhotoJSON{
-				ID:            p.ID,
-				ImageURL:      p.ImageURL,
-				TakenAt:       p.TakenAt.UTC().Format(time.DateOnly),
-				DatePrecision: p.DatePrecision,
-				Title:         p.Title,
-				Description:   p.Description,
-				Location:      locationJSON{Lat: p.Location.Lat, Lng: p.Location.Lng, Name: p.Location.Name},
-				Difficulty:    p.Difficulty,
-				Attribution: attributionJSON{
-					Artist:    p.Attribution.Artist,
-					License:   p.Attribution.License,
-					SourceURL: p.Attribution.SourceURL,
-				},
-			}
-		}
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		writeJSON(w, http.StatusOK, resp)
+		writePublicJSON(w, http.StatusOK, roundBody(rounds.Pick(c, rounds.NumberOn(now()))))
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -14,6 +15,9 @@ import (
 
 	"football-time-guessr/api/internal/rounds"
 )
+
+// update rewrites the golden file: go test ./internal/httpapi -run Golden -update
+var update = flag.Bool("update", false, "rewrite testdata golden files")
 
 func testCatalog(t *testing.T) rounds.Catalog {
 	t.Helper()
@@ -37,9 +41,12 @@ func testCatalog(t *testing.T) rounds.Catalog {
 	return c
 }
 
+// dayNow is round 20 (2027-01-02).
+var dayNow = time.Date(2027, 1, 2, 9, 0, 0, 0, time.UTC)
+
 func newTestRouter(t *testing.T) http.Handler {
 	t.Helper()
-	now := func() time.Time { return time.Date(2026, 12, 12, 9, 0, 0, 0, time.UTC) }
+	now := func() time.Time { return dayNow }
 	return NewRouter(testCatalog(t), now, nil)
 }
 
@@ -119,6 +126,7 @@ func TestDailyRound(t *testing.T) {
 
 	var body struct {
 		Date     string `json:"date"`
+		Number   int    `json:"number"`
 		Timeline struct {
 			StartYear int `json:"startYear"`
 			EndYear   int `json:"endYear"`
@@ -147,10 +155,10 @@ func TestDailyRound(t *testing.T) {
 		t.Fatalf("decoding body: %v", err)
 	}
 
-	if body.Date != "2026-12-12" {
-		t.Errorf("date = %s", body.Date)
+	if body.Date != "2027-01-02" || body.Number != 20 {
+		t.Errorf("date = %s, number = %d", body.Date, body.Number)
 	}
-	if body.Timeline.StartYear != 1950 || body.Timeline.EndYear != 2026 {
+	if body.Timeline.StartYear != 1950 || body.Timeline.EndYear != 2027 {
 		t.Errorf("timeline = %+v", body.Timeline)
 	}
 	if len(body.Photos) != 10 {
@@ -196,6 +204,11 @@ func TestDailyRoundGolden(t *testing.T) {
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/rounds/daily", nil)
 	newTestRouter(t).ServeHTTP(rec, req)
 
+	if *update {
+		if err := os.WriteFile("testdata/daily.golden.json", rec.Body.Bytes(), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
 	want, err := os.ReadFile("testdata/daily.golden.json")
 	if err != nil {
 		t.Fatal(err)

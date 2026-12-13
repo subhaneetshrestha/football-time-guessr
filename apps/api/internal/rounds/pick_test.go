@@ -41,10 +41,9 @@ func ids(r Round) []string {
 	return out
 }
 
-func TestDailyShape(t *testing.T) {
+func TestPickShape(t *testing.T) {
 	c := testCatalog(t)
-	day := time.Date(2026, 12, 12, 15, 30, 0, 0, time.UTC)
-	r := Daily(c, day)
+	r := Pick(c, 20)
 
 	if len(r.Photos) != 4+2+3+1 {
 		t.Fatalf("got %d photos, want %d", len(r.Photos), 4+2+3+1)
@@ -55,10 +54,13 @@ func TestDailyShape(t *testing.T) {
 			t.Errorf("photo %d difficulty = %s, want %s", i, p.Difficulty, want[i])
 		}
 	}
-	if got := r.Date.Format("2006-01-02"); got != "2026-12-12" {
+	if r.Number != 20 {
+		t.Errorf("number = %d", r.Number)
+	}
+	if got := r.Date.Format("2006-01-02"); got != "2027-01-02" {
 		t.Errorf("date = %s", got)
 	}
-	if r.Timeline != (Timeline{StartYear: 1872, EndYear: 2026}) {
+	if r.Timeline != (Timeline{StartYear: 1872, EndYear: 2027}) {
 		t.Errorf("timeline = %+v", r.Timeline)
 	}
 	seen := map[string]bool{}
@@ -70,9 +72,9 @@ func TestDailyShape(t *testing.T) {
 	}
 }
 
-func TestDailyEasyIsMostPopular(t *testing.T) {
+func TestPickEasyIsMostPopular(t *testing.T) {
 	c := testCatalog(t)
-	r := Daily(c, time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC))
+	r := Pick(c, 5)
 	var easyMin, hardMax int64 = 1 << 62, 0
 	for _, p := range r.Photos {
 		switch p.Difficulty {
@@ -87,21 +89,22 @@ func TestDailyEasyIsMostPopular(t *testing.T) {
 	}
 }
 
-func TestDailyDeterminism(t *testing.T) {
+func TestPickDeterminism(t *testing.T) {
 	c := testCatalog(t)
+	at := func(day, hour int) time.Time { return time.Date(2027, 1, day, hour, 0, 0, 0, time.UTC) }
 	tests := []struct {
 		name  string
 		a, b  time.Time
 		equal bool
 	}{
-		{"same instant", time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC), time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC), true},
-		{"same UTC day, different time", time.Date(2026, 12, 12, 0, 0, 1, 0, time.UTC), time.Date(2026, 12, 12, 23, 59, 0, 0, time.UTC), true},
-		{"next day", time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC), time.Date(2026, 12, 13, 0, 0, 0, 0, time.UTC), false},
-		{"next month", time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC), time.Date(2027, 1, 12, 0, 0, 0, 0, time.UTC), false},
+		{"same instant", at(12, 0), at(12, 0), true},
+		{"same UTC day, different time", at(12, 0), at(12, 23), true},
+		{"next day", at(12, 0), at(13, 0), false},
+		{"next month", at(12, 0), time.Date(2027, 2, 12, 0, 0, 0, 0, time.UTC), false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			got := slices.Equal(ids(Daily(c, tc.a)), ids(Daily(c, tc.b)))
+			got := slices.Equal(ids(Pick(c, NumberOn(tc.a))), ids(Pick(c, NumberOn(tc.b))))
 			if got != tc.equal {
 				t.Errorf("rounds equal = %v, want %v", got, tc.equal)
 			}
@@ -174,7 +177,7 @@ func TestEmbeddedCatalogParses(t *testing.T) {
 
 // A photo is judged by views per visible year, not by when it was taken: a 1902 photo
 // and a 2019 photo with the same rate must rank together.
-func TestDailyIgnoresTakenAtForPopularity(t *testing.T) {
+func TestPickIgnoresTakenAtForPopularity(t *testing.T) {
 	day := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	upload2015 := time.Date(2015, 1, 1, 0, 0, 0, 0, time.UTC)
 	upload2019 := time.Date(2019, 1, 1, 0, 0, 0, 0, time.UTC)
@@ -201,7 +204,7 @@ func TestDailyIgnoresTakenAtForPopularity(t *testing.T) {
 	bandOf := map[string]Difficulty{}
 	// Many dates so both photos are drawn at least once.
 	for d := range 400 {
-		for _, p := range Daily(c, day.AddDate(0, 0, d)).Photos {
+		for _, p := range Pick(c, Number(d+1)).Photos {
 			bandOf[p.ID] = p.Difficulty
 		}
 	}
@@ -215,11 +218,11 @@ func TestDailyIgnoresTakenAtForPopularity(t *testing.T) {
 	}
 }
 
-// bandsFrom records the band each photo was drawn in over 400 rounds from start.
-func bandsFrom(c Catalog, start time.Time) map[string]Difficulty {
+// bandsFrom records the band each photo was drawn in over 400 rounds from round start.
+func bandsFrom(c Catalog, start Number) map[string]Difficulty {
 	bandOf := map[string]Difficulty{}
 	for d := range 400 {
-		for _, p := range Daily(c, start.AddDate(0, 0, d)).Photos {
+		for _, p := range Pick(c, start+Number(d)).Photos {
 			bandOf[p.ID] = p.Difficulty
 		}
 	}
@@ -227,8 +230,8 @@ func bandsFrom(c Catalog, start time.Time) map[string]Difficulty {
 }
 
 // View counts are frozen when the catalog is harvested, so a photo's band must not move
-// as round dates pass, however recently it was uploaded.
-func TestDailyBandsDoNotDriftWithRoundDate(t *testing.T) {
+// as round numbers pass, however recently it was uploaded.
+func TestPickBandsDoNotDriftWithRoundDate(t *testing.T) {
 	// Rates fall with the index, and old and recent uploads alternate, so every band
 	// holds both and a recent photo sits next to an old one at each band boundary.
 	photos := make([]Photo, 40)
@@ -248,14 +251,14 @@ func TestDailyBandsDoNotDriftWithRoundDate(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	first := bandsFrom(c, time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC))
-	later := bandsFrom(c, time.Date(2028, 1, 1, 0, 0, 0, 0, time.UTC))
+	first := bandsFrom(c, 1)
+	later := bandsFrom(c, 1000)
 	if len(first) != len(photos) || len(later) != len(photos) {
 		t.Fatalf("drew %d and %d of %d photos, want all", len(first), len(later), len(photos))
 	}
 	for id, band := range first {
 		if later[id] != band {
-			t.Errorf("%s is %s in 2027 and %s in 2028", id, band, later[id])
+			t.Errorf("%s is %s in the first rounds and %s in later ones", id, band, later[id])
 		}
 	}
 }
