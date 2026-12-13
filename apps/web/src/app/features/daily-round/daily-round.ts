@@ -6,15 +6,18 @@ import {
   computed,
   effect,
   inject,
+  input,
   linkedSignal,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { EMPTY, interval, map, startWith, switchMap } from 'rxjs';
 import { API_BASE_URL } from '../../core/api-base-url';
+import { PlayedRounds } from '../../core/played-rounds';
 import { Telemetry } from '../../core/telemetry/telemetry';
 import { Button } from '../../shared/ui/button';
 import { Countdown } from '../../shared/ui/countdown';
 import { LatLng } from '../../shared/geo';
+import { formatRoundDate } from '../../shared/round-date';
 import { PitchMap } from '../../shared/ui/pitch-map';
 import { PhotoFrame } from '../../shared/ui/photo-frame';
 import { RoundTracker } from '../../shared/ui/round-tracker';
@@ -24,6 +27,7 @@ import { FullTime } from './full-time';
 import { LightsOut } from './lights-out';
 import { LoadError } from './load-error';
 import { RevealPanel } from './reveal-panel';
+import { RoundNotFound } from './round-not-found';
 import {
   GUESS_MS,
   RoundState,
@@ -35,9 +39,15 @@ import {
   startPhoto,
 } from './round-state';
 
+type RequestedRound =
+  | { readonly kind: 'today' }
+  | { readonly kind: 'past'; readonly number: number }
+  | { readonly kind: 'invalid' };
+
 type View =
   | { readonly kind: 'loading' }
   | { readonly kind: 'error' }
+  | { readonly kind: 'notFound' }
   | { readonly kind: 'fullTime'; readonly round: DailyRound }
   | {
       readonly kind: 'photo';
@@ -76,6 +86,7 @@ const TICK_MS = 250;
     PhotoFrame,
     PitchMap,
     RevealPanel,
+    RoundNotFound,
     RoundTracker,
     YearSlider,
   ],
@@ -85,8 +96,46 @@ export class DailyRoundPage {
   private readonly baseUrl = inject(API_BASE_URL);
   private readonly telemetry = inject(Telemetry);
 
-  protected readonly rounds = httpResource(() => `${this.baseUrl}/rounds/daily`, {
-    parse: parseDailyRound,
+  private readonly played = inject(PlayedRounds);
+
+  readonly number = input<string>();
+
+  private readonly requested = computed((): RequestedRound => {
+    const raw = this.number();
+    if (raw === undefined) return { kind: 'today' };
+    return /^[1-9]\d*$/.test(raw) ? { kind: 'past', number: Number(raw) } : { kind: 'invalid' };
+  });
+
+  private readonly url = computed(() => {
+    const requested = this.requested();
+    switch (requested.kind) {
+      case 'today':
+        return `${this.baseUrl}/rounds/daily`;
+      case 'past':
+        return `${this.baseUrl}/rounds/${requested.number}`;
+      case 'invalid':
+        return undefined;
+    }
+  });
+
+  protected readonly rounds = httpResource(this.url, { parse: parseDailyRound });
+
+  private readonly notFound = computed(() => {
+    if (this.requested().kind === 'invalid') return true;
+    const error = this.rounds.error();
+    const cause = error?.cause ?? error;
+    return cause instanceof HttpErrorResponse && cause.status === 404;
+  });
+
+  protected readonly archived = computed(() => this.requested().kind !== 'today');
+
+  protected readonly heading = computed(() => {
+    const round = this.round();
+    if (round === null) return null;
+    return {
+      title: $localize`:badge|Sticker with the round's number@@roundBadge:Round #${round.number}:number:`,
+      date: this.archived() ? formatRoundDate(round.date) : null,
+    };
   });
 
   protected readonly round = computed(() => (this.rounds.hasValue() ? this.rounds.value() : null));
@@ -129,6 +178,7 @@ export class DailyRoundPage {
   protected readonly view = computed<View>(() => {
     const round = this.round();
     const state = this.state();
+    if (this.notFound()) return { kind: 'notFound' };
     if (this.rounds.error()) return { kind: 'error' };
     if (round === null || state === null) return { kind: 'loading' };
     if (state.kind === 'fullTime') return { kind: 'fullTime', round };
@@ -190,7 +240,9 @@ export class DailyRoundPage {
 
   protected next(): void {
     const round = this.round();
-    if (round) this.act((state, now) => nextPhoto(state, round, now));
+    if (!round) return;
+    this.act((state, now) => nextPhoto(state, round, now));
+    if (this.progress()?.kind === 'fullTime') this.played.record(round.number);
   }
 
   /** Apply a move to the state as of this instant, so no guess lands after its deadline. */
@@ -220,7 +272,7 @@ export class DailyRoundPage {
   /** Reports the load outcome; leaves Angular, so it is an effect. */
   private readonly reportLoadFailure = effect(() => {
     const error = this.rounds.error();
-    if (!error) return;
+    if (!error || this.notFound()) return;
     const cause = error.cause ?? error;
     const reason =
       cause instanceof HttpErrorResponse

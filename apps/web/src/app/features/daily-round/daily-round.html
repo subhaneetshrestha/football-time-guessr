@@ -4,13 +4,19 @@
   >
     <h1 class="font-display text-display-m">
       <span i18n="app name|Game name in the page header@@appName">Football Time Guessr</span>
-      <span
-        class="font-rounded text-label ml-2 inline-block -rotate-3 rounded-sm bg-yellow-card px-2 py-1 text-on-yellow"
-        i18n="badge|Sticker next to the game name@@dailyRoundBadge"
-      >
-        Daily round
-      </span>
+      @if (heading(); as h) {
+        <span
+          class="font-rounded text-label ml-2 inline-block -rotate-3 rounded-sm bg-yellow-card px-2 py-1 text-on-yellow"
+        >
+          {{ h.title }}
+        </span>
+      }
     </h1>
+    @if (heading(); as h) {
+      @if (h.date) {
+        <p class="font-rounded text-label">{{ h.date }}</p>
+      }
+    }
     @if (tracker(); as t) {
       <app-round-tracker [total]="t.total" [current]="t.current" />
     }
@@ -23,6 +29,9 @@
     @case ('error') {
       <app-load-error (retry)="reload()" />
     }
+    @case ('notFound') {
+      <app-round-not-found />
+    }
     @case ('loading') {
       <p
         class="font-display text-display-m text-ink-pitch"
@@ -33,7 +42,11 @@
       </p>
     }
     @case ('fullTime') {
-      <app-full-time [total]="v.round.photos.length" [date]="v.round.date" />
+      <app-full-time
+        [total]="v.round.photos.length"
+        [date]="v.round.date"
+        [archived]="archived()"
+      />
     }
     @case ('photo') {
       @if (v.settled; as settled) {

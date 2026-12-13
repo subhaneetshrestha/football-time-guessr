@@ -28,7 +28,7 @@ Since anyone can copy the token, filter bad events out in PostHog:
 
 The apps never call `identify`, so every user stays anonymous.
 
-- **Web** runs in PostHog cookieless mode. It sets no cookie and writes nothing to `localStorage`, so it needs no consent banner. PostHog counts unique visitors from a daily server-side hash, which makes counts exact within a day and approximate across days. Cookieless mode must also be switched on in the PostHog project settings (**Settings > Web analytics > Cookieless server hash mode**). Without that setting, PostHog drops the events.
+- **Web** runs in PostHog cookieless mode. It sets no cookie and writes nothing to `localStorage`, so it needs no consent banner. (The app itself keeps the numbers of finished rounds under `ftg.playedRounds` to mark them in the archive. That never leaves the browser and is not sent to PostHog.) PostHog counts unique visitors from a daily server-side hash, which makes counts exact within a day and approximate across days. Cookieless mode must also be switched on in the PostHog project settings (**Settings > Web analytics > Cookieless server hash mode**). Without that setting, PostHog drops the events.
 - **Mobile** keeps an anonymous install ID on the device, so unique users are exact across days. The SDK is MIT licensed and doesn't use Google Play Services. F-Droid still lists the app with the "Tracking" anti-feature.
 
 ## Common properties

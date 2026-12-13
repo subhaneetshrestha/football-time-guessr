@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { FakeTelemetry } from '../../core/telemetry/fake-telemetry';
 import { Telemetry } from '../../core/telemetry/telemetry';
 import { DailyRoundPage } from './daily-round';
@@ -24,6 +25,7 @@ function photo(n: number) {
 }
 
 const response = {
+  number: 7,
   date: '2026-12-12',
   timeline: { startYear: 1872, endYear: 2026 },
   photos: Array.from({ length: 10 }, (_, i) => photo(i + 1)),
@@ -33,15 +35,19 @@ describe('DailyRoundPage', () => {
   let telemetry: FakeTelemetry;
   beforeEach(() => (telemetry = new FakeTelemetry()));
 
-  function setup() {
+  beforeEach(() => localStorage.clear());
+
+  function setup(number?: string) {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: Telemetry, useValue: telemetry },
       ],
     });
     const fixture = TestBed.createComponent(DailyRoundPage);
+    if (number !== undefined) fixture.componentRef.setInput('number', number);
     fixture.detectChanges();
     const http = TestBed.inject(HttpTestingController);
     return { fixture, http, el: fixture.nativeElement as HTMLElement };
@@ -179,6 +185,105 @@ describe('DailyRoundPage', () => {
     expect(telemetry.events.at(-1)).toEqual({
       name: 'round_completed',
       props: { round_date: '2026-12-12', locked_in_count: 10, timed_out_count: 0 },
+    });
+  });
+
+  async function playToFullTime(
+    fixture: { whenStable(): Promise<unknown> },
+    el: HTMLElement,
+  ): Promise<void> {
+    for (let i = 0; i < 10; i++) {
+      dropPin(el);
+      await fixture.whenStable();
+      click(el, 'Lock in guess');
+      await fixture.whenStable();
+      click(el, i === 9 ? 'Blow the final whistle' : 'Next photo');
+      await fixture.whenStable();
+    }
+  }
+
+  describe('which round it loads', () => {
+    it('loads today from /rounds/daily and shows its number, without a date', async () => {
+      const { fixture, http, el } = setup();
+      http.expectOne('http://localhost:8080/rounds/daily').flush(response);
+      await fixture.whenStable();
+      expect(el.querySelector('h1')!.textContent).toContain('Round #7');
+      expect(el.textContent).not.toContain('Sat 12 Dec 2026');
+    });
+
+    it('loads a past round from /rounds/{n} and shows its number and date', async () => {
+      const { fixture, http, el } = setup('7');
+      http.expectOne('http://localhost:8080/rounds/7').flush(response);
+      await fixture.whenStable();
+      expect(el.querySelector('header')!.textContent).toContain('Round #7');
+      expect(el.querySelector('header')!.textContent).toContain('Sat 12 Dec 2026');
+      expect(el.textContent).toContain('Photo 1 of 10');
+    });
+
+    it('loads the new round when the number changes', async () => {
+      const { fixture, http } = setup('7');
+      http.expectOne('http://localhost:8080/rounds/7').flush(response);
+      await fixture.whenStable();
+      fixture.componentRef.setInput('number', '8');
+      await new Promise((resolve) => setTimeout(resolve));
+      http.expectOne('http://localhost:8080/rounds/8').flush({ ...response, number: 8 });
+      await fixture.whenStable();
+      expect((fixture.nativeElement as HTMLElement).querySelector('header')!.textContent).toContain(
+        'Round #8',
+      );
+    });
+
+    it('shows round not found on a 404, with a link to the archive and no load failure', async () => {
+      const { fixture, http, el } = setup('99');
+      http
+        .expectOne('http://localhost:8080/rounds/99')
+        .flush({ error: 'round not found' }, { status: 404, statusText: 'Not Found' });
+      await fixture.whenStable();
+      expect(el.textContent).toContain('Round not found');
+      expect(el.querySelector('[role=alert]')).toBeNull();
+      expect(el.querySelector<HTMLAnchorElement>('a[href="/archive"]')).not.toBeNull();
+      expect(telemetry.events).toEqual([]);
+    });
+
+    it('shows round not found for a bad number without calling the API', async () => {
+      const { fixture, http, el } = setup('abc');
+      await fixture.whenStable();
+      http.expectNone(() => true);
+      expect(el.textContent).toContain('Round not found');
+    });
+
+    it('still shows the generic error for a server failure on a past round', async () => {
+      const { fixture, http, el } = setup('7');
+      http
+        .expectOne('http://localhost:8080/rounds/7')
+        .flush('nope', { status: 500, statusText: 'x' });
+      await fixture.whenStable();
+      expect(el.querySelector('[role=alert]')).not.toBeNull();
+      expect(el.textContent).not.toContain('Round not found');
+    });
+  });
+
+  describe('at full time', () => {
+    it('records a daily round as played and offers the archive', async () => {
+      const { fixture, http, el } = setup();
+      http.expectOne('http://localhost:8080/rounds/daily').flush(response);
+      await fixture.whenStable();
+      expect(JSON.parse(localStorage.getItem('ftg.playedRounds') ?? '[]')).toEqual([]);
+      await playToFullTime(fixture, el);
+      TestBed.tick();
+      expect(JSON.parse(localStorage.getItem('ftg.playedRounds')!)).toEqual([7]);
+      expect(el.querySelector('a[href="/archive"]')!.textContent).toContain('Play past rounds');
+      expect(el.querySelector('a[href="/daily-round"]')).toBeNull();
+    });
+
+    it('records a past round as played and also offers today', async () => {
+      const { fixture, http, el } = setup('7');
+      http.expectOne('http://localhost:8080/rounds/7').flush(response);
+      await fixture.whenStable();
+      await playToFullTime(fixture, el);
+      TestBed.tick();
+      expect(JSON.parse(localStorage.getItem('ftg.playedRounds')!)).toEqual([7]);
+      expect(el.querySelector('a[href="/daily-round"]')!.textContent).toContain("Today's round");
     });
   });
 
