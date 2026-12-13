@@ -51,7 +51,7 @@ The job creates the Koyeb app `football-time-guessr` and the service `api` on it
 | Instance, region | `free`, `fra` (Frankfurt) |
 | Port, route | `8000:http`, `/` |
 | Health check | HTTP `GET /healthz` on port 8000 |
-| Environment | `DATABASE_URL` from the Koyeb secret `database-url` |
+| Environment | `DATABASE_URL` from the Koyeb secret `database-url`. `B2_KEY_ID` and `B2_APPLICATION_KEY` from the Koyeb secrets `b2-key-id` and `b2-application-key`. `B2_BUCKET` from the repository variable `FTG_B2_BUCKET`. The `B2_*` settings are optional at run time; see [Round archive](archive.md). |
 
 What's already set up in GitHub:
 
@@ -68,7 +68,8 @@ What you add:
 
    `gh` prompts for the value, so the token stays out of your shell history. Or use **Settings** > **Environments** > **production** > **Add environment secret**.
 3. **Create the Koyeb secret `database-url`** (see [Create the database](#create-the-database)). The service reads `DATABASE_URL` from it, so the connection string never goes through GitHub.
-4. **Merge the PR, or run the workflow by hand.** The deploy step builds on Koyeb, waits until the service is healthy, then calls `/healthz` and `/rounds/daily` on the public URL. The run summary links to it.
+4. **Create the archive settings** (see [Round archive](archive.md#set-up-once)): the Koyeb secrets `b2-key-id` and `b2-application-key`, and the repository variable `FTG_B2_BUCKET`. The deploy fails if a secret named in `service-env` doesn't exist in Koyeb.
+5. **Merge the PR, or run the workflow by hand.** The deploy step builds on Koyeb, waits until the service is healthy, then calls `/healthz` and `/rounds/daily` on the public URL. The run summary links to it.
 
 After the first deploy, check `/readyz` once. It should return `{"database":"ok","status":"ok"}`. The first call can take a few seconds while the database wakes up. A 503 `unreachable` means the connection failed; the service logs in Koyeb show why.
 

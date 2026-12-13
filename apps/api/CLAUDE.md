@@ -35,6 +35,7 @@ Current layout:
 
 - `cmd/api/main.go` is the process entry. It reads `HOST`, `PORT`, and optional `DATABASE_URL`, and shuts down gracefully. The Postgres pool is lazy and tuned for Koyeb's free database; see `docs/deploy-koyeb.md`. Local Postgres runs from `compose.yaml` (`docs/local-dev.md`); set `TEST_DATABASE_URL` to run `TestNewPoolConnects`.
 - `internal/httpapi` owns routing. `NewRouter()` registers handlers with Go 1.22+ method patterns (`"GET /healthz"`). Keep the database out of `/healthz`: Koyeb probes it every 60 s and the free database has 5 compute hours a month. `/readyz` is the on-demand database check.
+- `cmd/rotate` freezes rounds and copies their images into a directory that the `rotate` workflow uploads to the private B2 bucket. `internal/archive` reads frozen rounds from that bucket and signs image URLs, using `B2_KEY_ID`, `B2_APPLICATION_KEY` and `B2_BUCKET`. Without them the API serves rounds from the catalog only. See `docs/archive.md`.
 - Add domain packages under `internal/<domain>` (for example `internal/rounds`), not new technical layers.
 
 ## Error Handling
